@@ -4,7 +4,7 @@ type Message = {
   role: "system" | "user",
   content: string
 }
-export function generateDiagnosticPrompt(appointment: { motif?: string; height?: number | null; weight?: number | null; head?: number | null; arm?: number | null; sao2?: number | null; temperature?: number | null; pulse?: number | null; respiratory?: number | null; systolic?: number | null; diastolic?: number | null }, patient: { birthdate: Date; sex?: string | null; allergies?: string | null; history?: string | null }){
+export function generateDiagnosticPrompt(appointment: { motif?: string; height?: number | null; weight?: number | null; head?: number | null; arm?: number | null; thorax?: number | null; sao2?: number | null; temperature?: number | null; pulse?: number | null; respiratory?: number | null; systolic?: number | null; diastolic?: number | null }, patient: { birthdate: Date; sex?: string | null; allergies?: string | null; history?: string | null }){
 
   console.log('appointment', appointment)
   console.log('patient', patient)

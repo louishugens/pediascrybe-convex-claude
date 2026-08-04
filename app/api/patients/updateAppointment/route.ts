@@ -15,7 +15,7 @@ export async function POST(req: Request) {
     }
 
     const {
-      height, weight, head, motif, findings, otherRemarks, arm, sao2,
+      height, weight, head, motif, findings, otherRemarks, arm, thorax, sao2,
       temperature, pulse, respiratory, systolic, diastolic,
       appointmentId, serviceId, cost, internalNotes
     } = await req.json();
@@ -31,6 +31,7 @@ export async function POST(req: Request) {
       weight: weight || undefined,
       head: head || undefined,
       arm: arm || undefined,
+      thorax: thorax || undefined,
       sao2: sao2 || undefined,
       temperature: temperature || undefined,
       pulse: pulse || undefined,

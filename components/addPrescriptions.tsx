@@ -131,6 +131,7 @@ const AddPrescriptions = ({patient, patientId, appointment}: {patient: PatientTy
             weight: ctxAppt.weight,
             headCircumference: ctxAppt.head,
             armCircumference: ctxAppt.arm,
+            thoracicCircumference: ctxAppt.thorax,
             sao2: ctxAppt.sao2,
             temperature: ctxAppt.temperature,
             pulse: ctxAppt.pulse,

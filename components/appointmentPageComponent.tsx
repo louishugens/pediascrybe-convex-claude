@@ -38,6 +38,7 @@ interface Appointment {
   weight?: number | null;
   head?: number | null;
   arm?: number | null;
+  thorax?: number | null;
   sao2?: number | null;
   temperature?: number | null;
   pulse?: number | null;
@@ -141,6 +142,7 @@ const AppointmentPageComponent = ({appointment, patientId}: AppointmentPageCompo
         <p className="font-semibold">Weight: <span className='font-normal'>{appointment.weight} kg</span></p>
         <p className="font-semibold">Head Circumference: <span className='font-normal'>{appointment.head} cm</span></p>
         <p className="font-semibold">Arm Circumference: <span className='font-normal'>{appointment.arm} cm</span></p>
+        <p className="font-semibold">Thoracic Circumference: <span className='font-normal'>{appointment.thorax} cm</span></p>
         <p className="font-semibold">SaO2: <span className='font-normal'>{appointment.sao2} %</span></p>
         <p className="font-semibold">Temperature: <span className='font-normal'>{appointment.temperature} °C</span></p>
         <p className="font-semibold">Pulse: <span className='font-normal'>{appointment.pulse} bpm</span></p>

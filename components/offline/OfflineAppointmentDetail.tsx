@@ -163,6 +163,9 @@ export function OfflineAppointmentDetail({
             Arm Circumference: <span className="font-normal">{appointment.arm} cm</span>
           </p>
           <p className="font-semibold">
+            Thoracic Circumference: <span className="font-normal">{appointment.thorax} cm</span>
+          </p>
+          <p className="font-semibold">
             SaO2: <span className="font-normal">{appointment.sao2} %</span>
           </p>
           <p className="font-semibold">

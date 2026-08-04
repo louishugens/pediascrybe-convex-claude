@@ -35,6 +35,7 @@ const formSchema = z.object({
   weight: z.coerce.number().min(0, "Weight can't be less than 0").nullable().optional(),
   head: z.coerce.number().min(0, "Head circumference can't be less than 0").nullable().optional(),
   arm: z.coerce.number().min(0, "Arm circumference can't be less than 0").nullable().optional(),
+  thorax: z.coerce.number().min(0, "Thoracic circumference can't be less than 0").nullable().optional(),
   sao2: z.coerce
     .number()
     .min(0, "SaO2 percentage can't be less than 0")
@@ -97,6 +98,7 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
       otherRemarks: appointment.otherRemarks || "",
       internalNotes: appointment.internalNotes || "",
       arm: appointment.arm || undefined,
+      thorax: appointment.thorax || undefined,
       sao2: appointment.sao2 || undefined,
       temperature: appointment.temperature || undefined,
       pulse: appointment.pulse || undefined,
@@ -113,6 +115,7 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
   const weight = form.watch("weight")
   const head = form.watch("head")
   const arm = form.watch("arm")
+  const thorax = form.watch("thorax")
   const sao2 = form.watch("sao2")
   const temperature = form.watch("temperature")
   const pulse = form.watch("pulse")
@@ -346,6 +349,26 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
 
                 <FormField
                   control={form.control}
+                  name="thorax"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Thoracic Circumference (cm)</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          step="0.01"
+                          placeholder="Patient's thoracic circumference in cm"
+                          {...field}
+                          value={field.value || ""}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
                   name="sao2"
                   render={({ field }) => (
                     <FormItem>
@@ -520,6 +543,7 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
                                   weight: weight || null,
                                   head: head || null,
                                   arm: arm || null,
+                                  thorax: thorax || null,
                                   sao2: sao2 || null,
                                   temperature: temperature || null,
                                   pulse: pulse || null,

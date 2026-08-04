@@ -127,6 +127,7 @@ const AddExams = ({patient, patientId, appointment}: { patient: any; patientId: 
               weight: ctxAppt.weight,
               headCircumference: ctxAppt.head,
               armCircumference: ctxAppt.arm,
+              thoracicCircumference: ctxAppt.thorax,
               sao2: ctxAppt.sao2,
               temperature: ctxAppt.temperature,
               pulse: ctxAppt.pulse,

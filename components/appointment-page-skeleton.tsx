@@ -45,6 +45,10 @@ const AppointmentPageSkeleton = () => {
             <Skeleton className="h-4 w-16" />
           </div>
           <div className="flex gap-2 items-center">
+            <span className="font-semibold">Thoracic Circumference:</span>
+            <Skeleton className="h-4 w-16" />
+          </div>
+          <div className="flex gap-2 items-center">
             <span className="font-semibold">SaO2:</span>
             <Skeleton className="h-4 w-16" />
           </div>

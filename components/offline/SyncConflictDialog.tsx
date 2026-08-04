@@ -16,7 +16,7 @@ import type { SyncQueueEntry } from "@/lib/offline/types";
 
 // Fields that can be auto-merged (low risk)
 const AUTO_MERGE_FIELDS = new Set([
-  "height", "weight", "head", "arm", "sao2", "temperature",
+  "height", "weight", "head", "arm", "thorax", "sao2", "temperature",
   "pulse", "respiratory", "systolic", "diastolic", "cost", "status",
 ]);
 
