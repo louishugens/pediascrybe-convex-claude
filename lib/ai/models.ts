@@ -1,4 +1,4 @@
-import { gateway } from 'ai';
+
 import {
   getModel,
   getNanoModel,

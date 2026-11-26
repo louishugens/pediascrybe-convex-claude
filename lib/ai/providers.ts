@@ -1,11 +1,20 @@
-import { gateway } from 'ai';
+import { openai } from '@ai-sdk/openai';
 
 /**
  * AI Provider Configuration
  *
- * Uses Vercel AI Gateway for multi-provider support with automatic fallbacks.
- * Set AI_PRIMARY_PROVIDER env var to switch primary provider (openai/anthropic/google).
+ * Direct OpenAI calls with OPENAI_API_KEY (2026-11-26): the Vercel AI Gateway
+ * refuses requests for this team (402), so the gateway is not used here.
+ * Every tier resolves to its OpenAI model; there is no provider fallback.
+ * To go back to the gateway, restore `gateway(primary)` and the
+ * `providerOptions.gateway.models` fallbacks in the three getters below.
  */
+
+/** 'openai/gpt-4.1' -> the direct model; any other provider's id -> the OpenAI model of the same tier. */
+function direct(modelId: string, openaiId: string) {
+  const id = modelId.startsWith('openai/') ? modelId : openaiId;
+  return openai(id.slice('openai/'.length));
+}
 
 export type Provider = 'openai' | 'anthropic' | 'google';
 export type ModelTier = 'fast' | 'balanced' | 'powerful';
@@ -62,13 +71,10 @@ export function getModel(tier: ModelTier, overrideProvider?: Provider) {
     .filter(([p]) => p !== provider)
     .map(([, model]) => model);
 
+  void fallbacks; // gateway-only: no provider fallback on the direct route
   return {
-    model: gateway(primary),
-    providerOptions: {
-      gateway: {
-        models: fallbacks,
-      },
-    },
+    model: direct(primary, MODEL_TIERS[tier].openai),
+    providerOptions: {},
   };
 }
 
@@ -86,13 +92,10 @@ export function getNanoModel(overrideProvider?: Provider) {
     .filter(([p]) => p !== provider)
     .map(([, model]) => model);
 
+  void fallbacks; // gateway-only: no provider fallback on the direct route
   return {
-    model: gateway(primary),
-    providerOptions: {
-      gateway: {
-        models: fallbacks,
-      },
-    },
+    model: direct(primary, NANO_MODELS.openai),
+    providerOptions: {},
   };
 }
 
@@ -110,13 +113,10 @@ export function getNanoModel(overrideProvider?: Provider) {
  * });
  */
 export function getSpecificModel(modelId: string, fallbacks: string[] = []) {
+  void fallbacks; // gateway-only: no provider fallback on the direct route
   return {
-    model: gateway(modelId),
-    providerOptions: {
-      gateway: {
-        models: fallbacks,
-      },
-    },
+    model: direct(modelId, MODEL_TIERS.balanced.openai),
+    providerOptions: {},
   };
 }
 

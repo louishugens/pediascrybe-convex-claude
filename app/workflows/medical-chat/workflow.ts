@@ -15,9 +15,10 @@
  */
 
 import { DurableAgent } from "@workflow/ai/agent";
+import { openai as workflowOpenai } from "@workflow/ai/openai";
 import { getWritable } from "workflow";
 import type { ModelMessage, UIMessageChunk } from "ai";
-import { getModel, PRIMARY_PROVIDER, type Provider } from "@/lib/ai/providers";
+import { PRIMARY_PROVIDER, type Provider } from "@/lib/ai/providers";
 import { createMedicalTools } from "./steps/tools";
 import { getPatientContext } from "./steps/patient";
 
@@ -57,23 +58,18 @@ export async function medicalChatWorkflow(
     hasSex: !!patientData?.sex,
   });
 
-  // Get model configuration for the primary provider
+  // Direct OpenAI model (2026-11-26): the Vercel AI Gateway refuses requests
+  // for this team (402). A string model name goes through the gateway, so the
+  // agent gets the Workflow SDK's direct OpenAI provider instead (it reads
+  // OPENAI_API_KEY). See lib/ai/providers.ts to go back to the gateway.
   const provider = PRIMARY_PROVIDER;
-  const modelConfig = getModel('balanced', provider);
-  
-  // Extract the primary model name (e.g., "openai/gpt-5-mini")
-  // DurableAgent with gateway expects a string model name
-  const primaryModel = modelConfig.providerOptions.gateway?.models?.[0] || 
-    (provider === 'openai' ? 'openai/gpt-5-mini' : 
-     provider === 'anthropic' ? 'anthropic/claude-sonnet-4' : 
-     'google/gemini-2.0-flash');
+  const primaryModel = 'gpt-5-mini';
 
   // Step 2: Create the medical agent with tools
   // The DurableAgent ensures all LLM calls are executed as durable steps
   // Tools marked with "use step" get automatic retries
   const agent = new DurableAgent({
-    // Use string model name for gateway
-    model: primaryModel,
+    model: workflowOpenai(primaryModel),
     system: systemPrompt,
     tools: createMedicalTools({
       appointments,
