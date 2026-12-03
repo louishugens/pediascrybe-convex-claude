@@ -2,23 +2,42 @@
 
 import Link from "next/link"
 import { formatDistanceToNow } from "date-fns"
-import { usePreloadedAuthQuery } from "@convex-dev/better-auth/nextjs/client"
 import { api } from "@/convex/_generated/api"
-import type { Doc } from "@/convex/_generated/dataModel"
 import type { Preloaded } from "convex/react"
-import { useEffect, useState } from "react"
+import { useConvexAuth, usePaginatedQuery } from "convex/react"
+import { jsonToConvex } from "convex/values"
+import type { PaginationResult } from "convex/server"
+import type { Doc } from "@/convex/_generated/dataModel"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useNetworkStatus } from "@/lib/offline/hooks/useNetworkStatus"
 import { cacheDocuments } from "@/lib/offline/cache-manager"
 import { offlineDb } from "@/lib/offline/db"
-import { WifiOff } from "lucide-react"
+import { Loader2, WifiOff } from "lucide-react"
+import { Button } from "@/components/ui/button"
 
 interface PatientListProps {
-  preloadedPatients: Preloaded<typeof api.patients.list>
+  // First page, fetched on the server so the list paints at once.
+  preloadedFirstPage: Preloaded<typeof api.patients.listPage>
+  search: string
+  pageSize: number
 }
 
-// Client component that receives preloaded data
-export function PatientListClient({ preloadedPatients }: PatientListProps) {
-  const patients = usePreloadedAuthQuery(preloadedPatients) ?? []
+// Client component: shows the server-fetched first page, then takes over with
+// a live paginated query and loads more pages on scroll or on click.
+export function PatientListClient({ preloadedFirstPage, search, pageSize }: PatientListProps) {
+  const initialPage = useMemo(
+    () => jsonToConvex(preloadedFirstPage._valueJSON) as unknown as PaginationResult<Doc<"patients">>,
+    [preloadedFirstPage]
+  )
+  const { isAuthenticated } = useConvexAuth()
+  const { results, status, loadMore } = usePaginatedQuery(
+    api.patients.listPage,
+    isAuthenticated ? { search } : "skip",
+    { initialNumItems: pageSize }
+  )
+  const patients = status === "LoadingFirstPage" ? initialPage.page : results
+  const canLoadMore =
+    status === "LoadingFirstPage" ? !initialPage.isDone : status === "CanLoadMore"
   const { isOnline } = useNetworkStatus()
   const [offlinePatients, setOfflinePatients] = useState<any[]>([])
 
@@ -39,6 +58,18 @@ export function PatientListClient({ preloadedPatients }: PatientListProps) {
   }, [isOnline])
 
   const displayPatients = isOnline ? patients : offlinePatients
+
+  // Auto-load the next page when the "Load more" row scrolls into view.
+  const loadMoreRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = loadMoreRef.current
+    if (!el || status !== "CanLoadMore") return
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) loadMore(pageSize)
+    }, { rootMargin: "200px" })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [status, loadMore, pageSize])
 
   return (
     <>
@@ -84,12 +115,30 @@ export function PatientListClient({ preloadedPatients }: PatientListProps) {
           </div>
         ))}
       </div>
+      {isOnline && canLoadMore && (
+        <div ref={loadMoreRef} className="flex justify-center pb-4">
+          <Button
+            variant="outline"
+            disabled={status !== "CanLoadMore"}
+            onClick={() => loadMore(pageSize)}
+          >
+            {status === "LoadingMore" ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Loading…
+              </>
+            ) : (
+              "Load more patients"
+            )}
+          </Button>
+        </div>
+      )}
     </>
   )
 }
 
 // Keep this for backwards compatibility during migration
-export default function PatientList({ preloadedPatients }: PatientListProps) {
-  return <PatientListClient preloadedPatients={preloadedPatients} />
+export default function PatientList(props: PatientListProps) {
+  return <PatientListClient {...props} />
 }
 
