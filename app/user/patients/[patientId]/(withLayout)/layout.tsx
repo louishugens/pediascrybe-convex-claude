@@ -76,3 +76,7 @@ const Layout = async ({
 }
 
 export default Layout
+
+// Instant navigation: the route renders its App Shell (frame + skeletons)
+// without waiting on request data; Next validates this in development.
+export const instant = true

@@ -7,24 +7,35 @@ import ChartCarouselSkeleton from '@/components/patient/chart-carousel-skeleton'
 
 type Params = Promise<{ patientId: string }>
 
-async function Patient({ params }: { params: Params }) {
-  const { patientId } = await params;
+// The params promise is awaited only inside each boundary, so the page frame
+// and both skeletons are part of the prerendered App Shell: a click on a
+// patient paints this frame at once while the data streams in.
+async function ChartCarouselFor({ params }: { params: Params }) {
+  const { patientId } = await params
+  return <ChartCarouselWrapper patientId={patientId} />
+}
 
+async function RecordListFor({ params }: { params: Params }) {
+  const { patientId } = await params
+  return <RecordListWrapper patientId={patientId} />
+}
+
+export const instant = true
+
+export default function Patient({ params }: { params: Params }) {
   return (
     <ViewTransition>
       <div className="flex flex-col gap-6">
         {/* Chart Carousel */}
         <Suspense fallback={<ChartCarouselSkeleton />}>
-          <ChartCarouselWrapper patientId={patientId} />
+          <ChartCarouselFor params={params} />
         </Suspense>
 
         {/* Record List */}
         <Suspense fallback={<RecordListSkeleton />}>
-          <RecordListWrapper patientId={patientId} />
+          <RecordListFor params={params} />
         </Suspense>
       </div>
     </ViewTransition>
   )
 }
-
-export default Patient

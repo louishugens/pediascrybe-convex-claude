@@ -65,3 +65,7 @@ export default async function Page() {
     </div>
   );
 }
+
+// Instant navigation: the route renders its App Shell (frame + skeletons)
+// without waiting on request data; Next validates this in development.
+export const instant = true

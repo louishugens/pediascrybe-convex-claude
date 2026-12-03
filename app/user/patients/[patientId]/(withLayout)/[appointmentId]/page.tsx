@@ -34,3 +34,7 @@ async function AppointmentPageContainer({ params }: { params: Params }) {
     <AppointmentPageComponent appointment={appointment} patientId={patientId as Id<"patients">} />
   )
 }
+
+// Instant navigation: the route renders its App Shell (frame + skeletons)
+// without waiting on request data; Next validates this in development.
+export const instant = true
