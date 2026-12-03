@@ -3,18 +3,14 @@
 import { useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import { ChildCard } from "@/components/portal/child-card"
-import { Spinner } from "@/components/ui/spinner"
 import { Baby } from "lucide-react"
 
+import PortalChildrenSkeleton from "@/components/skeletons/portal-children-skeleton"
 export default function ChildrenListPage() {
   const patients = useQuery(api.portal.getMyPatients)
 
   if (patients === undefined) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Spinner />
-      </div>
-    )
+    return <PortalChildrenSkeleton />
   }
 
   return (

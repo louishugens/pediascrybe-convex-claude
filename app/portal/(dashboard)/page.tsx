@@ -4,11 +4,11 @@ import { useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import { authClient } from "@/lib/auth-client"
 import { ChildCard } from "@/components/portal/child-card"
-import { Spinner } from "@/components/ui/spinner"
 import { Bell, Baby } from "lucide-react"
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
 
+import PortalHomeSkeleton from "@/components/skeletons/portal-home-skeleton"
 export default function PortalDashboard() {
   const patients = useQuery(api.portal.getMyPatients)
   const unreadCount = useQuery(api.portal.getUnreadNotificationCount)
@@ -17,11 +17,7 @@ export default function PortalDashboard() {
   const userName = session?.user?.name?.split(" ")[0] || "there"
 
   if (patients === undefined) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Spinner />
-      </div>
-    )
+    return <PortalHomeSkeleton />
   }
 
   return (

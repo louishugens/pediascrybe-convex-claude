@@ -3,7 +3,6 @@
 import { useState } from "react"
 import { useQuery, useMutation } from "convex/react"
 import { api } from "@/convex/_generated/api"
-import { Spinner } from "@/components/ui/spinner"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { TelehealthAppointmentCard } from "@/components/telehealth/TelehealthAppointmentCard"
@@ -13,6 +12,7 @@ import { toast } from "sonner"
 import Link from "next/link"
 import { Id } from "@/convex/_generated/dataModel"
 
+import TelehealthAppointmentsSkeleton, { TelehealthAppointmentCardsSkeleton } from "@/components/skeletons/telehealth-appointments-skeleton"
 export default function DoctorTelehealthAppointmentsPage() {
   const upcoming = useQuery(api.telehealth.getDoctorUpcoming)
   const history = useQuery(api.telehealth.getDoctorHistory)
@@ -24,11 +24,7 @@ export default function DoctorTelehealthAppointmentsPage() {
   const [rescheduleApt, setRescheduleApt] = useState<{ id: Id<"telehealthAppointments">; doctorId: Id<"doctors"> } | null>(null)
 
   if (upcoming === undefined) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Spinner />
-      </div>
-    )
+    return <TelehealthAppointmentsSkeleton />
   }
 
   const pending = upcoming?.filter((a) => a.status === "requested") || []
@@ -180,9 +176,7 @@ export default function DoctorTelehealthAppointmentsPage() {
 
         <TabsContent value="past" className="space-y-4 mt-4">
           {history === undefined ? (
-            <div className="flex items-center justify-center py-8">
-              <Spinner />
-            </div>
+            <TelehealthAppointmentCardsSkeleton count={2} />
           ) : history.length === 0 ? (
             <p className="text-center text-muted-foreground py-8">No past appointments.</p>
           ) : (

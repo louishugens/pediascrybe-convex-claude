@@ -4,11 +4,11 @@ import { useParams } from "next/navigation";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
-import { Spinner } from "@/components/ui/spinner";
 import { Pill, Calendar } from "lucide-react";
 import Link from "next/link";
 import { format } from "date-fns";
 
+import PortalMedicationsSkeleton from "@/components/skeletons/portal-medications-skeleton"
 export default function PortalMedicationsPage() {
   const params = useParams();
   const patientId = params.patientId as Id<"patients">;
@@ -16,11 +16,7 @@ export default function PortalMedicationsPage() {
   const medications = useQuery(api.portal.getActiveMedications, { patientId });
 
   if (medications === undefined) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Spinner />
-      </div>
-    );
+    return <PortalMedicationsSkeleton />;
   }
 
   return (

@@ -4,13 +4,13 @@ import { useParams } from "next/navigation"
 import { useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import { Id } from "@/convex/_generated/dataModel"
-import { Spinner } from "@/components/ui/spinner"
 import VaccineTrackingDashboard from "@/components/patient/vaccine-tracking-dashboard"
 import { format } from "date-fns"
 import { Syringe } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { AIExplainerCard } from "@/components/portal/ai-explainer-card"
 
+import PortalVaccinesSkeleton from "@/components/skeletons/portal-vaccines-skeleton"
 export default function VaccinesPage() {
   const params = useParams()
   const patientId = params.patientId as Id<"patients">
@@ -19,11 +19,7 @@ export default function VaccinesPage() {
   const records = useQuery(api.portal.getPatientVaccinations, { patientId })
 
   if (compliance === undefined || records === undefined) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Spinner />
-      </div>
-    )
+    return <PortalVaccinesSkeleton />
   }
 
   return (

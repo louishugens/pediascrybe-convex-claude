@@ -4,9 +4,9 @@ import { useParams } from "next/navigation"
 import { useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import { Id } from "@/convex/_generated/dataModel"
-import { Spinner } from "@/components/ui/spinner"
 import { AppointmentTimeline } from "@/components/portal/appointment-timeline"
 
+import PortalAppointmentsSkeleton from "@/components/skeletons/portal-appointments-skeleton"
 export default function AppointmentsPage() {
   const params = useParams()
   const patientId = params.patientId as Id<"patients">
@@ -14,11 +14,7 @@ export default function AppointmentsPage() {
   const appointments = useQuery(api.portal.getPatientAppointments, { patientId })
 
   if (appointments === undefined) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Spinner />
-      </div>
-    )
+    return <PortalAppointmentsSkeleton />
   }
 
   return (

@@ -4,7 +4,6 @@ import { useParams } from "next/navigation"
 import { useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import { Id } from "@/convex/_generated/dataModel"
-import { Spinner } from "@/components/ui/spinner"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { VitalsSummary } from "@/components/portal/vitals-summary"
@@ -21,6 +20,7 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 
+import PortalChildOverviewSkeleton, { PortalOverviewCardLinesSkeleton } from "@/components/skeletons/portal-child-overview-skeleton"
 export default function ChildOverviewPage() {
   const params = useParams()
   const patientId = params.patientId as Id<"patients">
@@ -32,11 +32,7 @@ export default function ChildOverviewPage() {
   const compliance = useQuery(api.portal.getPatientVaccineCompliance, { patientId })
 
   if (patient === undefined) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Spinner />
-      </div>
-    )
+    return <PortalChildOverviewSkeleton />
   }
 
   if (!patient) {
@@ -124,7 +120,7 @@ export default function ChildOverviewPage() {
               )}
             </div>
           ) : (
-            <Spinner />
+            <PortalOverviewCardLinesSkeleton />
           )}
         </div>
       </div>

@@ -4,9 +4,9 @@ import { use } from "react"
 import { useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import { Id } from "@/convex/_generated/dataModel"
-import { Spinner } from "@/components/ui/spinner"
 import { VideoRoom } from "@/components/telehealth/VideoRoom"
 
+import PortalTelehealthCallSkeleton from "@/components/skeletons/portal-telehealth-call-skeleton"
 export default function PatientCallPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
   const appointment = useQuery(api.telehealth.getById, {
@@ -14,11 +14,7 @@ export default function PatientCallPage({ params }: { params: Promise<{ id: stri
   })
 
   if (appointment === undefined) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Spinner />
-      </div>
-    )
+    return <PortalTelehealthCallSkeleton />
   }
 
   if (!appointment) {

@@ -4,7 +4,6 @@ import { useParams } from "next/navigation"
 import { useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import { Id } from "@/convex/_generated/dataModel"
-import { Spinner } from "@/components/ui/spinner"
 import { VitalsSummary } from "@/components/portal/vitals-summary"
 import { format } from "date-fns"
 import { Calendar, FileText, Image as ImageIcon, FileDown, Printer, Pill, FlaskConical } from "lucide-react"
@@ -12,6 +11,7 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { AIExplainerCard } from "@/components/portal/ai-explainer-card"
 
+import PortalAppointmentDetailSkeleton from "@/components/skeletons/portal-appointment-detail-skeleton"
 export default function AppointmentDetailPage() {
   const params = useParams()
   const patientId = params.patientId as Id<"patients">
@@ -25,11 +25,7 @@ export default function AppointmentDetailPage() {
   const doctor = useQuery(api.portal.getPatientDoctor, { patientId })
 
   if (appointment === undefined || patient === undefined || doctor === undefined) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Spinner />
-      </div>
-    )
+    return <PortalAppointmentDetailSkeleton />
   }
 
   if (!appointment) {

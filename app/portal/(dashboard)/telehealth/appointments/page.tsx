@@ -3,24 +3,20 @@
 import { useQuery, useMutation } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import { Id } from "@/convex/_generated/dataModel"
-import { Spinner } from "@/components/ui/spinner"
 import { Button } from "@/components/ui/button"
 import { TelehealthAppointmentCard } from "@/components/telehealth/TelehealthAppointmentCard"
 import { Video, Plus, CalendarX } from "lucide-react"
 import { toast } from "sonner"
 import Link from "next/link"
 
+import PortalTelehealthAppointmentsSkeleton from "@/components/skeletons/portal-telehealth-appointments-skeleton"
 export default function PatientTelehealthAppointmentsPage() {
   const appointments = useQuery(api.telehealth.getPatientAppointments)
   const acceptReschedule = useMutation(api.telehealth.acceptReschedule)
   const cancelMutation = useMutation(api.telehealth.cancel)
 
   if (appointments === undefined) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Spinner />
-      </div>
-    )
+    return <PortalTelehealthAppointmentsSkeleton />
   }
 
   const active = appointments.filter((a: any) =>

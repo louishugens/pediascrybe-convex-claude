@@ -4,7 +4,6 @@ import { use, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
-import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
@@ -25,6 +24,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 
+import VisitGroupedListSkeleton from "@/components/skeletons/visit-grouped-list-skeleton"
 type Status = "active" | "completed" | "discontinued" | "cancelled";
 
 type Script = {
@@ -103,11 +103,7 @@ export default function PatientPrescriptionsPage({ params }: { params: Params })
   }, [visibleVisits, openVisitKey]);
 
   if (data === undefined || patient === undefined) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Spinner />
-      </div>
-    );
+    return <VisitGroupedListSkeleton />;
   }
 
   if (!patient) {

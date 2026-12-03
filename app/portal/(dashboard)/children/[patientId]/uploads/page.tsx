@@ -4,7 +4,6 @@ import { useParams } from "next/navigation"
 import { useQuery, useMutation } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import { Id } from "@/convex/_generated/dataModel"
-import { Spinner } from "@/components/ui/spinner"
 import { FileUploadPortal } from "@/components/portal/file-upload-portal"
 import { Button } from "@/components/ui/button"
 import { format } from "date-fns"
@@ -18,6 +17,7 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 
+import PortalUploadsSkeleton from "@/components/skeletons/portal-uploads-skeleton"
 export default function UploadsPage() {
   const params = useParams()
   const patientId = params.patientId as Id<"patients">
@@ -35,11 +35,7 @@ export default function UploadsPage() {
   }
 
   if (files === undefined) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Spinner />
-      </div>
-    )
+    return <PortalUploadsSkeleton />
   }
 
   return (

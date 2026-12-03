@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import { useConvexAuth, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
-import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -25,6 +24,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 
+import LabsInboxSkeleton from "@/components/skeletons/labs-inbox-skeleton"
 type Order = {
   _id: Id<"labOrders">;
   examName: string;
@@ -115,11 +115,7 @@ export default function DoctorLabsInboxPage() {
   }, [groups, search, filter, sort]);
 
   if (groups === undefined) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Spinner />
-      </div>
-    );
+    return <LabsInboxSkeleton />;
   }
 
   return (

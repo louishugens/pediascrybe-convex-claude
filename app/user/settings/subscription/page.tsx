@@ -26,6 +26,7 @@ import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { BuyCreditPacksDialog } from '@/components/billing/buy-credit-packs-dialog';
 
+import SubscriptionSettingsSkeleton from "@/components/skeletons/subscription-settings-skeleton"
 export default function SubscriptionSettingsPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -116,11 +117,7 @@ export default function SubscriptionSettingsPage() {
   };
 
   if (!subscriptionDetails) {
-    return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <SubscriptionSettingsSkeleton />;
   }
 
   const hasNoSubscription = subscriptionDetails.status === 'none';

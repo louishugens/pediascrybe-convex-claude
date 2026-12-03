@@ -4,12 +4,12 @@ import { useParams } from "next/navigation";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
-import { Spinner } from "@/components/ui/spinner";
 import { Badge } from "@/components/ui/badge";
 import { FlaskConical, Calendar, Clock, FileCheck2, AlertCircle } from "lucide-react";
 import Link from "next/link";
 import { format } from "date-fns";
 
+import PortalLabsSkeleton from "@/components/skeletons/portal-labs-skeleton"
 export default function PortalLabsPage() {
   const params = useParams();
   const patientId = params.patientId as Id<"patients">;
@@ -17,11 +17,7 @@ export default function PortalLabsPage() {
   const overview = useQuery(api.portal.getLabsOverview, { patientId });
 
   if (overview === undefined) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Spinner />
-      </div>
-    );
+    return <PortalLabsSkeleton />;
   }
 
   const hasNothing =

@@ -2,19 +2,15 @@
 
 import { useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
-import { Spinner } from "@/components/ui/spinner"
 import { NotificationList } from "@/components/portal/notification-list"
 import { Bell } from "lucide-react"
 
+import PortalNotificationsSkeleton from "@/components/skeletons/portal-notifications-skeleton"
 export default function NotificationsPage() {
   const notifications = useQuery(api.portal.getNotifications)
 
   if (notifications === undefined) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Spinner />
-      </div>
-    )
+    return <PortalNotificationsSkeleton />
   }
 
   return (

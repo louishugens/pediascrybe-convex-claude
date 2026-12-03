@@ -7,6 +7,7 @@ import { api } from "@/convex/_generated/api"
 import { Id } from "@/convex/_generated/dataModel"
 import { ChildSwitcher } from "@/components/portal/child-switcher"
 import { cn } from "@/lib/utils"
+import { Skeleton } from "@/components/ui/skeleton"
 import {
   User,
   Calendar,
@@ -47,9 +48,14 @@ export default function ChildLayout({ children }: LayoutProps) {
       {/* Header with child name and switcher */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">
-            {patient ? `${patient.firstname} ${patient.lastname}` : "Loading..."}
-          </h1>
+          {patient === undefined ? (
+            // Same height as the h1 line so the tab row below does not shift
+            <Skeleton className="h-8 w-48" />
+          ) : (
+            <h1 className="text-2xl font-bold text-foreground">
+              {patient ? `${patient.firstname} ${patient.lastname}` : "Loading..."}
+            </h1>
+          )}
         </div>
         <ChildSwitcher />
       </div>

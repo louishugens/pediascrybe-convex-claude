@@ -4,7 +4,6 @@ import { useParams } from "next/navigation"
 import { useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import { Id } from "@/convex/_generated/dataModel"
-import { Spinner } from "@/components/ui/spinner"
 import { format, differenceInDays } from "date-fns"
 import { TrendingUp, ChevronLeft, ChevronRight } from "lucide-react"
 import { useState, useMemo } from "react"
@@ -12,6 +11,7 @@ import ChartPreview from "@/components/patient/chart-preview"
 import { Button } from "@/components/ui/button"
 import { AIExplainerCard } from "@/components/portal/ai-explainer-card"
 
+import PortalGrowthSkeleton, { PortalGrowthChartAreaSkeleton } from "@/components/skeletons/portal-growth-skeleton"
 interface ChartConfig {
   type: string
   title: string
@@ -117,11 +117,7 @@ export default function GrowthPage() {
   }, [referenceData, growthData, birthdate, currentConfig, patientName])
 
   if (growthData === undefined || patient === undefined) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Spinner />
-      </div>
-    )
+    return <PortalGrowthSkeleton />
   }
 
   if (growthData.length === 0) {
@@ -200,9 +196,7 @@ export default function GrowthPage() {
 
         {/* Chart */}
         {referenceData === undefined ? (
-          <div className="flex items-center justify-center h-[350px]">
-            <Spinner />
-          </div>
+          <PortalGrowthChartAreaSkeleton />
         ) : chartData.length > 0 ? (
           <ChartPreview
             type={currentConfig.type}

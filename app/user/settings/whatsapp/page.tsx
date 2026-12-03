@@ -28,6 +28,7 @@ import { WhatsAppUnlinkButton } from '@/components/whatsapp/WhatsAppUnlinkButton
 import { Progress } from '@/components/ui/progress'
 import Link from 'next/link'
 
+import WhatsAppSettingsSkeleton from "@/components/skeletons/whatsapp-settings-skeleton"
 export default function WhatsAppSettingsPage() {
   const [isLinking, setIsLinking] = useState(false)
   const [isUnlinking, setIsUnlinking] = useState(false)
@@ -65,11 +66,7 @@ export default function WhatsAppSettingsPage() {
   }
 
   if (linkStatus === undefined) {
-    return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
-      </div>
-    )
+    return <WhatsAppSettingsSkeleton />
   }
 
   const status = linkStatus?.status ?? 'unlinked'

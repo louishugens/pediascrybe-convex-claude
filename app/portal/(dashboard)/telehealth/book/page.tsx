@@ -4,7 +4,6 @@ import { useState } from "react"
 import { useQuery, useMutation } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import { Id } from "@/convex/_generated/dataModel"
-import { Spinner } from "@/components/ui/spinner"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
@@ -15,6 +14,7 @@ import { Video, CheckCircle } from "lucide-react"
 import { toast } from "sonner"
 import Link from "next/link"
 
+import PortalTelehealthBookSkeleton from "@/components/skeletons/portal-telehealth-book-skeleton"
 export default function BookTelehealthPage() {
   const patients = useQuery(api.portal.getMyPatients)
 
@@ -65,11 +65,7 @@ export default function BookTelehealthPage() {
   }
 
   if (patients === undefined) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Spinner />
-      </div>
-    )
+    return <PortalTelehealthBookSkeleton />
   }
 
   if (booked) {

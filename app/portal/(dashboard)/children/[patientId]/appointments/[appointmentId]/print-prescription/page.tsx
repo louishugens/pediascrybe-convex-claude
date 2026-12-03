@@ -4,9 +4,9 @@ import { useParams } from "next/navigation"
 import { useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import { Id } from "@/convex/_generated/dataModel"
-import { Spinner } from "@/components/ui/spinner"
 import Print from "@/components/print"
 
+import PrintPrescriptionSkeleton from "@/components/skeletons/print-prescription-skeleton"
 export default function PortalPrintPrescriptionPage() {
   const params = useParams()
   const patientId = params.patientId as Id<"patients">
@@ -17,11 +17,7 @@ export default function PortalPrintPrescriptionPage() {
   const doctor = useQuery(api.portal.getPatientDoctor, { patientId })
 
   if (appointment === undefined || patient === undefined || doctor === undefined) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Spinner />
-      </div>
-    )
+    return <PrintPrescriptionSkeleton />
   }
 
   if (!appointment || !patient || !doctor) {
