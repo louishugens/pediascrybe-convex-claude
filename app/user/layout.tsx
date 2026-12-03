@@ -24,37 +24,13 @@ interface LayoutProps {
   children: React.ReactNode
 }
 
-function SidebarSkeleton() {
-  return (
-    <div className="flex h-full w-(--sidebar-width) flex-col border-r bg-sidebar">
-      <div className="flex h-16 items-center gap-2 px-4">
-        <div className="h-8 w-8 rounded-lg bg-muted animate-pulse" />
-        <div className="flex-1 space-y-1">
-          <div className="h-4 w-24 rounded bg-muted animate-pulse" />
-          <div className="h-3 w-16 rounded bg-muted animate-pulse" />
-        </div>
-      </div>
-      <div className="flex-1 space-y-2 p-4">
-        {[...Array(5)].map((_, i) => (
-          <div key={i} className="h-8 rounded bg-muted animate-pulse" />
-        ))}
-      </div>
-      <div className="p-4">
-        <div className="flex items-center gap-2">
-          <div className="h-8 w-8 rounded-lg bg-muted animate-pulse" />
-          <div className="flex-1 space-y-1">
-            <div className="h-4 w-20 rounded bg-muted animate-pulse" />
-            <div className="h-3 w-28 rounded bg-muted animate-pulse" />
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
 const Layout = ({ children }: LayoutProps) => {
+  // No Suspense boundary around the chrome: the sidebar and header are client
+  // components that render without request data, so they are part of the
+  // prerendered App Shell and stay mounted across navigations. Only the page
+  // slot suspends, through app/user/loading.tsx and each route's own
+  // loading.tsx / Suspense fallbacks.
   return (
-    <Suspense fallback={<SidebarSkeleton />}>
       <ClientAuthBoundary>
         <DoctorRoleGuard>
         <SyncStatusProvider>
@@ -82,13 +58,15 @@ const Layout = ({ children }: LayoutProps) => {
             </OfflineRouteProvider>
             </SidebarInset>
             <SubscriptionDialog />
-            <SubscriptionSync />
+            {/* Reads useSearchParams: only this leaf waits for the URL */}
+            <Suspense fallback={null}>
+              <SubscriptionSync />
+            </Suspense>
           </SidebarProvider>
         </SubscriptionGuardProvider>
         </SyncStatusProvider>
         </DoctorRoleGuard>
       </ClientAuthBoundary>
-    </Suspense>
   )
 }
 

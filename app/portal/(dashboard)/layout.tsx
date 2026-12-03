@@ -9,42 +9,16 @@ import { Separator } from "@/components/ui/separator"
 import { ClientAuthBoundary } from "@/lib/auth-client"
 import { PortalBreadcrumbNav } from "@/components/portal/portal-breadcrumb-nav"
 import { PortalRoleGuard } from "@/components/portal/portal-role-guard"
+import { GenericPageSkeleton } from "@/components/skeletons/app-shell-skeleton"
 
 interface LayoutProps {
   children: React.ReactNode
 }
 
-function SidebarSkeleton() {
-  return (
-    <div className="flex h-full w-(--sidebar-width) flex-col border-r bg-sidebar">
-      <div className="flex h-16 items-center gap-2 px-4">
-        <div className="h-8 w-8 rounded-lg bg-muted animate-pulse" />
-        <div className="flex-1 space-y-1">
-          <div className="h-4 w-24 rounded bg-muted animate-pulse" />
-          <div className="h-3 w-16 rounded bg-muted animate-pulse" />
-        </div>
-      </div>
-      <div className="flex-1 space-y-2 p-4">
-        {[...Array(4)].map((_, i) => (
-          <div key={i} className="h-8 rounded bg-muted animate-pulse" />
-        ))}
-      </div>
-      <div className="p-4">
-        <div className="flex items-center gap-2">
-          <div className="h-8 w-8 rounded-lg bg-muted animate-pulse" />
-          <div className="flex-1 space-y-1">
-            <div className="h-4 w-20 rounded bg-muted animate-pulse" />
-            <div className="h-3 w-28 rounded bg-muted animate-pulse" />
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
 const PortalLayout = ({ children }: LayoutProps) => {
+  // Chrome stays out of Suspense (part of the App Shell, mounted across
+  // navigations); only the page slot suspends.
   return (
-    <Suspense fallback={<SidebarSkeleton />}>
       <ClientAuthBoundary>
         <PortalRoleGuard>
           <SidebarProvider>
@@ -58,13 +32,14 @@ const PortalLayout = ({ children }: LayoutProps) => {
                 </div>
               </header>
               <div className="flex-1 p-4 overflow-x-clip">
-                {children}
+                <Suspense fallback={<GenericPageSkeleton />}>
+                  {children}
+                </Suspense>
               </div>
             </SidebarInset>
           </SidebarProvider>
         </PortalRoleGuard>
       </ClientAuthBoundary>
-    </Suspense>
   )
 }
 

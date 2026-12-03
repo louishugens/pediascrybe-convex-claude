@@ -1,6 +1,6 @@
 "use client"
 
-import { useQuery } from "convex/react"
+import { useConvexAuth, useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import { authClient } from "@/lib/auth-client"
 import { useRouter } from "next/navigation"
@@ -12,6 +12,7 @@ import { WifiOff } from "lucide-react"
 
 export function DoctorRoleGuard({ children }: { children: React.ReactNode }) {
   const { data: session, isPending: sessionPending } = authClient.useSession()
+  const { isLoading: convexAuthLoading, isAuthenticated: convexAuthenticated } = useConvexAuth()
   const { isOnline } = useNetworkStatus()
   const appUser = useQuery(api.appUsers.getCurrentAppUser, isOnline ? undefined : "skip")
   const router = useRouter()
@@ -59,10 +60,29 @@ export function DoctorRoleGuard({ children }: { children: React.ReactNode }) {
   }
 
   // Online: standard flow
-  // Wait for both session and appUser to be ready before redirecting
-  const isLoading = sessionPending || appUser === undefined || (session && appUser === null)
+  // Convex auth settled and not authenticated (signed out, or the token is
+  // still being swapped right after sign-in): ClientAuthBoundary redirects a
+  // signed-out visitor to "/". Unmount the pages so their queries do not fire
+  // unauthenticated in the meantime; show the same spinner as before.
+  if (isOnline && !convexAuthLoading && !convexAuthenticated) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Spinner />
+      </div>
+    )
+  }
 
-  if (isLoading && isOnline) {
+  // Still resolving (the first render, and the prerendered App Shell): render
+  // the pages as-is. Each page shows its own skeleton, and its data comes from
+  // Convex / fetchAuthQuery, which enforce auth on the server, so nothing of
+  // the account is shown before the session is confirmed. A full-screen
+  // spinner here would keep every page out of the prerendered shell.
+  if (isOnline && (sessionPending || appUser === undefined)) {
+    return <>{children}</>
+  }
+
+  // Session present but no app user yet: keep the previous behaviour.
+  if (isOnline && session && appUser === null) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <Spinner />

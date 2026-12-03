@@ -3,8 +3,11 @@ import { withBotId } from 'botid/next/config';
 import { withWorkflow } from "workflow/next";
 
 const nextConfig: NextConfig = {
-  // Cache Components temporarily disabled for debugging
   cacheComponents: true,
+  // Partial Prefetching (Next 16.3+): a <Link> prefetches the destination's
+  // App Shell (static parts + Suspense fallbacks), shared by every link to the
+  // same route, so the route paints on click while its data streams in.
+  partialPrefetching: true,
   experimental: {
     // browserDebugInfoInTerminal: true,
     // clientSegmentCache: true, // this is a new experimental feature that is not yet supported by Next.js
