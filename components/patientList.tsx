@@ -4,7 +4,7 @@ import Link from "next/link"
 import { formatDistanceToNow } from "date-fns"
 import { api } from "@/convex/_generated/api"
 import type { Preloaded } from "convex/react"
-import { useConvexAuth, usePaginatedQuery } from "convex/react"
+import { useConvexAuth, usePaginatedQuery, useQuery } from "convex/react"
 import { jsonToConvex } from "convex/values"
 import type { PaginationResult } from "convex/server"
 import type { Doc } from "@/convex/_generated/dataModel"
@@ -16,28 +16,59 @@ import { Loader2, WifiOff } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 interface PatientListProps {
-  // First page, fetched on the server so the list paints at once.
-  preloadedFirstPage: Preloaded<typeof api.patients.listPage>
+  // Fetched on the server so the list paints at once. Exactly one is set:
+  // the first page without a search, or the first 50 matches with a search.
+  preloadedFirstPage?: Preloaded<typeof api.patients.listPage>
+  preloadedSearch?: Preloaded<typeof api.patients.search>
   search: string
   pageSize: number
 }
 
-// Client component: shows the server-fetched first page, then takes over with
-// a live paginated query and loads more pages on scroll or on click.
-export function PatientListClient({ preloadedFirstPage, search, pageSize }: PatientListProps) {
+type SearchResult = { patients: Doc<"patients">[]; totalMatches: number }
+
+// Client component: shows the server-fetched data, then takes over with a
+// live query. Without a search it pages (load more on scroll or click); with a
+// search it shows the first 50 matches and the total.
+export function PatientListClient({ preloadedFirstPage, preloadedSearch, search, pageSize }: PatientListProps) {
+  const isSearch = search.trim().length > 0
   const initialPage = useMemo(
-    () => jsonToConvex(preloadedFirstPage._valueJSON) as unknown as PaginationResult<Doc<"patients">>,
+    () =>
+      preloadedFirstPage
+        ? (jsonToConvex(preloadedFirstPage._valueJSON) as unknown as PaginationResult<Doc<"patients">>)
+        : null,
     [preloadedFirstPage]
+  )
+  const initialSearch = useMemo(
+    () =>
+      preloadedSearch
+        ? (jsonToConvex(preloadedSearch._valueJSON) as unknown as SearchResult)
+        : null,
+    [preloadedSearch]
   )
   const { isAuthenticated } = useConvexAuth()
   const { results, status, loadMore } = usePaginatedQuery(
     api.patients.listPage,
-    isAuthenticated ? { search } : "skip",
+    isAuthenticated && !isSearch ? {} : "skip",
     { initialNumItems: pageSize }
   )
-  const patients = status === "LoadingFirstPage" ? initialPage.page : results
-  const canLoadMore =
-    status === "LoadingFirstPage" ? !initialPage.isDone : status === "CanLoadMore"
+  const liveSearch = useQuery(
+    api.patients.search,
+    isAuthenticated && isSearch ? { search } : "skip"
+  )
+  const searchResult = liveSearch ?? initialSearch
+
+  let patients: Doc<"patients">[]
+  let canLoadMore = false
+  if (isSearch) {
+    patients = searchResult?.patients ?? []
+  } else if (status === "LoadingFirstPage") {
+    patients = initialPage?.page ?? []
+    canLoadMore = initialPage ? !initialPage.isDone : false
+  } else {
+    patients = results
+    canLoadMore = status === "CanLoadMore"
+  }
+  const totalMatches = isSearch ? searchResult?.totalMatches ?? 0 : 0
   const { isOnline } = useNetworkStatus()
   const [offlinePatients, setOfflinePatients] = useState<any[]>([])
 
@@ -83,6 +114,11 @@ export function PatientListClient({ preloadedFirstPage, search, pageSize }: Pati
         <div className="flex flex-col items-start justify-center mt-4">
           <p className="text-sm text-slate-500 italic">No patients found</p>
         </div>
+      )}
+      {isOnline && isSearch && totalMatches > patients.length && (
+        <p className="text-sm text-slate-500 italic mt-4">
+          Showing {patients.length} of {totalMatches} patients. Refine your search to see the others.
+        </p>
       )}
       <div className="grid gap-4 grid-cols-3 mt-4 pb-4">
         {displayPatients.map((patient) => (

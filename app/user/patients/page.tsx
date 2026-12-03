@@ -16,26 +16,36 @@ async function PatientListLoader({ searchParams }: { searchParams: Promise<{ sea
   const params = await searchParams
   const searchQuery = params?.search || ''
 
-  // Both requests start at the same time: the list query resolves the doctor
-  // from the session itself, so it does not wait for getCurrent.
+  // Both requests start at the same time: the list queries resolve the
+  // doctor from the session themselves, so they do not wait for getCurrent.
+  const isSearch = searchQuery.trim().length > 0
   const doctorPromise = fetchAuthQuery(api.doctors.getCurrent)
-  const firstPagePromise = preloadAuthQuery(api.patients.listPage, {
-    search: searchQuery,
-    paginationOpts: { numItems: PATIENT_PAGE_SIZE, cursor: null },
-  })
-  // Avoid an unhandled rejection if we redirect before awaiting it.
-  firstPagePromise.catch(() => {})
+  const firstPagePromise = isSearch
+    ? null
+    : preloadAuthQuery(api.patients.listPage, {
+        paginationOpts: { numItems: PATIENT_PAGE_SIZE, cursor: null },
+      })
+  const searchPromise = isSearch
+    ? preloadAuthQuery(api.patients.search, { search: searchQuery })
+    : null
+  // Avoid an unhandled rejection if we redirect before awaiting them.
+  firstPagePromise?.catch(() => {})
+  searchPromise?.catch(() => {})
 
   const doctor = await doctorPromise
   if (!doctor) {
     redirect("/")
   }
 
-  const preloadedFirstPage = await firstPagePromise
+  const [preloadedFirstPage, preloadedSearch] = await Promise.all([
+    firstPagePromise ?? undefined,
+    searchPromise ?? undefined,
+  ])
 
   return (
     <PatientListClient
       preloadedFirstPage={preloadedFirstPage}
+      preloadedSearch={preloadedSearch}
       search={searchQuery}
       pageSize={PATIENT_PAGE_SIZE}
     />

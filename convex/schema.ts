@@ -58,13 +58,8 @@ const patients = defineTable({
 })
   .index("by_doctorId", ["doctorId"])
   .index("by_doctorId_name", ["doctorId", "firstname", "lastname"])
-  .index("by_doctorId_email", ["doctorId", "email"])
   .searchIndex("search_patients", {
     searchField: "firstname",
-    filterFields: ["doctorId"],
-  })
-  .searchIndex("search_patients_lastname", {
-    searchField: "lastname",
     filterFields: ["doctorId"],
   });
 

@@ -4,7 +4,7 @@ import { paginationOptsValidator, PaginationResult } from "convex/server";
 import { Doc, Id } from "./_generated/dataModel";
 import { getAuthenticatedDoctor, verifyDoctorOwnsPatient } from "./authHelpers";
 
-// Max rows each search path returns on the patient list.
+// Max search matches sent to the patient list.
 const PATIENT_SEARCH_LIMIT = 50;
 
 // Get all patients for a doctor
@@ -71,64 +71,73 @@ export const listWithSearch = query({
   },
 });
 
-// Patient list page: one page at a time, newest first. The doctor comes from
-// the auth identity (no doctorId argument, no extra round trip).
-// With a search, returns one bounded page (isDone: true) built from:
-//  1. the firstname search index (as before),
-//  2. the lastname search index,
-//  3. an email prefix range on by_doctorId_email (as typed and lowercased).
+// Patient list page without a search: one page at a time, newest first.
+// The doctor comes from the auth identity (no doctorId argument).
 export const listPage = query({
-  args: {
-    search: v.optional(v.string()),
-    paginationOpts: paginationOptsValidator,
-  },
+  args: { paginationOpts: paginationOptsValidator },
   handler: async (ctx, args): Promise<PaginationResult<Doc<"patients">>> => {
     const doctor = await getAuthenticatedDoctor(ctx);
-    const search = (args.search ?? "").trim();
+    return await ctx.db
+      .query("patients")
+      .withIndex("by_doctorId", (q) => q.eq("doctorId", doctor._id))
+      .order("desc")
+      .paginate(args.paginationOpts);
+  },
+});
 
-    if (search.length === 0) {
-      return await ctx.db
-        .query("patients")
-        .withIndex("by_doctorId", (q) => q.eq("doctorId", doctor._id))
-        .order("desc")
-        .paginate(args.paginationOpts);
+// Lowercase and remove accents ("Éloïse" -> "eloise").
+function foldForSearch(text: string): string {
+  return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+// Patient list page with a search. Same matching as the old listWithSearch:
+//  1. the firstname search index results (relevance order), then
+//  2. every patient whose firstname, lastname or email contains the term
+//     (case-insensitive), in by_doctorId order.
+// Additions (pure supersets): accents are ignored on both sides, and the
+// term may also match "firstname lastname" as one string.
+// The roster is read and filtered on the server; only the first 50 matches
+// go to the browser, with the total so the UI can ask to refine.
+export const search = query({
+  args: { search: v.string() },
+  handler: async (ctx, args) => {
+    const doctor = await getAuthenticatedDoctor(ctx);
+    const term = args.search.trim();
+    if (term.length === 0) return { patients: [], totalMatches: 0 };
+
+    const searchResults = await ctx.db
+      .query("patients")
+      .withSearchIndex("search_patients", (q) =>
+        q.search("firstname", term).eq("doctorId", doctor._id)
+      )
+      .collect();
+
+    const needle = foldForSearch(term);
+    const substringMatches: Doc<"patients">[] = [];
+    for await (const p of ctx.db
+      .query("patients")
+      .withIndex("by_doctorId", (q) => q.eq("doctorId", doctor._id))) {
+      if (
+        foldForSearch(p.lastname).includes(needle) ||
+        foldForSearch(p.firstname).includes(needle) ||
+        (p.email && foldForSearch(p.email).includes(needle)) ||
+        foldForSearch(`${p.firstname} ${p.lastname}`).includes(needle)
+      ) {
+        substringMatches.push(p);
+      }
     }
 
-    const emailPrefixes = Array.from(new Set([search, search.toLowerCase()]));
-    const [byFirstname, byLastname, ...byEmail] = await Promise.all([
-      ctx.db
-        .query("patients")
-        .withSearchIndex("search_patients", (q) =>
-          q.search("firstname", search).eq("doctorId", doctor._id)
-        )
-        .take(PATIENT_SEARCH_LIMIT),
-      ctx.db
-        .query("patients")
-        .withSearchIndex("search_patients_lastname", (q) =>
-          q.search("lastname", search).eq("doctorId", doctor._id)
-        )
-        .take(PATIENT_SEARCH_LIMIT),
-      ...emailPrefixes.map((prefix) =>
-        ctx.db
-          .query("patients")
-          .withIndex("by_doctorId_email", (q) =>
-            q
-              .eq("doctorId", doctor._id)
-              .gte("email", prefix)
-              .lt("email", prefix + "\uffff")
-          )
-          .take(PATIENT_SEARCH_LIMIT)
-      ),
-    ]);
-
     const seen = new Set<string>();
-    const page = [...byFirstname, ...byLastname, ...byEmail.flat()].filter((p) => {
+    const combined = [...searchResults, ...substringMatches].filter((p) => {
       if (seen.has(p._id)) return false;
       seen.add(p._id);
       return true;
     });
 
-    return { page, isDone: true, continueCursor: "" };
+    return {
+      patients: combined.slice(0, PATIENT_SEARCH_LIMIT),
+      totalMatches: combined.length,
+    };
   },
 });
 
