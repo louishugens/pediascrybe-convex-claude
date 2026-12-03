@@ -30,11 +30,8 @@ export default async function TodayPatientsStat() {
 }
 
 async function TodayPatientsStatContent() {
-  const doctor = await fetchAuthQuery(api.doctors.getCurrent)
-  if (!doctor) {
-    return null
-  }
-  const count = await fetchAuthQuery(api.appointments.getTodayPatientCount, { doctorId: doctor._id })
+  // The query resolves the doctor from the session: no extra round trip.
+  const count = await fetchAuthQuery(api.appointments.getTodayPatientCount, {})
   return count
 }
 

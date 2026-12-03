@@ -9,33 +9,14 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart"
 
-interface VaccinationRecord {
-  _id: string;
-  patientId: string;
-}
-
-interface Patient {
-  _id: string;
-  vaccinationRecords?: VaccinationRecord[];
-}
-
 interface ImmunizationStatusProps {
-  patients: Patient[]
+  // Patients with 4+ vaccination records, 1 to 3 records, and none.
+  counts: { completed: number; partial: number; pending: number }
 }
 
-export function ImmunizationStatusChart({ patients }: ImmunizationStatusProps) {
+export function ImmunizationStatusChart({ counts }: ImmunizationStatusProps) {
   const calculateImmunizationStatus = () => {
-    const completed = patients.filter(patient => 
-      patient.vaccinationRecords && patient.vaccinationRecords.length >= 4
-    ).length
-    const partial = patients.filter(patient => 
-      patient.vaccinationRecords && 
-      patient.vaccinationRecords.length > 0 && 
-      patient.vaccinationRecords.length < 4
-    ).length
-    const pending = patients.filter(patient => 
-      !patient.vaccinationRecords || patient.vaccinationRecords.length === 0
-    ).length
+    const { completed, partial, pending } = counts
 
     return [
       { status: "Completed", count: completed, fill: "var(--primary)" },

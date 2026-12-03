@@ -3,7 +3,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Suspense } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ViewTransition } from 'react'
-import { getCurrentDoctor } from '@/lib/convex-data'
 import { fetchAuthQuery } from '@/lib/auth-server'
 import { api } from '@/convex/_generated/api'
 
@@ -18,13 +17,8 @@ export default async function CommonConditionsContainer() {
 }
 
 async function CommonConditionsContent() {
-  const doctor = await getCurrentDoctor()
-  if (!doctor) {
-    return null
-  }
-  const appointments = await fetchAuthQuery(api.appointments.getAppointments, { 
-    doctorId: doctor._id 
-  })
+  // Same rows and order as getAppointments, only the fields the chart reads.
+  const appointments = await fetchAuthQuery(api.appointments.listFindingsByDoctor, {})
   
   return (
     <Card className="glass card-hover">

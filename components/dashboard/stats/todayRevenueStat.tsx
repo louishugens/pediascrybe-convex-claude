@@ -31,11 +31,8 @@ export default async function TodayRevenueStat() {
 }
 
 async function TodayRevenueStatContent() {
-  const doctor = await fetchAuthQuery(api.doctors.getCurrent)
-  if (!doctor) {
-    return null
-  }
-  const { revenue, currency } = await fetchAuthQuery(api.appointments.getTodayRevenue, { doctorId: doctor._id })
+  // The query resolves the doctor from the session: no extra round trip.
+  const { revenue, currency } = await fetchAuthQuery(api.appointments.getTodayRevenue, {})
   return formatCurrency(revenue, currency)
 }
 

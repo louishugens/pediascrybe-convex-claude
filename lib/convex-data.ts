@@ -1,6 +1,17 @@
+import { cache } from "react";
 import { preloadAuthQuery, fetchAuthQuery } from "./auth-server";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
+
+/**
+ * Birthdate and sex of the signed-in doctor's patients, for the dashboard.
+ * React `cache` dedupes it within ONE server request only (the patient total,
+ * age chart and sex chart share one Convex call). Nothing is kept between
+ * requests, so one doctor never sees another doctor's data.
+ */
+export const getDashboardDemographics = cache(async () => {
+  return fetchAuthQuery(api.patients.getDemographics, {});
+});
 
 /**
  * Preload the current doctor's data for SSR

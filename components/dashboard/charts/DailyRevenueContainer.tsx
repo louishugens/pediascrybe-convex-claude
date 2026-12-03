@@ -3,7 +3,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Suspense } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ViewTransition } from 'react'
-import { getCurrentDoctor } from '@/lib/convex-data'
 import { fetchAuthQuery } from '@/lib/auth-server'
 import { api } from '@/convex/_generated/api'
 
@@ -18,14 +17,10 @@ export default async function DailyRevenueContainer() {
 }
 
 async function DailyRevenueContent() {
-  const doctor = await getCurrentDoctor()
-  if (!doctor) {
-    return null
-  }
-  // Fetch all data (yearToDate: false) and let the client-side handle filtering
-  const data = await fetchAuthQuery(api.appointments.getDailyRevenueData, { 
-    doctorId: doctor._id,
-    yearToDate: false 
+  // Fetch all data (yearToDate: false) and let the client-side handle filtering.
+  // The query resolves the doctor from the session: no extra round trip.
+  const data = await fetchAuthQuery(api.appointments.getDailyRevenueData, {
+    yearToDate: false
   })
   return <DailyRevenueChart data={data} />
 }

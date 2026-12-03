@@ -3,9 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Suspense } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ViewTransition } from 'react'
-import { getCurrentDoctor } from '@/lib/convex-data'
-import { fetchAuthQuery } from '@/lib/auth-server'
-import { api } from '@/convex/_generated/api'
+import { getDashboardDemographics } from '@/lib/convex-data'
 
 export default async function AgeDistributionContainer() {
     return (
@@ -18,11 +16,8 @@ export default async function AgeDistributionContainer() {
 }
 
 async function AgeDistributionContent() {
-  const doctor = await getCurrentDoctor()
-  if (!doctor) {
-    return null
-  }
-  const patients = await fetchAuthQuery(api.patients.getPatients, { doctorId: doctor._id })
+  // Only birthdate and sex, shared with the other dashboard widgets.
+  const patients = await getDashboardDemographics()
   return (
     <Card className="glass card-hover">
       <CardHeader>

@@ -31,10 +31,7 @@ export default async function RecentRecordStat() {
 }
 
 async function RecentRecordStatContent() {
-  const doctor = await fetchAuthQuery(api.doctors.getCurrent)
-  if (!doctor) {
-    return null
-  }
-  const appointments = await fetchAuthQuery(api.appointments.listRecent, { doctorId: doctor._id })
+  // The query resolves the doctor from the session: no extra round trip.
+  const appointments = await fetchAuthQuery(api.appointments.listRecent, {})
   return appointments.length
 }

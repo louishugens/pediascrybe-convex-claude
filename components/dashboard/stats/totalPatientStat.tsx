@@ -1,5 +1,4 @@
-import { fetchAuthQuery } from '@/lib/auth-server'
-import { api } from '@/convex/_generated/api'
+import { getDashboardDemographics } from '@/lib/convex-data'
 import { Card, CardContent, CardTitle, CardHeader, CardFooter } from '@/components/ui/card'
 import { Users } from 'lucide-react'
 import { Suspense } from 'react'
@@ -31,10 +30,7 @@ export default async function TotalPatientStat() {
 }
 
 async function PatientStatContent() {
-  const doctor = await fetchAuthQuery(api.doctors.getCurrent)
-  if (!doctor) {
-    return null
-  }
-  const count = await fetchAuthQuery(api.patients.count, { doctorId: doctor._id })
-  return count
+  // Same rows as patients.count; shared with the age and sex charts.
+  const demographics = await getDashboardDemographics()
+  return demographics.length
 }

@@ -27,11 +27,8 @@ export default function LabAttentionStat() {
 }
 
 async function LabAttentionContent() {
-  const doctor = await fetchAuthQuery(api.doctors.getCurrent)
-  if (!doctor) return null
-
+  // The query resolves the doctor from the session: no extra round trip.
   const data = await fetchAuthQuery(api.appointments.getLabAttention, {
-    doctorId: doctor._id,
     limit: 5,
   })
 

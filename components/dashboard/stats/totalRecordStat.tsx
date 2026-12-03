@@ -31,10 +31,6 @@ export default async function TotalRecordStat() {
 }
 
 async function TotalRecordStatContent() {
-  const doctor = await fetchAuthQuery(api.doctors.getCurrent)
-  if (!doctor) {
-    return null
-  }
-  const appointments = await fetchAuthQuery(api.appointments.listByDoctor, { doctorId: doctor._id })
-  return appointments.length
+  // Count only: the query no longer sends every appointment to the server.
+  return await fetchAuthQuery(api.appointments.countByDoctor, {})
 }

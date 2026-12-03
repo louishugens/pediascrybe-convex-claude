@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useQuery } from "convex/react";
+import { useConvexAuth, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { Spinner } from "@/components/ui/spinner";
@@ -71,10 +71,12 @@ function ageLabel(birthdate?: number): string {
 }
 
 export default function DoctorLabsInboxPage() {
-  const me = useQuery(api.doctors.getCurrent);
+  // The worklist query resolves the doctor from the session, so it no longer
+  // waits for a separate "current doctor" query first.
+  const { isAuthenticated } = useConvexAuth();
   const groups = useQuery(
     api.appointments.getLabWorklist,
-    me?._id ? { doctorId: me._id } : "skip",
+    isAuthenticated ? {} : "skip",
   );
 
   const [search, setSearch] = useState("");
@@ -112,7 +114,7 @@ export default function DoctorLabsInboxPage() {
     return list;
   }, [groups, search, filter, sort]);
 
-  if (me === undefined || groups === undefined) {
+  if (groups === undefined) {
     return (
       <div className="flex items-center justify-center py-20">
         <Spinner />

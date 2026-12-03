@@ -3,7 +3,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Suspense } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ViewTransition } from 'react'
-import { getCurrentDoctor } from '@/lib/convex-data'
 import { fetchAuthQuery } from '@/lib/auth-server'
 import { api } from '@/convex/_generated/api'
 
@@ -18,13 +17,8 @@ export default async function ImmunizationStatusContainer() {
 }
 
 async function ImmunizationStatusContent() {
-  const doctor = await getCurrentDoctor()
-  if (!doctor) {
-    return null
-  }
-  const patients = await fetchAuthQuery(api.patients.getPatientsWithVaccinationRecords, { 
-    doctorId: doctor._id 
-  })
+  // Three counts computed on the server instead of every patient with every record.
+  const counts = await fetchAuthQuery(api.patients.getImmunizationStatusCounts, {})
 
   return (
     <Card className="glass card-hover">
@@ -33,7 +27,7 @@ async function ImmunizationStatusContent() {
         <CardDescription>Immunization completion status</CardDescription>
       </CardHeader>
       <CardContent>
-        <ImmunizationStatusChart patients={patients} />
+        <ImmunizationStatusChart counts={counts} />
       </CardContent>
       <CardFooter>
         <p className="text-xs text-muted-foreground italic">Immunization completion status among all the patients</p>
