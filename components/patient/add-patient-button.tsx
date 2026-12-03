@@ -15,6 +15,10 @@ export function AddPatientButton() {
           router.push("/user/add-patient");
         }
       }}
+      // Stays a button so the subscription check runs first; prefetch the
+      // form's App Shell on intent so the click paints at once.
+      onMouseEnter={() => router.prefetch("/user/add-patient")}
+      onFocus={() => router.prefetch("/user/add-patient")}
     >
       Add Patient
     </button>

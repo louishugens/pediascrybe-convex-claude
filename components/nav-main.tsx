@@ -52,6 +52,11 @@ export function NavMain({
                       router.push(item.url as any)
                     }
                   }}
+                  // Stays a button so the feature check runs before any
+                  // navigation; prefetch the route's App Shell on intent so
+                  // the click paints at once when access is granted.
+                  onMouseEnter={() => router.prefetch(item.url as any)}
+                  onFocus={() => router.prefetch(item.url as any)}
                 >
                   {item.icon && <item.icon />}
                   <span>{item.title}</span>
