@@ -1,4 +1,5 @@
 import { Suspense } from "react"
+import AppShellSkeleton from "@/components/skeletons/app-shell-skeleton"
 import { AppSidebar } from "@/components/app-sidebar"
 import {
   SidebarInset,
@@ -25,12 +26,14 @@ interface LayoutProps {
 }
 
 const Layout = ({ children }: LayoutProps) => {
-  // No Suspense boundary around the chrome: the sidebar and header are client
-  // components that render without request data, so they are part of the
-  // prerendered App Shell and stay mounted across navigations. Only the page
-  // slot suspends, through app/user/loading.tsx and each route's own
-  // loading.tsx / Suspense fallbacks.
+  // The outer boundary only matters on a first load of a dynamic route: the
+  // sidebar and breadcrumb read usePathname, which is request data there, so
+  // that load paints the full app-shell skeleton. On client navigations the
+  // layout stays mounted and only the page slot re-renders, through
+  // app/user/loading.tsx and each route's own loading.tsx / Suspense
+  // fallbacks (the instant App Shell).
   return (
+    <Suspense fallback={<AppShellSkeleton rows={9} />}>
       <ClientAuthBoundary>
         <DoctorRoleGuard>
         <SyncStatusProvider>
@@ -67,6 +70,7 @@ const Layout = ({ children }: LayoutProps) => {
         </SyncStatusProvider>
         </DoctorRoleGuard>
       </ClientAuthBoundary>
+    </Suspense>
   )
 }
 

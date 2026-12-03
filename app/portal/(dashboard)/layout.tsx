@@ -9,16 +9,18 @@ import { Separator } from "@/components/ui/separator"
 import { ClientAuthBoundary } from "@/lib/auth-client"
 import { PortalBreadcrumbNav } from "@/components/portal/portal-breadcrumb-nav"
 import { PortalRoleGuard } from "@/components/portal/portal-role-guard"
-import { GenericPageSkeleton } from "@/components/skeletons/app-shell-skeleton"
+import AppShellSkeleton, { GenericPageSkeleton } from "@/components/skeletons/app-shell-skeleton"
 
 interface LayoutProps {
   children: React.ReactNode
 }
 
 const PortalLayout = ({ children }: LayoutProps) => {
-  // Chrome stays out of Suspense (part of the App Shell, mounted across
-  // navigations); only the page slot suspends.
+  // Outer boundary: first load of a dynamic route only (usePathname in the
+  // chrome). Client navigations keep the chrome mounted; only the page slot
+  // suspends.
   return (
+    <Suspense fallback={<AppShellSkeleton rows={4} />}>
       <ClientAuthBoundary>
         <PortalRoleGuard>
           <SidebarProvider>
@@ -40,6 +42,7 @@ const PortalLayout = ({ children }: LayoutProps) => {
           </SidebarProvider>
         </PortalRoleGuard>
       </ClientAuthBoundary>
+    </Suspense>
   )
 }
 

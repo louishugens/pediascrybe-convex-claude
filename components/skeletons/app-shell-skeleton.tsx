@@ -1,5 +1,48 @@
 import { Skeleton } from "@/components/ui/skeleton"
 
+// Sidebar column of the app shell (logo block, nav rows, user block).
+// Fixed 16rem like SidebarProvider's default: the CSS variable the real
+// sidebar uses does not exist outside the provider.
+export function SidebarColumnSkeleton({ rows = 6 }: { rows?: number }) {
+  return (
+    <aside className="hidden md:flex w-64 shrink-0 flex-col border-r bg-sidebar">
+      <div className="flex h-16 items-center gap-2 px-4">
+        <Skeleton className="h-8 w-8 rounded-lg" />
+        <div className="flex-1 space-y-1">
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-3 w-16" />
+        </div>
+      </div>
+      <div className="flex-1 space-y-2 p-4">
+        <Skeleton className="h-3 w-20 mb-3" />
+        {Array.from({ length: rows }).map((_, i) => (
+          <Skeleton key={i} className="h-8 w-full rounded-md" />
+        ))}
+      </div>
+      <div className="p-4">
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-8 w-8 rounded-lg" />
+          <div className="flex-1 space-y-1">
+            <Skeleton className="h-4 w-20" />
+            <Skeleton className="h-3 w-28" />
+          </div>
+        </div>
+      </div>
+    </aside>
+  )
+}
+
+// Top bar: sidebar trigger, separator, breadcrumb trail.
+export function HeaderBarSkeleton() {
+  return (
+    <header className="flex h-16 shrink-0 items-center gap-2 border-b bg-background px-4">
+      <Skeleton className="h-7 w-7 rounded-md" />
+      <Skeleton className="h-4 w-px" />
+      <Skeleton className="h-4 w-36" />
+    </header>
+  )
+}
+
 // Neutral page body for when the route's own skeleton is not known yet.
 export function GenericPageSkeleton() {
   return (
@@ -17,6 +60,23 @@ export function GenericPageSkeleton() {
         ))}
       </div>
       <Skeleton className="h-64 w-full rounded-xl" />
+    </div>
+  )
+}
+
+// Whole app shell: sidebar + header + a page body. Fallback of the layouts'
+// outer boundary, shown on a first load of a dynamic route (the sidebar and
+// breadcrumb read usePathname, which is only known at request time there).
+export default function AppShellSkeleton({ rows }: { rows?: number }) {
+  return (
+    <div className="flex min-h-screen w-full">
+      <SidebarColumnSkeleton rows={rows} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <HeaderBarSkeleton />
+        <div className="flex-1 p-4">
+          <GenericPageSkeleton />
+        </div>
+      </div>
     </div>
   )
 }
