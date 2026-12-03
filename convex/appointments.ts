@@ -1,10 +1,11 @@
 import { query, mutation, MutationCtx, QueryCtx } from "./_generated/server";
 import { v } from "convex/values";
 import { paginationOptsValidator } from "convex/server";
-import { Id } from "./_generated/dataModel";
+import { Doc, Id } from "./_generated/dataModel";
 import { internal } from "./_generated/api";
 import {
   getAuthenticatedDoctor,
+  resolveDoctor,
   verifyDoctorOwnsAppointment,
   verifyDoctorOwnsPatient,
   verifyDoctorOwnsPrescription,
@@ -288,6 +289,43 @@ export const listByDoctor = query({
   },
 });
 
+// Dashboard "Total Records": the number of the authenticated doctor's
+// appointments. Same rows as listByDoctor, but returns only the count.
+export const countByDoctor = query({
+  args: {},
+  handler: async (ctx) => {
+    const doctor = await getAuthenticatedDoctor(ctx);
+    let count = 0;
+    for await (const _apt of ctx.db
+      .query("appointments")
+      .withIndex("by_doctorId", (q) => q.eq("doctorId", doctor._id))) {
+      count++;
+    }
+    return count;
+  },
+});
+
+// Dashboard "Common conditions": same rows and order as listByDoctor, but only
+// the fields the chart reads.
+export const listFindingsByDoctor = query({
+  args: {},
+  handler: async (ctx) => {
+    const doctor = await getAuthenticatedDoctor(ctx);
+    const rows: { _id: Id<"appointments">; startDate: number; findings?: string }[] = [];
+    for await (const apt of ctx.db
+      .query("appointments")
+      .withIndex("by_doctorId", (q) => q.eq("doctorId", doctor._id))
+      .order("desc")) {
+      rows.push(
+        apt.findings !== undefined
+          ? { _id: apt._id, startDate: apt.startDate, findings: apt.findings }
+          : { _id: apt._id, startDate: apt.startDate }
+      );
+    }
+    return rows;
+  },
+});
+
 // Get appointments for a patient
 export const listByPatient = query({
   args: { patientId: v.id("patients") },
@@ -303,19 +341,20 @@ export const listByPatient = query({
 
 // Get recent appointments (last 30 days)
 export const listRecent = query({
-  args: { doctorId: v.id("doctors") },
+  args: { doctorId: v.optional(v.id("doctors")) },
   handler: async (ctx, args) => {
-    const doctor = await getAuthenticatedDoctor(ctx);
-    if (doctor._id !== args.doctorId) throw new Error("Not authorized");
+    const doctor = await resolveDoctor(ctx, args.doctorId);
     const thirtyDaysAgo = Date.now() - (30 * 24 * 60 * 60 * 1000);
-    
-    const appointments = await ctx.db
+
+    // Index range: reads only the last 30 days (plus any future-dated rows,
+    // which the old in-memory filter also kept).
+    return await ctx.db
       .query("appointments")
-      .withIndex("by_doctorId_startDate", (q) => q.eq("doctorId", args.doctorId))
+      .withIndex("by_doctorId_startDate", (q) =>
+        q.eq("doctorId", doctor._id).gte("startDate", thirtyDaysAgo)
+      )
       .order("desc")
       .collect();
-    
-    return appointments.filter(apt => apt.startDate >= thirtyDaysAgo);
   },
 });
 
@@ -329,14 +368,12 @@ export const listToday = query({
     const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
     const endOfDay = startOfDay + (24 * 60 * 60 * 1000) - 1;
     
-    const appointments = await ctx.db
+    return await ctx.db
       .query("appointments")
-      .withIndex("by_doctorId_startDate", (q) => q.eq("doctorId", args.doctorId))
+      .withIndex("by_doctorId_startDate", (q) =>
+        q.eq("doctorId", args.doctorId).gte("startDate", startOfDay).lte("startDate", endOfDay)
+      )
       .collect();
-    
-    return appointments.filter(apt => 
-      apt.startDate >= startOfDay && apt.startDate <= endOfDay
-    );
   },
 });
 
@@ -365,29 +402,29 @@ export const getById = query({
 
 // Get today's revenue
 export const getTodayRevenue = query({
-  args: { doctorId: v.id("doctors") },
+  args: { doctorId: v.optional(v.id("doctors")) },
   handler: async (ctx, args) => {
-    const doctor = await getAuthenticatedDoctor(ctx);
-    if (doctor._id !== args.doctorId) throw new Error("Not authorized");
+    const doctor = await resolveDoctor(ctx, args.doctorId);
     const now = new Date();
     const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
     const endOfDay = startOfDay + (24 * 60 * 60 * 1000) - 1;
 
+    // Index range: reads only today's appointments.
     const appointments = await ctx.db
       .query("appointments")
-      .withIndex("by_doctorId_startDate", (q) => q.eq("doctorId", args.doctorId))
+      .withIndex("by_doctorId_startDate", (q) =>
+        q.eq("doctorId", doctor._id).gte("startDate", startOfDay).lte("startDate", endOfDay)
+      )
       .collect();
-    
-    const todayAppointments = appointments.filter(apt => 
-      apt.startDate >= startOfDay && apt.startDate <= endOfDay && apt.cost
-    );
-    
+
+    const todayAppointments = appointments.filter(apt => apt.cost);
+
     const revenue = todayAppointments.reduce((sum, apt) => sum + (apt.cost || 0), 0);
     
     // Get primary currency from first service
     const services = await ctx.db
       .query("services")
-      .withIndex("by_doctorId", (q) => q.eq("doctorId", args.doctorId))
+      .withIndex("by_doctorId", (q) => q.eq("doctorId", doctor._id))
       .first();
     
     return { revenue, currency: services?.currency || "HTG" };
@@ -396,27 +433,28 @@ export const getTodayRevenue = query({
 
 // Get monthly revenue
 export const getMonthlyRevenue = query({
-  args: { doctorId: v.id("doctors") },
+  args: { doctorId: v.optional(v.id("doctors")) },
   handler: async (ctx, args) => {
-    const doctor = await getAuthenticatedDoctor(ctx);
-    if (doctor._id !== args.doctorId) throw new Error("Not authorized");
+    const doctor = await resolveDoctor(ctx, args.doctorId);
     const now = new Date();
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
-    
+
+    // Index range: reads from the first of the month on (no upper bound,
+    // exactly like the old in-memory filter).
     const appointments = await ctx.db
       .query("appointments")
-      .withIndex("by_doctorId_startDate", (q) => q.eq("doctorId", args.doctorId))
+      .withIndex("by_doctorId_startDate", (q) =>
+        q.eq("doctorId", doctor._id).gte("startDate", startOfMonth)
+      )
       .collect();
-    
-    const monthAppointments = appointments.filter(apt => 
-      apt.startDate >= startOfMonth && apt.cost
-    );
-    
+
+    const monthAppointments = appointments.filter(apt => apt.cost);
+
     const revenue = monthAppointments.reduce((sum, apt) => sum + (apt.cost || 0), 0);
     
     const services = await ctx.db
       .query("services")
-      .withIndex("by_doctorId", (q) => q.eq("doctorId", args.doctorId))
+      .withIndex("by_doctorId", (q) => q.eq("doctorId", doctor._id))
       .first();
     
     return { revenue, currency: services?.currency || "HTG" };
@@ -425,22 +463,20 @@ export const getMonthlyRevenue = query({
 
 // Get today's patient count
 export const getTodayPatientCount = query({
-  args: { doctorId: v.id("doctors") },
+  args: { doctorId: v.optional(v.id("doctors")) },
   handler: async (ctx, args) => {
-    const doctor = await getAuthenticatedDoctor(ctx);
-    if (doctor._id !== args.doctorId) throw new Error("Not authorized");
+    const doctor = await resolveDoctor(ctx, args.doctorId);
     const now = new Date();
     const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
     const endOfDay = startOfDay + (24 * 60 * 60 * 1000) - 1;
 
-    const appointments = await ctx.db
+    // Index range: reads only today's appointments.
+    const todayAppointments = await ctx.db
       .query("appointments")
-      .withIndex("by_doctorId_startDate", (q) => q.eq("doctorId", args.doctorId))
+      .withIndex("by_doctorId_startDate", (q) =>
+        q.eq("doctorId", doctor._id).gte("startDate", startOfDay).lte("startDate", endOfDay)
+      )
       .collect();
-    
-    const todayAppointments = appointments.filter(apt => 
-      apt.startDate >= startOfDay && apt.startDate <= endOfDay
-    );
     
     const uniquePatients = new Set(todayAppointments.map(apt => apt.patientId));
     return uniquePatients.size;
@@ -489,12 +525,11 @@ export const getTransactionsPaginated = query({
 // Get daily revenue data for charts
 export const getDailyRevenueData = query({
   args: {
-    doctorId: v.id("doctors"),
+    doctorId: v.optional(v.id("doctors")),
     yearToDate: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
-    const doctor = await getAuthenticatedDoctor(ctx);
-    if (doctor._id !== args.doctorId) throw new Error("Not authorized");
+    const doctor = await resolveDoctor(ctx, args.doctorId);
     const now = new Date();
     const startDate = args.yearToDate !== false
       ? new Date(now.getFullYear(), 0, 1).getTime()
@@ -502,23 +537,31 @@ export const getDailyRevenueData = query({
     
     const appointments = await ctx.db
       .query("appointments")
-      .withIndex("by_doctorId_startDate", (q) => q.eq("doctorId", args.doctorId))
+      .withIndex("by_doctorId_startDate", (q) =>
+        q.eq("doctorId", doctor._id).gte("startDate", startDate)
+      )
       .order("desc")
       .collect();
     
     const filteredAppointments = appointments.filter(apt => 
-      apt.startDate >= startDate && apt.cost !== undefined && apt.cost > 0
+      apt.cost !== undefined && apt.cost > 0
     );
     
     // Group by date
     const dailyData = new Map<string, { revenue: number; currency: string }>();
+    // A doctor has few services: read each one once, not once per appointment.
+    const serviceCache = new Map<string, Doc<"services"> | null>();
     
     for (const apt of filteredAppointments) {
       const dateKey = new Date(apt.startDate).toISOString().split("T")[0];
       const current = dailyData.get(dateKey) || { revenue: 0, currency: "HTG" };
       
       if (apt.serviceId) {
-        const service = await ctx.db.get(apt.serviceId);
+        let service = serviceCache.get(apt.serviceId);
+        if (service === undefined) {
+          service = await ctx.db.get(apt.serviceId);
+          serviceCache.set(apt.serviceId, service);
+        }
         dailyData.set(dateKey, {
           revenue: current.revenue + (apt.cost || 0),
           currency: service?.currency || "HTG",
@@ -534,7 +577,7 @@ export const getDailyRevenueData = query({
     // Get primary currency
     const services = await ctx.db
       .query("services")
-      .withIndex("by_doctorId", (q) => q.eq("doctorId", args.doctorId))
+      .withIndex("by_doctorId", (q) => q.eq("doctorId", doctor._id))
       .first();
     
     const primaryCurrency = services?.currency || "HTG";
@@ -1018,18 +1061,32 @@ export const getPatientLabs = query({
   },
 });
 
+// Lab orders of a doctor that are still open: ordered, collected or resulted
+// (everything except reviewed and cancelled). Reads only those three index
+// ranges, and returns them in the same order a full by_doctorId_status scan
+// gives (status ascending: collected, ordered, resulted; then creation time).
+async function loadOpenLabOrdersForDoctor(ctx: QueryCtx, doctorId: Id<"doctors">) {
+  const statuses = ["collected", "ordered", "resulted"] as const;
+  const groups = await Promise.all(
+    statuses.map((status) =>
+      ctx.db
+        .query("labOrders")
+        .withIndex("by_doctorId_status", (q) => q.eq("doctorId", doctorId).eq("status", status))
+        .collect()
+    )
+  );
+  return groups.flat();
+}
+
 // Lightweight cross-patient inbox for the dashboard widget. Returns a small
 // list of stat + awaiting-review items with patient name baked in.
 export const getLabAttention = query({
-  args: { doctorId: v.id("doctors"), limit: v.optional(v.number()) },
+  args: { doctorId: v.optional(v.id("doctors")), limit: v.optional(v.number()) },
   handler: async (ctx, args) => {
-    const doctor = await getAuthenticatedDoctor(ctx);
-    if (doctor._id !== args.doctorId) throw new Error("Not authorized");
+    const doctor = await resolveDoctor(ctx, args.doctorId);
 
-    const all = await ctx.db
-      .query("labOrders")
-      .withIndex("by_doctorId_status", (q) => q.eq("doctorId", args.doctorId))
-      .collect();
+    // Reviewed and cancelled orders never need attention: skip reading them.
+    const all = await loadOpenLabOrdersForDoctor(ctx, doctor._id);
 
     const attention = all.filter(
       (o) =>
@@ -1091,11 +1148,7 @@ export const listPendingLabOrdersByDoctor = query({
   handler: async (ctx, args) => {
     const doctor = await getAuthenticatedDoctor(ctx);
     if (doctor._id !== args.doctorId) throw new Error("Not authorized");
-    const all = await ctx.db
-      .query("labOrders")
-      .withIndex("by_doctorId_status", (q) => q.eq("doctorId", args.doctorId))
-      .collect();
-    return all.filter((o) => o.status !== "cancelled" && o.status !== "reviewed");
+    return await loadOpenLabOrdersForDoctor(ctx, doctor._id);
   },
 });
 
@@ -1103,16 +1156,11 @@ export const listPendingLabOrdersByDoctor = query({
 // when no appointmentId). Hydrates with patient + visit summary so the UI doesn't have
 // to fan out per-row queries. Returns one entry per patient with active orders.
 export const getLabWorklist = query({
-  args: { doctorId: v.id("doctors") },
+  args: { doctorId: v.optional(v.id("doctors")) },
   handler: async (ctx, args) => {
-    const doctor = await getAuthenticatedDoctor(ctx);
-    if (doctor._id !== args.doctorId) throw new Error("Not authorized");
+    const doctor = await resolveDoctor(ctx, args.doctorId);
 
-    const all = await ctx.db
-      .query("labOrders")
-      .withIndex("by_doctorId_status", (q) => q.eq("doctorId", args.doctorId))
-      .collect();
-    const active = all.filter((o) => o.status !== "cancelled" && o.status !== "reviewed");
+    const active = await loadOpenLabOrdersForDoctor(ctx, doctor._id);
 
     // Cache patient + appointment lookups so we don't re-fetch per row.
     const patientCache = new Map<string, any>();

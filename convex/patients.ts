@@ -1,6 +1,11 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
+import { paginationOptsValidator, PaginationResult } from "convex/server";
+import { Doc, Id } from "./_generated/dataModel";
 import { getAuthenticatedDoctor, verifyDoctorOwnsPatient } from "./authHelpers";
+
+// Max rows each search path returns on the patient list.
+const PATIENT_SEARCH_LIMIT = 50;
 
 // Get all patients for a doctor
 export const list = query({
@@ -63,6 +68,118 @@ export const listWithSearch = query({
       .withIndex("by_doctorId", (q) => q.eq("doctorId", args.doctorId))
       .order("desc")
       .collect();
+  },
+});
+
+// Patient list page: one page at a time, newest first. The doctor comes from
+// the auth identity (no doctorId argument, no extra round trip).
+// With a search, returns one bounded page (isDone: true) built from:
+//  1. the firstname search index (as before),
+//  2. the lastname search index,
+//  3. an email prefix range on by_doctorId_email (as typed and lowercased).
+export const listPage = query({
+  args: {
+    search: v.optional(v.string()),
+    paginationOpts: paginationOptsValidator,
+  },
+  handler: async (ctx, args): Promise<PaginationResult<Doc<"patients">>> => {
+    const doctor = await getAuthenticatedDoctor(ctx);
+    const search = (args.search ?? "").trim();
+
+    if (search.length === 0) {
+      return await ctx.db
+        .query("patients")
+        .withIndex("by_doctorId", (q) => q.eq("doctorId", doctor._id))
+        .order("desc")
+        .paginate(args.paginationOpts);
+    }
+
+    const emailPrefixes = Array.from(new Set([search, search.toLowerCase()]));
+    const [byFirstname, byLastname, ...byEmail] = await Promise.all([
+      ctx.db
+        .query("patients")
+        .withSearchIndex("search_patients", (q) =>
+          q.search("firstname", search).eq("doctorId", doctor._id)
+        )
+        .take(PATIENT_SEARCH_LIMIT),
+      ctx.db
+        .query("patients")
+        .withSearchIndex("search_patients_lastname", (q) =>
+          q.search("lastname", search).eq("doctorId", doctor._id)
+        )
+        .take(PATIENT_SEARCH_LIMIT),
+      ...emailPrefixes.map((prefix) =>
+        ctx.db
+          .query("patients")
+          .withIndex("by_doctorId_email", (q) =>
+            q
+              .eq("doctorId", doctor._id)
+              .gte("email", prefix)
+              .lt("email", prefix + "\uffff")
+          )
+          .take(PATIENT_SEARCH_LIMIT)
+      ),
+    ]);
+
+    const seen = new Set<string>();
+    const page = [...byFirstname, ...byLastname, ...byEmail.flat()].filter((p) => {
+      if (seen.has(p._id)) return false;
+      seen.add(p._id);
+      return true;
+    });
+
+    return { page, isDone: true, continueCursor: "" };
+  },
+});
+
+// Dashboard age/sex charts and patient total: only the two fields the charts
+// read, for the authenticated doctor's patients.
+export const getDemographics = query({
+  args: {},
+  handler: async (ctx) => {
+    const doctor = await getAuthenticatedDoctor(ctx);
+    const rows: { birthdate: number; sex?: "male" | "female" }[] = [];
+    for await (const p of ctx.db
+      .query("patients")
+      .withIndex("by_doctorId", (q) => q.eq("doctorId", doctor._id))
+      .order("desc")) {
+      rows.push(p.sex ? { birthdate: p.birthdate, sex: p.sex } : { birthdate: p.birthdate });
+    }
+    return rows;
+  },
+});
+
+// Dashboard immunization chart. Same buckets as the old chart computed from
+// getPatientsWithVaccinationRecords (completed = 4+ records, partial = 1-3,
+// pending = 0), but reads at most 4 records per patient and returns 3 numbers.
+export const getImmunizationStatusCounts = query({
+  args: {},
+  handler: async (ctx) => {
+    const doctor = await getAuthenticatedDoctor(ctx);
+    const patientIds: Id<"patients">[] = [];
+    for await (const p of ctx.db
+      .query("patients")
+      .withIndex("by_doctorId", (q) => q.eq("doctorId", doctor._id))) {
+      patientIds.push(p._id);
+    }
+    const recordCounts = await Promise.all(
+      patientIds.map(async (patientId) => {
+        const records = await ctx.db
+          .query("vaccinationRecords")
+          .withIndex("by_patientId", (q) => q.eq("patientId", patientId))
+          .take(4);
+        return records.length;
+      })
+    );
+    let completed = 0;
+    let partial = 0;
+    let pending = 0;
+    for (const n of recordCounts) {
+      if (n >= 4) completed++;
+      else if (n > 0) partial++;
+      else pending++;
+    }
+    return { completed, partial, pending };
   },
 });
 

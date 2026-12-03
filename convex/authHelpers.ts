@@ -29,6 +29,22 @@ export async function getAuthenticatedDoctor(ctx: QueryCtx | MutationCtx) {
 }
 
 /**
+ * Resolve the authenticated doctor. When the caller also passes a doctorId
+ * (older call sites do), it must be the authenticated doctor's own id.
+ * Lets pages skip the separate "get current doctor" round trip.
+ */
+export async function resolveDoctor(
+  ctx: QueryCtx | MutationCtx,
+  doctorId?: Id<"doctors">
+) {
+  const doctor = await getAuthenticatedDoctor(ctx);
+  if (doctorId !== undefined && doctor._id !== doctorId) {
+    throw new Error("Not authorized");
+  }
+  return doctor;
+}
+
+/**
  * Verify the authenticated doctor owns the given patient.
  * Returns both doctor and patient records.
  */
