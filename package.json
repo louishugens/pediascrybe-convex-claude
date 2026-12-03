@@ -10,7 +10,7 @@
     "predev": "convex dev --until-success && convex dashboard",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint . --ignore-pattern \"convex/_generated/**\"",
+    "lint": "eslint .",
     "migrate:reference-data": "tsx scripts/migrate-reference-data.ts",
     "test:e2e": "playwright test",
     "test:e2e:public": "playwright test --project=public",
