@@ -3,6 +3,7 @@ import { api, components, internal } from "./_generated/api";
 import { StripeSubscriptions } from "@convex-dev/stripe";
 import { v } from "convex/values";
 import Stripe from "stripe";
+import { resolveDoctor } from "./authHelpers";
 
 const stripeClient = new StripeSubscriptions(components.stripe, {});
 
@@ -574,6 +575,8 @@ export const getCurrentSubscription = query({
 export const getSubscriptionByDoctorId = query({
   args: { doctorId: v.id("doctors") },
   handler: async (ctx, args) => {
+    // Was callable by anyone with any doctorId. Only the doctor may read it.
+    await resolveDoctor(ctx, args.doctorId);
     const subscription = await ctx.db
       .query("subscriptions")
       .withIndex("by_doctorId", (q) => q.eq("doctorId", args.doctorId))

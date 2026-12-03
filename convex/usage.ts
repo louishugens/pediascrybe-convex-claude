@@ -2,6 +2,7 @@ import { query, mutation, internalMutation } from "./_generated/server";
 import { v } from "convex/values";
 import { Id } from "./_generated/dataModel";
 import { internal } from "./_generated/api";
+import { resolveDoctor } from "./authHelpers";
 
 // ==================== AI Credit Pricing ====================
 
@@ -689,6 +690,8 @@ export const incrementWhatsappCounter = internalMutation({
 export const getUsageByDoctorId = query({
   args: { doctorId: v.id("doctors") },
   handler: async (ctx, args) => {
+    // Was callable by anyone with any doctorId. Only the doctor may read it.
+    await resolveDoctor(ctx, args.doctorId);
     const period = getCurrentPeriod();
     return await ctx.db
       .query("usage")

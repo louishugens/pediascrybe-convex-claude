@@ -224,6 +224,12 @@ export const book = mutation({
       throw new Error("Not authorized to book for this patient");
     }
 
+    // The doctorId comes from the client: it must be this patient's doctor.
+    const bookedPatient = await ctx.db.get(args.patientId);
+    if (!bookedPatient || bookedPatient.doctorId !== args.doctorId) {
+      throw new Error("Not authorized to book with this doctor");
+    }
+
     // STANDALONE: billing removed — telehealth available to all.
 
     // Validate the slot is still available

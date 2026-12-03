@@ -1,6 +1,6 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
-import { getAuthenticatedDoctor } from "./authHelpers";
+import { getAuthenticatedDoctor, resolveDoctor } from "./authHelpers";
 
 // Get doctor by auth user ID
 export const getByAuthUserId = query({
@@ -20,10 +20,9 @@ export const getByAuthUserId = query({
 export const getById = query({
   args: { doctorId: v.id("doctors") },
   handler: async (ctx, args) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error("Not authenticated");
-
-    return await ctx.db.get(args.doctorId);
+    // Was readable by any signed-in user for any doctorId (no caller in the
+    // app uses it). Only the doctor may read their own record.
+    return await resolveDoctor(ctx, args.doctorId);
   },
 });
 
