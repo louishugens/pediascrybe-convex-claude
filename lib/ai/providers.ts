@@ -23,20 +23,22 @@ export type ModelTier = 'fast' | 'balanced' | 'powerful';
 export const PRIMARY_PROVIDER: Provider =
   (process.env.AI_PRIMARY_PROVIDER as Provider) || 'openai';
 
-// Model mappings per tier and provider
+// Model mappings per tier and provider.
+// OpenAI (2026-12-15): gpt-5-mini was shut down on 2026-12-11 and gpt-4.1-nano on
+// 2026-10-23; gpt-4o-mini and gpt-4.1 stop on 2027-01-14. One model replaces all four.
 const MODEL_TIERS: Record<ModelTier, Record<Provider, string>> = {
   fast: {
-    openai: 'openai/gpt-4o-mini',
+    openai: 'openai/gpt-5.6-luna',
     anthropic: 'anthropic/claude-3-5-haiku-latest',
     google: 'google/gemini-2.0-flash',
   },
   balanced: {
-    openai: 'openai/gpt-5-mini',
+    openai: 'openai/gpt-5.6-luna',
     anthropic: 'anthropic/claude-sonnet-4',
     google: 'google/gemini-2.0-flash',
   },
   powerful: {
-    openai: 'openai/gpt-4.1',
+    openai: 'openai/gpt-5.6-luna',
     anthropic: 'anthropic/claude-opus-4',
     google: 'google/gemini-2.0-pro',
   },
@@ -44,7 +46,7 @@ const MODEL_TIERS: Record<ModelTier, Record<Provider, string>> = {
 
 // Alternative model for nano-tier (classification tasks)
 const NANO_MODELS: Record<Provider, string> = {
-  openai: 'openai/gpt-4.1-nano',
+  openai: 'openai/gpt-5.6-luna',
   anthropic: 'anthropic/claude-3-5-haiku-latest',
   google: 'google/gemini-2.0-flash',
 };

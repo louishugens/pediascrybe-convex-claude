@@ -95,9 +95,9 @@ export const chatCompletionInternal = internalAction({
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: "gpt-4o-mini",
+        model: "gpt-5.6-luna",
         messages,
-        temperature: 0.7,
+        reasoning_effort: "none",
       }),
     });
 

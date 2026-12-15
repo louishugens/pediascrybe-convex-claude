@@ -33,7 +33,7 @@ async function classifyAndCountConditions(diagnoses: string[]): Promise<Conditio
   
   try {
     const result = await generateObject({
-      model: openai('gpt-4o-mini'),
+      model: openai('gpt-5.6-luna'),
       schema: conditionsSchema,
       prompt: `You are a pediatric diagnosis classifier. Analyze the provided medical findings and group them into common pediatric conditions. Return only a JSON array of objects with 'name' and 'count' properties, sorted by count in descending order. Limit to top 10 conditions and order from most common to least common. Here are the diagnoses: ${JSON.stringify(diagnoses)}`,
     })

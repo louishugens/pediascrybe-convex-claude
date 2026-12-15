@@ -63,7 +63,7 @@ export async function medicalChatWorkflow(
   // agent gets the Workflow SDK's direct OpenAI provider instead (it reads
   // OPENAI_API_KEY). See lib/ai/providers.ts to go back to the gateway.
   const provider = PRIMARY_PROVIDER;
-  const primaryModel = 'gpt-5-mini';
+  const primaryModel = 'gpt-5.6-luna';
 
   // Step 2: Create the medical agent with tools
   // The DurableAgent ensures all LLM calls are executed as durable steps

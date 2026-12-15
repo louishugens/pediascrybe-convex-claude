@@ -118,10 +118,10 @@ Rule:`;
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: "gpt-4.1-nano",
+          model: "gpt-5.6-luna",
           messages: [{ role: "user", content: prompt }],
-          max_tokens: 50,
-          temperature: 0.3,
+          max_completion_tokens: 50,
+          reasoning_effort: "none",
         }),
       });
 
