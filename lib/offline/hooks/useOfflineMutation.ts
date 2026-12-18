@@ -40,6 +40,13 @@ export function useOfflineMutation(options: OfflineMutationOptions) {
 
           if (!response.ok) {
             const errorText = await response.text();
+            // The forms that use this hook show nothing on a failed save, so
+            // say it here: the doctor must know the visit was not saved.
+            toast.error(
+              response.status === 401
+                ? "Your session expired. Sign in again in a new tab, then save."
+                : "The save did not work. Nothing was saved. Try again."
+            );
             return { success: false, offline: false, error: errorText };
           }
 
