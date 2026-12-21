@@ -1,0 +1,8 @@
+{
+  "header": {
+    "login": "Connexion",
+    "contact": "Contact",
+    "signIn": "Se connecter",
+    "toggleMenu": "Ouvrir ou fermer le menu"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "save": "Enregistrer",
+  "cancel": "Annuler",
+  "delete": "Supprimer",
+  "edit": "Modifier",
+  "update": "Mettre à jour",
+  "add": "Ajouter",
+  "close": "Fermer",
+  "back": "Retour",
+  "next": "Suivant",
+  "previous": "Précédent",
+  "submit": "Envoyer",
+  "confirm": "Confirmer",
+  "retry": "Réessayer",
+  "tryAgain": "Réessayer",
+  "loading": "Chargement...",
+  "saving": "Enregistrement...",
+  "search": "Rechercher",
+  "select": "Sélectionner",
+  "print": "Imprimer",
+  "download": "Télécharger",
+  "upload": "Importer",
+  "view": "Voir",
+  "yes": "Oui",
+  "no": "Non",
+  "none": "Aucun",
+  "all": "Tous",
+  "optional": "Facultatif",
+  "required": "Requis",
+  "areYouSure": "Êtes-vous sûr ?",
+  "cannotBeUndone": "Cette action est irréversible.",
+  "notFound": "Introuvable",
+  "dashboard": "Tableau de bord",
+  "language": {
+    "label": "Langue",
+    "change": "Changer de langue"
+  },
+  "saveStatus": {
+    "sessionExpired": "Votre session a expiré. Reconnectez-vous dans un nouvel onglet, puis enregistrez.",
+    "failed": "L’enregistrement a échoué. Rien n’a été enregistré. Veuillez réessayer.",
+    "savedOffline": "Enregistré hors ligne. La synchronisation se fera au retour de la connexion."
+  }
+}
