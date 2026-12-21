@@ -1,1 +1,60 @@
-{}
+{
+  "welcome": "Bienvenue sur ScrybeGPT",
+  "askAboutPatient": "Posez une question sur ce patient...",
+  "page": {
+    "subtitle": "Posez vos questions sur les patients, l’agenda, les revenus ou tout sujet clinique",
+    "intro": "Votre assistant médical IA. Posez des questions sur vos patients, consultez votre agenda, obtenez une aide clinique ou suivez vos revenus.",
+    "placeholder": "Demandez ce que vous voulez à ScrybeGPT..."
+  },
+  "suggestions": {
+    "today": "Qui dois-je voir aujourd’hui ?",
+    "patientCount": "Combien de patients ai-je ?",
+    "weekSchedule": "Montre-moi l’agenda de cette semaine",
+    "todayRevenue": "Combien ai-je gagné aujourd’hui ?"
+  },
+  "chat": {
+    "subtitle": "Assistant médical IA",
+    "patient": "<b>Patient :</b> {name}",
+    "intro": "Posez-moi vos questions sur les informations médicales de ce patient.",
+    "analyzingCharts": "Analyse des courbes de croissance disponibles...",
+    "chartSelectionError": "Erreur de sélection de courbe : {error}",
+    "analyzeError": "Erreur lors de l’analyse des courbes : {error}",
+    "generatingChart": "Génération de la courbe {chartType}...",
+    "generatingGrowthChart": "Génération de la courbe de croissance...",
+    "chartError": "Erreur de courbe : {error}",
+    "generateError": "Erreur lors de la génération de la courbe : {error}",
+    "disclaimer": "ScrybeGPT peut se tromper. Veuillez vérifier les informations médicales importantes."
+  },
+  "sidebar": {
+    "title": "Assistant IA",
+    "hint": "Cliquez pour discuter avec ScrybeGPT"
+  },
+  "reasoning": {
+    "thinking": "Réflexion en cours...",
+    "thoughtFor": "A réfléchi pendant {seconds, plural, one {# seconde} other {# secondes}}"
+  },
+  "growthChart": {
+    "loading": "Chargement de la courbe de croissance...",
+    "loadError": "Erreur de chargement de la courbe : {error}",
+    "unknownType": "Type de courbe inconnu : {chartType}",
+    "referenceFailed": "Impossible de récupérer les données de référence",
+    "unknownError": "Erreur inconnue",
+    "dataPoints": "{count, plural, one {# point de données disponible} other {# points de données disponibles}}",
+    "length": "Longueur",
+    "age": "Âge",
+    "ageYearsMonths": "{years} a {months} m",
+    "ageMonths": "{months} mois",
+    "units": {
+      "days": "jours",
+      "months": "mois",
+      "cm": "cm"
+    },
+    "percentiles": {
+      "p3": "3e percentile",
+      "p15": "15e percentile",
+      "p50": "50e percentile",
+      "p85": "85e percentile",
+      "p97": "97e percentile"
+    }
+  }
+}

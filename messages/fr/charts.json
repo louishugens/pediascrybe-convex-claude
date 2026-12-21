@@ -1,1 +1,106 @@
-{}
+{
+  "doctorNotFound": "Médecin introuvable",
+  "patientNotFound": "Patient introuvable",
+  "title": {
+    "wfa": "Poids pour l’âge",
+    "wfa0To5": "Poids pour l’âge (0-5 ans)",
+    "hfa": "Taille pour l’âge",
+    "hfa0To5": "Taille pour l’âge (0-5 ans)",
+    "hfa5To19": "Taille pour l’âge (5-19 ans)",
+    "wfl": "Poids pour la taille",
+    "wfl0To2": "Poids pour la taille (0-2 ans)",
+    "wfl2To5": "Poids pour la taille (2-5 ans)",
+    "wfl65To120": "Poids pour la taille (65-120 cm)",
+    "bfa": "IMC pour l’âge",
+    "bfa0To5": "IMC pour l’âge (0-5 ans)",
+    "bfa5To19": "IMC pour l’âge (5-19 ans)",
+    "hcfa": "Périmètre crânien pour l’âge",
+    "hcfa0To5": "Périmètre crânien pour l’âge (0-5 ans)",
+    "headCircumference": "Périmètre crânien"
+  },
+  "axis": {
+    "weight": "Poids (kg)",
+    "weightIn": "Poids (en kg)",
+    "height": "Taille (cm)",
+    "heightIn": "Taille (en cm)",
+    "length": "Longueur (cm)",
+    "lengthIn": "Longueur (en cm)",
+    "bmi": "IMC (kg/m²)",
+    "bmiIn": "IMC (en kg/m^2)",
+    "headShort": "Périm. crânien (cm)",
+    "headAbbrIn": "PC (en cm)",
+    "headIn": "Périmètre crânien (en cm)",
+    "ageDays": "Âge (jours)",
+    "ageInDays": "Âge (en jours)",
+    "ageInMonths": "Âge (en mois)"
+  },
+  "unit": {
+    "days": "jours",
+    "months": "mois"
+  },
+  "percentile": {
+    "p3": "3e percentile",
+    "p15": "15e percentile",
+    "p50": "50e percentile",
+    "p85": "85e percentile",
+    "p97": "97e percentile"
+  },
+  "percentileShort": {
+    "p3": "3e",
+    "p15": "15e",
+    "p50": "50e",
+    "p85": "85e",
+    "p97": "97e"
+  },
+  "chart": {
+    "graphFor": "Courbe {title} pour <b>{name}</b>",
+    "forPatient": "pour {name}",
+    "expand": "Agrandir",
+    "expandTitle": "Agrandir la courbe",
+    "printChart": "Imprimer la courbe",
+    "footer": "Normes de croissance OMS • Données du patient en bleu",
+    "noData": "Aucune donnée disponible pour cette courbe pour le moment."
+  },
+  "carousel": {
+    "loading": "Chargement de la courbe",
+    "noData": "Aucune donnée disponible pour ce type de courbe pour le moment.",
+    "previewNoData": "Aucune donnée de courbe disponible",
+    "viewFull": "Voir la courbe complète",
+    "viewAll": "Voir toutes les courbes"
+  },
+  "nav": {
+    "leave": "Quitter",
+    "wfa": "Poids pour l’âge",
+    "wfaShort": "Poids",
+    "hfa": "Taille pour l’âge",
+    "hfaShort": "Taille",
+    "wfl": "Poids pour la taille",
+    "wflShort": "P/T",
+    "bfa": "IMC pour l’âge",
+    "bfaShort": "IMC",
+    "hcfa": "Périm. crânien pour l’âge",
+    "hcfaShort": "Tête"
+  },
+  "print": {
+    "heading": "Courbe de croissance : {title}",
+    "patient": "Patient :",
+    "date": "Date :",
+    "printOut": "Imprimer",
+    "leave": "Quitter",
+    "fileName": "Courbe"
+  },
+  "selector": {
+    "title": "Choix de la courbe de croissance",
+    "error": "Erreur : {message}",
+    "age": "{count, plural, one {Âge : # an} other {Âge : # ans}}",
+    "visitCount": "{count, plural, one {# consultation} other {# consultations}}",
+    "weightData": "Données de poids",
+    "heightData": "Données de taille",
+    "headData": "Données de périmètre crânien",
+    "none": "Aucune courbe de croissance disponible pour ce patient.",
+    "noneHint": "Le patient a besoin de mesures de poids, de taille ou de périmètre crânien.",
+    "recommendedCharts": "Courbes recommandées",
+    "recommended": "Recommandée",
+    "otherCharts": "Autres courbes disponibles"
+  }
+}

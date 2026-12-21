@@ -1,8 +1,262 @@
 {
   "header": {
-    "login": "Connexion",
     "contact": "Contact",
     "signIn": "Se connecter",
     "toggleMenu": "Ouvrir ou fermer le menu"
+  },
+  "hero": {
+    "title": "Gagnez du temps, améliorez votre pratique",
+    "subtitle": "Offrez des soins pédiatriques de qualité grâce à notre gestion simplifiée des dossiers et à notre assistance par IA.",
+    "imageAlt": "Médecin"
+  },
+  "features": {
+    "title": "Fonctionnalités principales",
+    "items": {
+      "records": {
+        "title": "Ajoutez patients et consultations",
+        "description": "Saisissez et gérez facilement les informations des patients et leurs dossiers médicaux."
+      },
+      "growthCharts": {
+        "title": "Courbes de croissance avec les références OMS",
+        "description": "Suivez la croissance de vos patients avec des données de référence OMS exactes et à jour."
+      },
+      "printing": {
+        "title": "Imprimez examens et ordonnances",
+        "description": "Générez et imprimez des demandes d’examens et des ordonnances en quelques clics."
+      },
+      "diagnostics": {
+        "title": "Aide au diagnostic par IA",
+        "description": "Obtenez des suggestions de diagnostic générées par IA pour soutenir la prise en charge."
+      },
+      "propositions": {
+        "title": "Médicaments et examens proposés par l’IA",
+        "description": "Laissez notre IA recommander des médicaments et des examens adaptés aux données du patient."
+      },
+      "chat": {
+        "title": "Discutez avec les données de vos patients",
+        "description": "Interrogez l’IA sur les données d’un patient pour mieux comprendre son état général."
+      }
+    },
+    "comingSoon": "Bientôt disponible"
+  },
+  "howItWorks": {
+    "title": "Comment ça marche",
+    "items": {
+      "signUp": {
+        "title": "Inscrivez-vous",
+        "description": "Commencez avec Pediascrybe en créant un compte."
+      },
+      "addPatients": {
+        "title": "Ajoutez vos patients",
+        "description": "Saisissez et gérez facilement les informations des patients."
+      },
+      "createRecords": {
+        "title": "Créez des consultations et posez le diagnostic",
+        "description": "Utilisez les suggestions de diagnostic par IA lors de la création des consultations."
+      },
+      "reports": {
+        "title": "Générez des documents",
+        "description": "Imprimez les examens, les ordonnances et les courbes de croissance."
+      },
+      "review": {
+        "title": "Relisez et analysez",
+        "description": "Appuyez-vous sur les recommandations de l’IA pour les médicaments et les examens, selon les données du patient."
+      }
+    }
+  },
+  "cta": {
+    "title": "Transformez les soins pédiatriques avec Pediascrybe",
+    "subtitle": "Mettez l’IA au service de meilleurs soins pour vos jeunes patients.",
+    "imageAlt": "Arrière-plan"
+  },
+  "contact": {
+    "title": "Contactez-nous",
+    "formTitle": "Envoyez-nous un message",
+    "name": "Nom",
+    "namePlaceholder": "Elon Musk",
+    "email": "E-mail",
+    "emailPlaceholder": "elon@x.com",
+    "message": "Message",
+    "messagePlaceholder": "Saisissez votre message ici.",
+    "submit": "Envoyer le message",
+    "sent": "Message envoyé avec succès. Nous vous répondrons bientôt.",
+    "failed": "Échec de l’envoi de l’e-mail. Veuillez réessayer.",
+    "otherWays": "Autres moyens de nous joindre",
+    "emailLine": "E-mail : <link>{email}</link>",
+    "validation": {
+      "invalidEmail": "Adresse e-mail invalide",
+      "messageRequired": "Veuillez saisir votre message",
+      "nameRequired": "Veuillez saisir votre nom"
+    }
+  },
+  "terms": {
+    "title": "Conditions d’utilisation de Pediascrybe",
+    "introduction": {
+      "title": "Introduction",
+      "body": "Bienvenue sur Pediascrybe. En accédant à notre plateforme, vous acceptez d’être lié par les présentes conditions d’utilisation (les « Conditions »). Veuillez les lire attentivement."
+    },
+    "useOfPlatform": {
+      "title": "Utilisation de la plateforme",
+      "body": "Pediascrybe propose un outil fondé sur l’IA, conçu pour aider les pédiatres à gérer les données des patients et à formuler des suggestions de soins. Notre plateforme est destinée à être utilisée comme un outil complémentaire par les professionnels de santé."
+    },
+    "responsibilities": {
+      "title": "Responsabilités de l’utilisateur",
+      "judgment": "<b>Jugement professionnel :</b> en tant que professionnel de santé, vous conservez l’entière responsabilité de toutes les décisions cliniques. Notre plateforme fournit des suggestions, mais elles ne remplacent pas votre jugement professionnel.",
+      "accuracy": "<b>Exactitude des informations :</b> vous êtes responsable de l’exactitude et de la mise à jour de toutes les données de patients saisies dans le système.",
+      "confidentiality": "<b>Confidentialité :</b> vous devez préserver la confidentialité des données des patients conformément aux lois et règlements applicables."
+    },
+    "aiLimitations": {
+      "title": "Limites de l’outil d’IA",
+      "supplementary": "<b>Caractère complémentaire :</b> nos suggestions générées par IA visent à soutenir, et non à remplacer, le jugement clinique du professionnel de santé.",
+      "noLiability": "<b>Aucune responsabilité pour les décisions :</b> Pediascrybe n’est pas responsable des décisions prises ni des actions menées sur la base des informations fournies par notre outil d’IA.",
+      "ongoing": "<b>Développement continu :</b> nos algorithmes d’IA sont mis à jour en permanence pour améliorer leur exactitude et leur utilité. Ils ne sont toutefois pas infaillibles et doivent être utilisés comme un outil parmi d’autres dans la prise de décision clinique."
+    },
+    "account": {
+      "title": "Compte utilisateur",
+      "security": "<b>Sécurité du compte :</b> vous êtes responsable du maintien de la sécurité de votre compte et de votre mot de passe. Pediascrybe ne peut pas être et ne sera pas tenu responsable des pertes ou dommages résultant du non-respect de cette obligation de sécurité.",
+      "accuracy": "<b>Exactitude des renseignements :</b> vous êtes tenu de fournir des renseignements de compte exacts et de les mettre à jour au besoin."
+    },
+    "intellectualProperty": {
+      "title": "Propriété intellectuelle",
+      "ownership": "<b>Propriété :</b> tout le contenu de Pediascrybe, notamment les textes, graphiques, logos et images, ainsi que leur compilation et tout logiciel utilisé sur la plateforme, est la propriété de Pediascrybe ou de ses fournisseurs et est protégé par le droit d’auteur et d’autres lois.",
+      "restrictions": "<b>Restrictions d’utilisation :</b> le contenu ne peut être modifié, copié, distribué, encadré, reproduit, republié, téléchargé, affiché, publié, transmis ou vendu, sous quelque forme ou par quelque moyen que ce soit, en tout ou en partie, sans l’autorisation écrite préalable de Pediascrybe."
+    },
+    "liability": {
+      "title": "Limitation de responsabilité",
+      "body": "Pediascrybe ne sera pas responsable des dommages directs, indirects, accessoires, spéciaux, consécutifs ou punitifs résultant de l’utilisation ou de l’impossibilité d’utiliser la plateforme, y compris, sans s’y limiter, la confiance accordée par un utilisateur à toute information obtenue de Pediascrybe."
+    },
+    "servicesAndPrices": {
+      "title": "Modifications des services et des prix",
+      "body": "Pediascrybe se réserve le droit, à tout moment, de modifier ou d’interrompre, temporairement ou définitivement, le Service (ou une partie de celui-ci), avec ou sans préavis. Les prix de tous les Services, y compris, sans s’y limiter, les frais des forfaits d’abonnement mensuels, peuvent être modifiés moyennant un préavis de 30 jours de notre part. Ce préavis peut être donné à tout moment par la publication des modifications sur le site de Pediascrybe ou dans le Service lui-même."
+    },
+    "changes": {
+      "title": "Modifications des Conditions",
+      "body": "Pediascrybe se réserve le droit de modifier les présentes Conditions à tout moment. La poursuite de votre utilisation de la plateforme après toute modification vaut acceptation des nouvelles Conditions."
+    },
+    "governingLaw": {
+      "title": "Droit applicable",
+      "body": "Les présentes Conditions sont régies et interprétées conformément aux lois de l’État du Delaware, aux États-Unis, sans égard à ses règles de conflit de lois. Toute action ou procédure judiciaire découlant des présentes Conditions ou liée à celles-ci doit être portée exclusivement devant les tribunaux d’État et fédéraux situés au Delaware. En utilisant Pediascrybe, vous consentez à la compétence et au ressort de ces tribunaux et renoncez à toute objection fondée sur le caractère inapproprié du for."
+    },
+    "contact": {
+      "title": "Coordonnées",
+      "body": "Pour toute question concernant les présentes Conditions, veuillez nous contacter à <link>{email}</link>."
+    }
+  },
+  "pricing": {
+    "title": "Des tarifs simples et transparents",
+    "subtitle": "Commencez avec un essai gratuit de 7 jours sur n’importe quel forfait. Aucune carte bancaire requise pour commencer.",
+    "loading": "Chargement des tarifs...",
+    "checkoutCanceled": "Votre paiement a été annulé. N’hésitez pas à réessayer quand vous serez prêt.",
+    "monthly": "Mensuel",
+    "annual": "Annuel",
+    "saveBadge": "Économisez 17 %",
+    "mostPopular": "Le plus populaire",
+    "trialIncluded": "Essai gratuit de 7 jours inclus",
+    "perMonth": "/mois",
+    "perMonthBilledAnnually": "/mois · facturé annuellement ({price}/an)",
+    "startTrial": "Démarrer l’essai gratuit",
+    "contactSales": "Contacter le service commercial",
+    "contactSalesShort": "Contacter le service commercial",
+    "moreFeatures": "+ {count, plural, one {# fonctionnalité supplémentaire} other {# fonctionnalités supplémentaires}}",
+    "topUp": "Besoin de plus de crédits IA ? Les packs de recharge commencent à {price}, directement dans l’application.",
+    "compareTitle": "Comparer toutes les fonctionnalités",
+    "featureColumn": "Fonctionnalité",
+    "ctaTitle": "Prêt à transformer votre pratique ?",
+    "ctaBody": "Rejoignez des centaines de pédiatres qui gagnent du temps et améliorent les soins avec Pediascrybe.",
+    "tierDescriptions": {
+      "essentials": "Pour les pédiatres qui commencent à numériser leur cabinet",
+      "professional": "Pour les praticiens établis qui exercent seuls",
+      "complete": "Pour les cabinets et cliniques à forte activité",
+      "institution": "Pour les hôpitaux, les ONG et les systèmes de santé"
+    },
+    "limits": {
+      "patients": "Patients",
+      "records": "Consultations par mois",
+      "aiCredits": "Crédits IA / mois",
+      "storage": "Stockage de fichiers"
+    },
+    "values": {
+      "custom": "Sur mesure",
+      "perMonth": "{value}/mois",
+      "trialPerMonth": "{value} d’essai/mois",
+      "minutesPerMonth": "{value} min/mois",
+      "gigabytes": "{value} Go",
+      "advanced": "Avancé",
+      "full": "Complet",
+      "standard": "Standard",
+      "basic": "De base",
+      "supportPhone": "24 h/24, 7 j/7 + téléphone",
+      "supportChat": "E-mail + discussion",
+      "supportEmail": "E-mail"
+    },
+    "features": {
+      "emr": "Gestion des patients (dossier médical électronique)",
+      "all_growth_charts": "Courbes de croissance OMS (tous types)",
+      "vaccination_management": "Gestion de la vaccination",
+      "scrybegpt": "Discussion IA ScrybeGPT",
+      "ai_diagnostic": "Suggestions de diagnostic par IA",
+      "ai_prescription": "Recommandations d’ordonnance par IA",
+      "ai_lab_exam": "Propositions d’examens de laboratoire par IA",
+      "ai_report": "Génération de rapports par IA",
+      "patient_specific_ai": "Discussion IA propre au patient",
+      "whatsapp_scrybegpt": "Assistant IA WhatsApp",
+      "billing_receipts": "Facturation et reçus de base",
+      "multi_currency": "Prise en charge multidevise",
+      "basic_templates": "Modèles de documents de base",
+      "full_templates": "Modèles de documents complets et éditeur",
+      "basic_analytics": "Tableau de bord analytique de base",
+      "advanced_analytics": "Tableau de bord analytique avancé",
+      "analytics_export": "Export des statistiques",
+      "pdf_export": "Export PDF",
+      "pdf_csv_export": "Export PDF + CSV",
+      "full_export": "Accès complet à l’API",
+      "email_support": "Assistance par e-mail (réponse sous 48 h)",
+      "email_chat_support": "Assistance par e-mail et discussion (réponse sous 24 h)",
+      "priority_support": "Assistance prioritaire 24 h/24, 7 j/7 + téléphone",
+      "staff_accounts": "Comptes du personnel"
+    },
+    "comparison": {
+      "patients": "Nombre de patients",
+      "records": "Consultations par mois",
+      "ai_credits": "Crédits IA / mois",
+      "whatsapp": "Messages WhatsApp",
+      "storage": "Stockage de fichiers",
+      "services": "Catalogue de services",
+      "emr": "Gestion des patients (dossier médical électronique)",
+      "all_growth_charts": "Courbes de croissance OMS (les 9 types)",
+      "vaccination_management": "Gestion de la vaccination",
+      "billing_receipts": "Facturation et reçus de base",
+      "multi_currency": "Prise en charge multidevise",
+      "ai_diagnostic": "IA diagnostic / ordonnance / laboratoire (2 crédits chacun)",
+      "ai_report": "Génération de rapports par IA (5 crédits chacun)",
+      "patient_portal": "Portail Parents",
+      "telehealth": "Minutes de télémédecine",
+      "analytics": "Tableau de bord analytique",
+      "support": "Assistance prioritaire",
+      "pdf_export": "Export des données en PDF"
+    },
+    "faq": {
+      "title": "Questions fréquentes",
+      "changePlan": {
+        "question": "Puis-je changer de forfait plus tard ?",
+        "answer": "Oui, vous pouvez passer à un forfait supérieur ou inférieur à tout moment. Vers un forfait supérieur, vous accédez immédiatement aux nouvelles fonctionnalités. Vers un forfait inférieur, le changement prend effet à la fin de la période de facturation en cours."
+      },
+      "usageLimits": {
+        "question": "Que se passe-t-il quand j’atteins mes limites d’utilisation ?",
+        "answer": "Nous vous prévenons à l’approche de vos limites. Vous pouvez passer à un forfait supérieur à tout moment pour augmenter votre capacité. Vos données de patients existantes restent toujours accessibles, même si vous atteignez les limites."
+      },
+      "security": {
+        "question": "Mes données sont-elles sécurisées ?",
+        "answer": "Absolument. Nous prenons la sécurité des données très au sérieux. Toutes les données sont chiffrées en transit et au repos. Nous nous engageons à respecter la loi HIPAA et suivons les meilleures pratiques du secteur pour la protection des données de santé."
+      },
+      "annualDiscount": {
+        "question": "Proposez-vous des remises pour la facturation annuelle ?",
+        "answer": "Oui, la facturation annuelle permet d’économiser environ 17 % sur tous les forfaits payants. Activez le sélecteur au-dessus des cartes de tarifs pour voir les prix annuels."
+      },
+      "paymentMethods": {
+        "question": "Quels moyens de paiement acceptez-vous ?",
+        "answer": "Nous acceptons les principales cartes de crédit et de débit (Visa, Mastercard, American Express) par l’intermédiaire de notre prestataire de paiement sécurisé, Stripe."
+      }
+    }
   }
 }

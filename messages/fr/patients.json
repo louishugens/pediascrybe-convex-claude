@@ -1,1 +1,107 @@
-{}
+{
+  "list": {
+    "title": "Liste des patients",
+    "addPatient": "Ajouter un patient",
+    "searchPlaceholder": "Rechercher des patients",
+    "offlineNotice": "Affichage des patients en cache (hors ligne)",
+    "empty": "Aucun patient trouvé",
+    "searchTruncated": "Affichage de {shown} patients sur {total}. Affinez votre recherche pour voir les autres.",
+    "age": "<strong>{age}</strong>",
+    "addRecord": "Nouvelle consultation",
+    "loadMore": "Afficher plus de patients"
+  },
+  "form": {
+    "addTitle": "Ajouter un nouveau patient",
+    "editTitle": "Modifier les informations du patient",
+    "offlineBadge": "Hors ligne",
+    "firstName": "Prénom",
+    "firstNamePlaceholder": "Jean",
+    "lastName": "Nom",
+    "lastNamePlaceholder": "Dupont",
+    "motherName": "Nom de la mère",
+    "motherNamePlaceholder": "Marie Dupont",
+    "phone": "Téléphone",
+    "email": "E-mail",
+    "sex": "Sexe",
+    "sexPlaceholder": "Sélectionnez le sexe du patient",
+    "religion": "Religion",
+    "religionPlaceholder": "Catholique",
+    "birthDate": "Date de naissance",
+    "pickDate": "Choisir une date",
+    "birthWeight": "Poids de naissance (kg)",
+    "birthWeightPlaceholder": "par ex. 3,2",
+    "allergies": "Allergies",
+    "bloodType": "Groupe sanguin",
+    "bloodTypePlaceholder": "Sélectionnez le groupe sanguin du patient",
+    "electrophoresis": "Électrophorèse",
+    "history": "Antécédents",
+    "historyPlaceholder": "Antécédents médicaux",
+    "submitAdd": "Ajouter le patient",
+    "submitOffline": "Enregistrer le patient hors ligne",
+    "submitEdit": "Enregistrer les modifications",
+    "validation": {
+      "firstName": "Veuillez saisir le prénom du patient",
+      "lastName": "Veuillez saisir le nom du patient",
+      "birthDate": "Veuillez saisir la date de naissance du patient",
+      "birthWeightPositive": "Le poids de naissance doit être positif",
+      "birthWeightMax": "Le poids de naissance semble trop élevé (saisissez-le en kg, par ex. 3,2)",
+      "sex": "Veuillez sélectionner le sexe du patient",
+      "email": "Veuillez saisir une adresse e-mail valide."
+    },
+    "toast": {
+      "doctorOffline": "Profil du médecin non disponible hors ligne. Veuillez réessayer une fois connecté.",
+      "savedOffline": "Patient enregistré hors ligne. La synchronisation se fera au retour de la connexion.",
+      "offlineFailed": "Échec de l’enregistrement du patient hors ligne.",
+      "addFailed": "Échec de l’ajout du patient. Veuillez réessayer."
+    }
+  },
+  "sex": {
+    "male": "garçon",
+    "female": "fille"
+  },
+  "delete": {
+    "title": "Supprimer le patient",
+    "description": "Voulez-vous vraiment supprimer ce patient ?",
+    "success": "Patient supprimé",
+    "failed": "Échec de la suppression du patient"
+  },
+  "demographics": {
+    "description": "Informations complètes sur le patient",
+    "personal": "Informations personnelles",
+    "medical": "Informations médicales",
+    "contact": "Coordonnées",
+    "birthDate": "Date de naissance",
+    "sex": "Sexe",
+    "motherName": "Nom de la mère",
+    "religion": "Religion",
+    "birthWeight": "Poids de naissance",
+    "bloodType": "Groupe sanguin",
+    "electrophoresis": "Électrophorèse",
+    "allergies": "Allergies",
+    "medicalHistory": "Antécédents médicaux",
+    "phone": "Téléphone",
+    "email": "E-mail",
+    "editPatient": "Modifier le patient",
+    "ageAndSex": "{age} · {sex}",
+    "ageUnknown": "Âge inconnu · {sex}",
+    "unknown": "Inconnu",
+    "phoneLabel": "Téléphone :",
+    "emailLabel": "E-mail :",
+    "viewDetails": "Voir tous les détails"
+  },
+  "quickActions": {
+    "title": "Actions rapides",
+    "reports": "Rapports et certificats",
+    "vaccines": "Vaccins",
+    "labs": "Examens",
+    "prescriptions": "Ordonnances",
+    "receipts": "Reçus",
+    "pendingCount": "{count} en attente",
+    "activeCount": "En cours : {count}",
+    "thisPatient": "ce patient"
+  },
+  "errors": {
+    "doctorNotFound": "Médecin introuvable",
+    "patientNotFound": "Patient introuvable"
+  }
+}

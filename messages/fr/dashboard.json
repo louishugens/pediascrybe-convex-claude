@@ -1,1 +1,83 @@
-{}
+{
+  "greeting": "Bonjour <name></name>",
+  "doctorName": "Dr {firstname} {lastname}",
+  "welcome": "Bienvenue sur votre tableau de bord",
+  "viewTransactions": "Voir les transactions",
+  "gate": {
+    "monthlyRevenue": "Revenu mensuel",
+    "genderDistribution": "Répartition par sexe",
+    "immunizationStatus": "État vaccinal",
+    "commonConditions": "Affections fréquentes",
+    "availableOn": "Disponible à partir du forfait {plan}",
+    "upgrade": "Mettre à niveau"
+  },
+  "stats": {
+    "todayRevenue": {
+      "title": "Revenu du jour",
+      "description": "Revenu des consultations d’aujourd’hui"
+    },
+    "monthlyRevenue": {
+      "title": "Revenu du mois",
+      "description": "Revenu des consultations de ce mois"
+    },
+    "todayPatients": {
+      "title": "Patients du jour",
+      "description": "Patients distincts vus aujourd’hui"
+    },
+    "totalPatients": {
+      "title": "Total des patients",
+      "description": "Patients enregistrés depuis le début du service"
+    },
+    "totalRecords": {
+      "title": "Total des consultations",
+      "description": "Consultations depuis le début du service"
+    },
+    "recentRecords": {
+      "title": "Consultations récentes",
+      "description": "Consultations des 30 derniers jours"
+    }
+  },
+  "labs": {
+    "title": "Examens à vérifier",
+    "empty": "Aucun examen ne demande votre attention.",
+    "statCount": "{count} urgent(s)",
+    "toReviewCount": "{count} à examiner",
+    "stat": "urgent",
+    "resulted": "résultat reçu",
+    "seeAll": "Voir les {count} →"
+  },
+  "charts": {
+    "ageTitle": "Répartition par âge",
+    "ageDescription": "Répartition des patients par tranche d’âge",
+    "ageFooter": "Répartition par âge de tous les patients",
+    "sexTitle": "Répartition par sexe",
+    "sexDescription": "Répartition des patients selon le sexe",
+    "sexFooter": "Répartition par sexe de tous les patients",
+    "immunizationTitle": "État vaccinal",
+    "immunizationDescription": "Niveau de complétion des vaccinations",
+    "immunizationFooter": "Niveau de complétion des vaccinations de tous les patients",
+    "conditionsTitle": "Affections fréquentes",
+    "conditionsDescription": "Diagnostics les plus fréquents",
+    "revenueTitle": "Revenu quotidien",
+    "revenueDescription": "Évolution du revenu dans le temps",
+    "conditionPlaceholder": "Affection {number}",
+    "conditionsCount": "nombre",
+    "patients": "Patients",
+    "totalPatients": "Total des patients",
+    "boys": "Garçons",
+    "girls": "Filles",
+    "completed": "Complet",
+    "partial": "Partiel",
+    "pending": "En attente",
+    "total": "Total",
+    "yearToDate": "Depuis janvier",
+    "allTime": "Depuis le début",
+    "tooltipDate": "Date : {date}",
+    "revenueSeries": "revenu",
+    "revenueEmptyTitle": "Aucune donnée de revenu disponible",
+    "revenueEmptyYear": "Aucune consultation avec un prix enregistrée cette année",
+    "revenueEmptyAllTime": "Enregistrez le prix des consultations pour voir l’évolution du revenu",
+    "revenueFooterYear": "Revenu par jour depuis le début de l’année",
+    "revenueFooterAllTime": "Revenu par jour depuis le début"
+  }
+}

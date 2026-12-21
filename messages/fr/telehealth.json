@@ -1,1 +1,120 @@
-{}
+{
+  "appointments": {
+    "title": "Rendez-vous de télémédecine",
+    "description": "Gérez vos consultations vidéo.",
+    "tabPending": "{count, plural, =0 {En attente} other {En attente (#)}}",
+    "tabUpcoming": "{count, plural, =0 {À venir} other {À venir (#)}}",
+    "tabPast": "Passés",
+    "emptyPending": "Aucune demande en attente.",
+    "emptyUpcoming": "Aucun rendez-vous à venir.",
+    "emptyPast": "Aucun rendez-vous passé.",
+    "reschedule": "Reprogrammer",
+    "decline": "Refuser",
+    "markPaid": "Marquer comme payé",
+    "waive": "Dispenser",
+    "joinCall": "Rejoindre l’appel",
+    "noShow": "Absent",
+    "cancelAppointment": "Annuler"
+  },
+  "availability": {
+    "title": "Disponibilités de télémédecine",
+    "description": "Définissez votre planning hebdomadaire de consultations vidéo."
+  },
+  "call": {
+    "notFoundTitle": "Rendez-vous introuvable",
+    "notFoundDescription": "Ce rendez-vous a peut-être été annulé ou n’existe pas."
+  },
+  "blockedDates": {
+    "title": "Dates bloquées",
+    "date": "Date à bloquer",
+    "reasonPlaceholder": "Motif (facultatif)",
+    "block": "Bloquer",
+    "unblock": "Débloquer le {date}",
+    "empty": "Aucune date bloquée."
+  },
+  "payment": {
+    "pending": "Paiement en attente",
+    "paid": "Payé",
+    "waived": "Dispensé"
+  },
+  "status": {
+    "requested": "Demandé",
+    "confirmed": "Confirmé",
+    "rescheduled": "Reprogrammé",
+    "completed": "Terminé",
+    "cancelled": "Annulé",
+    "no_show": "Absent"
+  },
+  "reschedule": {
+    "title": "Proposer un nouvel horaire",
+    "newDate": "Nouvelle date",
+    "availableSlots": "Créneaux disponibles",
+    "sending": "Envoi...",
+    "submit": "Proposer la reprogrammation"
+  },
+  "slots": {
+    "empty": "Aucun créneau disponible à cette date."
+  },
+  "card": {
+    "reason": "Motif :",
+    "notes": "Notes :",
+    "proposedTime": "Nouvel horaire proposé :",
+    "proposedTimeValue": "{date} de {start} à {end}"
+  },
+  "waitingRoom": {
+    "title": "Salle d’attente",
+    "startingNow": "Commence maintenant",
+    "inHours": "Dans {hours} h {minutes} min",
+    "inMinutes": "Dans {minutes} min",
+    "connecting": "Connexion...",
+    "join": "Rejoindre l’appel vidéo",
+    "notYetAvailable": "Pas encore disponible",
+    "mustBeConfirmed": "Le rendez-vous doit être confirmé pour rejoindre l’appel.",
+    "mustBePaid": "Le paiement doit être effectué avant de rejoindre l’appel.",
+    "joinWindow": "Vous pouvez rejoindre l’appel 10 minutes avant l’heure prévue."
+  },
+  "days": {
+    "monday": "Lundi",
+    "tuesday": "Mardi",
+    "wednesday": "Mercredi",
+    "thursday": "Jeudi",
+    "friday": "Vendredi",
+    "saturday": "Samedi",
+    "sunday": "Dimanche"
+  },
+  "schedule": {
+    "title": "Planning hebdomadaire",
+    "addSlot": "Ajouter un créneau",
+    "removeSlot": "Supprimer le créneau",
+    "notAvailable": "Non disponible",
+    "to": "à",
+    "minutes": "{count} min",
+    "startTime": "Heure de début",
+    "endTime": "Heure de fin",
+    "duration": "Durée du créneau"
+  },
+  "toast": {
+    "actionFailed": "Une erreur est survenue. Veuillez réessayer.",
+    "confirmed": "Rendez-vous confirmé",
+    "cancelled": "Rendez-vous annulé",
+    "markedPaid": "Marqué comme payé",
+    "paymentWaived": "Paiement dispensé",
+    "markedNoShow": "Marqué comme absent",
+    "dateBlocked": "Date bloquée",
+    "dateUnblocked": "Date débloquée",
+    "blockFailed": "Impossible de bloquer la date",
+    "unblockFailed": "Impossible de débloquer la date",
+    "rescheduleSent": "Proposition de reprogrammation envoyée",
+    "rescheduleFailed": "Impossible de proposer la reprogrammation",
+    "joinFailed": "Impossible de rejoindre l’appel",
+    "slotAdded": "Créneau ajouté",
+    "dayDisabled": "Jour désactivé",
+    "slotUpdated": "Créneau mis à jour",
+    "slotRemoved": "Créneau supprimé",
+    "scheduleFailed": "Échec de la mise à jour du planning",
+    "slotAddFailed": "Échec de l’ajout du créneau",
+    "slotUpdateFailed": "Échec de la mise à jour du créneau",
+    "slotRemoveFailed": "Échec de la suppression du créneau",
+    "noRoom": "Plus de place pour ajouter un créneau ce jour-là"
+  }
+}

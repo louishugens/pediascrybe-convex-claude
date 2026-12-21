@@ -1,1 +1,169 @@
-{}
+{
+  "subscription": {
+    "title": "Abonnement et facturation",
+    "description": "Gérez votre forfait et consultez votre utilisation",
+    "notAvailable": "S.O.",
+    "viewPlans": "Voir les forfaits",
+    "planName": "Forfait {name}",
+    "willCancel": "Votre abonnement sera annulé à la fin de la période en cours",
+    "renews": "Votre abonnement se renouvelle automatiquement",
+    "manageBilling": "Gérer la facturation",
+    "trialEnds": "Fin de l’essai",
+    "accessUntil": "Accès jusqu’au",
+    "nextBilling": "Prochaine facturation",
+    "patients": "Patients",
+    "records": "Consultations",
+    "toast": {
+      "notFound": "Aucun abonnement trouvé",
+      "portalFailed": "Échec de l’ouverture de la gestion de l’abonnement"
+    },
+    "status": {
+      "active": "Actif",
+      "trialing": "Essai",
+      "pastDue": "Paiement en retard",
+      "canceled": "Annulé"
+    },
+    "success": {
+      "title": "Abonnement activé !",
+      "description": "Votre abonnement est désormais actif. Profitez de toutes les fonctionnalités de votre nouveau forfait."
+    },
+    "none": {
+      "title": "Aucun abonnement actif",
+      "description": "Abonnez-vous pour débloquer toutes les fonctionnalités, dont le diagnostic par IA, la gestion de la vaccination et plus encore.",
+      "trialTitle": "Commencez votre essai gratuit de 7 jours",
+      "trialDescription": "Choisissez un forfait adapté à votre cabinet. Tous les forfaits incluent un essai gratuit de 7 jours.",
+      "tierPrice": "{name} {price} $/mois"
+    },
+    "usage": {
+      "title": "Utilisation ce mois-ci",
+      "description": "Votre utilisation est remise à zéro le 1er de chaque mois",
+      "aiCredits": "Crédits IA",
+      "packCredits": "+{count} en pack",
+      "patientLimitReached": "Limite atteinte. Passez à un forfait supérieur pour plus de patients.",
+      "recordLimitReached": "Limite atteinte. Passez à un forfait supérieur pour plus de consultations.",
+      "approachingLimit": "Limite bientôt atteinte. Envisagez de passer à un forfait supérieur.",
+      "creditsExhausted": "Crédits épuisés. Achetez un pack de crédits ou passez à un forfait supérieur.",
+      "creditsLow": "Crédits faibles. Envisagez d’acheter un pack ou de passer à un forfait supérieur.",
+      "buyPack": "Acheter un pack de crédits"
+    },
+    "limits": {
+      "title": "Limites du forfait",
+      "description": "Les limites de votre forfait actuel",
+      "recordsPerMonth": "Consultations/mois",
+      "aiCreditsPerMonth": "Crédits IA/mois",
+      "storage": "Stockage",
+      "gigabytes": "{count} Go",
+      "megabytes": "{count} Mo"
+    },
+    "features": {
+      "title": "Fonctionnalités disponibles",
+      "description": "Fonctionnalités incluses dans votre forfait {name}"
+    },
+    "upgrade": {
+      "titleEssentials": "Passer à Professional ou Complete",
+      "titleProfessional": "Passer à Complete",
+      "descriptionEssentials": "Obtenez plus de crédits IA, le portail Parents, la télémédecine et des statistiques avancées",
+      "descriptionProfessional": "Obtenez le maximum de crédits, 1500 patients, 10 Go de stockage et l’assistance prioritaire"
+    }
+  },
+  "featureNames": {
+    "emr": "Dossier médical électronique",
+    "all_growth_charts": "Toutes les courbes de croissance",
+    "vaccination_management": "Gestion de la vaccination",
+    "billing_receipts": "Reçus de facturation",
+    "multi_currency": "Multidevise",
+    "scrybegpt": "ScrybeGPT",
+    "patient_specific_ai": "IA propre au patient",
+    "ai_diagnostic": "Diagnostic par IA",
+    "ai_prescription": "Ordonnance par IA",
+    "ai_lab_exam": "Examens par IA",
+    "ai_report": "Rapports par IA",
+    "basic_analytics": "Statistiques de base",
+    "advanced_analytics": "Statistiques avancées",
+    "pdf_export": "Export PDF",
+    "email_support": "Assistance par e-mail",
+    "email_chat_support": "Assistance par e-mail et discussion",
+    "priority_support": "Assistance prioritaire",
+    "staff_accounts": "Comptes du personnel",
+    "patient_portal": "Portail Parents",
+    "telehealth": "Télémédecine",
+    "whatsapp_scrybegpt": "WhatsApp ScrybeGPT"
+  },
+  "whatsapp": {
+    "title": "WhatsApp ScrybeGPT",
+    "description": "Associez votre numéro WhatsApp pour utiliser ScrybeGPT comme assistant IA directement dans votre discussion",
+    "regenerate": "Régénérer le code QR",
+    "toast": {
+      "qrGenerated": "Code QR généré. Scannez-le avec votre téléphone.",
+      "qrFailed": "Échec de la génération du code QR. Veuillez réessayer.",
+      "qrExpired": "Le code QR a expiré. Générez-en un nouveau pour continuer.",
+      "unlinked": "WhatsApp a été dissocié de votre compte",
+      "unlinkFailed": "Échec de la dissociation de WhatsApp. Veuillez réessayer."
+    },
+    "trial": {
+      "title": "Essai WhatsApp : forfait Essentials",
+      "description": "Vous avez {trialLimit} messages WhatsApp gratuits par mois. Passez à Professional pour obtenir {messageLimit} messages ou plus par mois.",
+      "used": "Messages d’essai utilisés",
+      "exhausted": "Vous avez utilisé tous vos messages d’essai ce mois-ci.",
+      "upgrade": "Mettre à niveau"
+    },
+    "usage": {
+      "title": "Utilisation de WhatsApp ce mois-ci",
+      "sent": "Messages envoyés",
+      "creditNote": "Chaque réponse WhatsApp déduit aussi 1 crédit IA de votre quota mensuel."
+    },
+    "connection": {
+      "title": "État de la connexion",
+      "active": "Votre WhatsApp est connecté et ScrybeGPT est prêt à l’emploi",
+      "pending": "Scannez le code QR ci-dessous avec l’appareil photo de votre téléphone pour associer WhatsApp",
+      "unlinked": "Connectez votre WhatsApp pour commencer à utiliser ScrybeGPT"
+    },
+    "linked": {
+      "title": "WhatsApp associé avec succès",
+      "description": "Envoyez un message à ScrybeGPT sur WhatsApp pour obtenir à tout moment une aide médicale par IA, depuis votre téléphone.",
+      "number": "Numéro associé",
+      "date": "Associé le"
+    },
+    "howTo": {
+      "title": "Comment associer",
+      "step1": "Ouvrez l’<strong>appareil photo du téléphone</strong> (pas WhatsApp)",
+      "step2": "Pointez-le vers le code QR ci-dessus",
+      "step3": "Touchez la notification qui apparaît. WhatsApp s’ouvre avec un message prérempli",
+      "step4": "Touchez <strong>Envoyer</strong> pour confirmer l’association",
+      "note": "Le code QR ouvre une discussion WhatsApp avec ScrybeGPT et envoie automatiquement un code d’association à usage unique."
+    },
+    "unlinked": {
+      "title": "Aucun WhatsApp associé",
+      "description": "Générez un code QR et scannez-le avec l’appareil photo de votre téléphone pour connecter votre numéro à ScrybeGPT.",
+      "action": "Associer WhatsApp"
+    },
+    "about": {
+      "title": "À propos de WhatsApp ScrybeGPT",
+      "description": "Une fois l’association faite, écrivez à ScrybeGPT sur WhatsApp pour obtenir des réponses immédiates sur vos patients, consulter des recommandations médicales ou rédiger des notes, sans ouvrir l’application.",
+      "tags": {
+        "patientLookup": "Recherche de patient",
+        "drugReferences": "Références médicamenteuses",
+        "clinicalGuidelines": "Recommandations cliniques",
+        "appointmentInfo": "Informations sur les consultations"
+      }
+    },
+    "status": {
+      "linked": "Associé",
+      "linkedOn": "Associé le {date}",
+      "pending": "En attente du scan...",
+      "unlinked": "Non associé"
+    },
+    "qr": {
+      "expired": "Code QR expiré",
+      "generateNew": "Générer un nouveau code",
+      "scan": "Scannez avec l’appareil photo de votre téléphone",
+      "expiresIn": "Expire dans {time}"
+    },
+    "unlink": {
+      "action": "Dissocier WhatsApp",
+      "title": "Dissocier WhatsApp ?",
+      "description": "WhatsApp sera déconnecté de votre compte. Vous ne pourrez plus utiliser ScrybeGPT via WhatsApp tant que vous ne l’aurez pas associé de nouveau.",
+      "confirm": "Oui, dissocier"
+    }
+  }
+}

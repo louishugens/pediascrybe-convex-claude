@@ -1,1 +1,160 @@
-{}
+{
+  "patientNotFound": "Patient introuvable.",
+  "visitOrPatientNotFound": "Consultation ou patient introuvable.",
+  "doctorNotFound": "Médecin introuvable",
+  "stat": "urgent",
+  "toReviewCount": "{count, plural, one {# à examiner} other {# à examiner}}",
+  "pendingCount": "{count, plural, one {# en attente} other {# en attente}}",
+  "inbox": {
+    "title": "Boîte de réception des examens",
+    "description": "Patients avec des demandes d’examen en attente. Cliquez sur une ligne pour ouvrir les examens du patient.",
+    "searchPlaceholder": "Rechercher le nom du patient…",
+    "ageYears": "{count} a",
+    "ageMonths": "{count} mois",
+    "empty": "Aucune demande d’examen en attente. Tout est à jour.",
+    "noMatch": "Aucun patient ne correspond au filtre actuel."
+  },
+  "filter": {
+    "all": "Tous",
+    "stat": "Urgents uniquement",
+    "awaiting": "À examiner"
+  },
+  "sort": {
+    "priority": "Priorité",
+    "oldest": "Plus anciens en attente",
+    "newest": "Plus récents d’abord"
+  },
+  "status": {
+    "ordered": "demandé",
+    "collected": "prélevé",
+    "resulted": "résultat reçu",
+    "reviewed": "examiné",
+    "cancelled": "annulé"
+  },
+  "urgency": {
+    "urgent": "urgent",
+    "stat": "très urgent"
+  },
+  "flag": {
+    "label": "Indicateur",
+    "normal": "Normal",
+    "low": "Bas",
+    "high": "Élevé",
+    "critical": "Critique"
+  },
+  "flagBadge": {
+    "normal": "normal",
+    "low": "bas",
+    "high": "élevé",
+    "critical": "critique"
+  },
+  "list": {
+    "title": "Examens",
+    "hideReviewed": "Masquer les examinés",
+    "showReviewed": "Afficher les examinés",
+    "newOrder": "Nouvelle demande d’examen",
+    "empty": "Aucune demande d’examen pour ce patient pour le moment.",
+    "emptyActive": "Aucun examen en cours. Activez « Afficher les examinés » pour voir l’historique.",
+    "standaloneOrder": "Demande indépendante",
+    "visit": "Consultation",
+    "visitOn": "Consultation · {date}",
+    "openVisit": "Ouvrir la consultation",
+    "uploadResult": "Importer le résultat",
+    "enterResults": "Saisir les résultats",
+    "markAllCollected": "Tout marquer comme prélevé",
+    "markCollected": "Marquer comme prélevé",
+    "markReviewed": "Marquer comme examiné",
+    "enter": "Saisir",
+    "showValues": "Afficher les valeurs",
+    "hideValues": "Masquer les valeurs",
+    "addValue": "Ajouter une valeur",
+    "cancelOrder": "Annuler"
+  },
+  "toast": {
+    "marked": {
+      "collected": "Marqué comme prélevé",
+      "resulted": "Marqué comme résultat reçu",
+      "reviewed": "Marqué comme examiné",
+      "cancelled": "Marqué comme annulé"
+    },
+    "statusFailed": "Échec de la mise à jour du statut de l’examen",
+    "enterOneValue": "Saisissez au moins une valeur.",
+    "enterOneValuePanel": "Saisissez au moins une valeur dans le bilan.",
+    "recorded": "{count, plural, one {# résultat enregistré} other {# résultats enregistrés}}",
+    "recordFailed": "Échec de l’enregistrement des résultats"
+  },
+  "result": {
+    "value": "Valeur",
+    "valueNumber": "Valeur {number}",
+    "valuePlaceholder": "par ex. 12,4 ou positif",
+    "valuePlaceholderShort": "12,4 ou positif",
+    "unit": "Unité",
+    "referenceRange": "Intervalle de référence",
+    "referenceRangeShort": "Réf.",
+    "referenceRangePlaceholder": "par ex. 12-16",
+    "referenceInline": "(réf. : {range})",
+    "notes": "Notes",
+    "notesOptional": "Notes (facultatif)",
+    "notesPlaceholder": "Interprétation, suivi nécessaire, …",
+    "removeValue": "Retirer la valeur",
+    "loading": "Chargement des résultats…",
+    "empty": "Aucun résultat saisi pour le moment."
+  },
+  "entry": {
+    "title": "Saisir les résultats : {name}",
+    "description": "Ajoutez une ligne par valeur mesurée. Les bilans à plusieurs composantes (par ex. la NFS) peuvent avoir plusieurs lignes.",
+    "addAnother": "Ajouter une autre valeur",
+    "save": "Enregistrer les résultats",
+    "saveAll": "Enregistrer tous les résultats"
+  },
+  "upload": {
+    "title": "Importer le résultat : {name}",
+    "pickFile": "Cliquez pour choisir un PDF ou une image",
+    "pickHint": "L’IA extraira chaque valeur, puis vous les vérifierez avant d’enregistrer.",
+    "orderedForVisit": "Demandés lors de cette consultation (pour la correspondance) :",
+    "reading": "Lecture du document…",
+    "readingHint": "L’IA extrait les valeurs, les unités, les intervalles de référence et les indicateurs.",
+    "matchedCount": "{count, plural, one {# correspondance} other {# correspondances}}",
+    "newOrderCount": "{count, plural, one {# nouvelle demande} other {# nouvelles demandes}}",
+    "reviewWarning": "Vérifiez chaque valeur avant d’enregistrer. L’extraction par IA est rapide mais pas infaillible. Vous êtes responsable de ce qui est inscrit au dossier.",
+    "matchesOrder": "correspond à une demande",
+    "newOrder": "nouvelle demande",
+    "createNewOrder": "Créer une nouvelle demande",
+    "matchOption": "Correspondance : {name}",
+    "removeThisValue": "Retirer cette valeur",
+    "examNameForOrder": "Nom de l’examen (nouvelle demande)",
+    "savingResults": "Enregistrement des résultats…",
+    "uploadingFile": "Envoi du fichier original",
+    "recordingValues": "Enregistrement des valeurs",
+    "extract": "Extraire avec l’IA",
+    "confirmCount": "{count, plural, one {Confirmer · # résultat} other {Confirmer · # résultats}}",
+    "saved": "{results, plural, one {# résultat enregistré} other {# résultats enregistrés}}{orders, plural, =0 {} one { · # nouvelle demande} other { · # nouvelles demandes}}",
+    "saveFailed": "Échec de l’enregistrement des résultats."
+  },
+  "extractError": {
+    "noValues": "Aucune valeur d’examen n’a pu être extraite de ce fichier.",
+    "noCredits": "Crédits IA épuisés. Achetez un pack de crédits ou passez à un forfait supérieur.",
+    "tooManyRequests": "Trop de demandes. Veuillez réessayer dans un instant.",
+    "failed": "Échec de l’extraction des résultats."
+  },
+  "form": {
+    "title": "Ajouter des examens",
+    "attachToVisit": "Rattacher à une consultation (facultatif)",
+    "standaloneOption": "Indépendante (sans consultation)",
+    "noSuggestions": "Aucune suggestion d’examen n’a pu être générée pour ce patient.",
+    "scrybeThinking": "ScrybeGPT réfléchit",
+    "generateWithScrybe": "Générer avec ScrybeGPT ?",
+    "featureUnavailable": "Fonctionnalité non disponible dans votre forfait",
+    "proRequired": "Les fonctionnalités IA nécessitent un abonnement Pro",
+    "upgrade": "Mettre à niveau",
+    "exam": "Examen {number}",
+    "examPlaceholder": "Urines",
+    "saving": "Enregistrement des examens",
+    "save": "Enregistrer les examens",
+    "aiFeatureName": "Propositions d’examens de laboratoire par IA"
+  },
+  "validation": {
+    "examRequired": "Veuillez saisir l’examen",
+    "atLeastOne": "Veuillez ajouter au moins un examen"
+  }
+}

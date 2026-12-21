@@ -1,1 +1,18 @@
-{}
+{
+  "document": {
+    "testsFileName": "Examens",
+    "prescriptionsFileName": "Ordonnances",
+    "testsTitle": "Examens de laboratoire",
+    "prescriptionTitle": "Ordonnance médicale",
+    "patient": "<light>Patient :</light> {name}",
+    "date": "<light>Date :</light> {date}",
+    "signature": "Signature :"
+  },
+  "actions": {
+    "print": "Imprimer",
+    "leave": "Quitter"
+  },
+  "header": {
+    "doctorTitle": "Dr"
+  }
+}

@@ -1,1 +1,129 @@
-{}
+{
+  "offline": "Hors ligne",
+  "offlineCached": "Hors ligne, données en cache",
+  "offlineReadOnly": "Hors ligne, lecture seule",
+  "offlineSyncLater": "Hors ligne, les modifications seront synchronisées plus tard",
+  "sex": {
+    "male": "Garçon",
+    "female": "Fille"
+  },
+  "banner": {
+    "offline": "{count, plural, =0 {Vous êtes hors ligne} one {Vous êtes hors ligne. # modification enregistrée localement} other {Vous êtes hors ligne. # modifications enregistrées localement}}",
+    "dismiss": "Masquer",
+    "syncing": "Synchronisation des modifications...",
+    "syncErrors": "{count, plural, one {# erreur de synchronisation} other {# erreurs de synchronisation}}",
+    "conflicts": "{count, plural, one {# conflit} other {# conflits}}",
+    "pending": "{count, plural, one {# modification en attente de synchronisation} other {# modifications en attente de synchronisation}}",
+    "syncNow": "Synchroniser",
+    "backOnline": "De retour en ligne"
+  },
+  "notFound": {
+    "patient": "Patient introuvable dans le cache hors ligne.",
+    "profile": "Profil introuvable dans le cache hors ligne.",
+    "record": "Consultation introuvable dans le cache hors ligne.",
+    "requiredData": "Données requises introuvables dans le cache hors ligne.",
+    "patientOrDoctor": "Patient ou médecin introuvable dans le cache hors ligne."
+  },
+  "record": {
+    "title": "Consultation du <strong>{date}</strong>",
+    "serviceType": "Type de service :",
+    "cost": "Coût :",
+    "sao2": "SaO2 :",
+    "respiratory": "Fréquence respiratoire :",
+    "systolic": "Tension artérielle systolique :",
+    "diastolic": "Tension artérielle diastolique :",
+    "height": "Taille :",
+    "weight": "Poids :",
+    "head": "Périmètre crânien :",
+    "arm": "Périmètre brachial :",
+    "thorax": "Périmètre thoracique :",
+    "temperature": "Température :",
+    "pulse": "Pouls :",
+    "motif": "Signes et symptômes",
+    "findings": "Diagnostic",
+    "otherRemarks": "Autres remarques",
+    "internalNotes": "Notes internes",
+    "private": "Privé",
+    "prescription": "Ordonnance",
+    "labExams": "Examens de laboratoire",
+    "recommendations": "Recommandations",
+    "addOrEdit": "Ajouter ou modifier",
+    "uploadedFiles": "Fichiers importés",
+    "noFiles": "Aucun fichier importé pour le moment"
+  },
+  "toast": {
+    "patientUpdated": "Patient mis à jour hors ligne. La synchronisation se fera au retour de la connexion.",
+    "patientSaveFailed": "Échec de l’enregistrement du patient hors ligne."
+  },
+  "fallback": {
+    "title": "Page non disponible hors ligne",
+    "description": "Cette page nécessite une connexion Internet. Vous pouvez toujours accéder à votre tableau de bord, à vos patients et à votre profil avec les données en cache.",
+    "patients": "Patients",
+    "profile": "Profil"
+  },
+  "dashboard": {
+    "todayRevenue": "Revenu du jour",
+    "todayRevenueFooter": "Revenu des consultations d’aujourd’hui",
+    "monthRevenue": "Revenu du mois",
+    "monthRevenueFooter": "Revenu des consultations de ce mois",
+    "todayPatients": "Patients du jour",
+    "todayPatientsFooter": "Patients distincts vus aujourd’hui",
+    "totalPatients": "Total des patients",
+    "totalPatientsFooter": "Patients enregistrés depuis le début du service",
+    "totalRecords": "Total des consultations",
+    "totalRecordsFooter": "Consultations depuis le début du service",
+    "recentRecords": "Consultations récentes",
+    "recentRecordsFooter": "Consultations des 30 derniers jours",
+    "dailyRevenue": "Revenu quotidien",
+    "dailyRevenueDescription": "Revenu par jour d’après les consultations en cache",
+    "ageDistribution": "Répartition par âge",
+    "ageDistributionDescription": "Répartition des patients par tranche d’âge",
+    "ageDistributionFooter": "Répartition par âge de tous les patients",
+    "genderDistribution": "Répartition par sexe",
+    "genderDistributionDescription": "Répartition des patients selon le sexe",
+    "genderDistributionFooter": "Répartition par sexe de tous les patients",
+    "recentAppointments": "Consultations récentes",
+    "noAppointments": "Aucune consultation en cache.",
+    "recentPatients": "Patients récents",
+    "noPatients": "Aucun patient récent en cache.",
+    "welcome": "Bienvenue sur votre tableau de bord",
+    "greeting": "Bonjour",
+    "greetingDoctor": "Bonjour <strong>Dr {name}</strong>",
+    "unknownPatient": "Patient inconnu",
+    "registeredOn": "Enregistré le {date}"
+  },
+  "patientList": {
+    "title": "Liste des patients",
+    "addPatient": "Ajouter un patient",
+    "showingCached": "Affichage des patients en cache (hors ligne)",
+    "searchPlaceholder": "Rechercher des patients...",
+    "noMatch": "Aucun patient correspondant",
+    "empty": "Aucun patient trouvé",
+    "age": "<strong>{age}</strong>",
+    "addRecord": "Nouvelle consultation"
+  },
+  "profile": {
+    "doctorName": "Dr <strong>{name}</strong>",
+    "email": "E-mail :",
+    "phone": "Téléphone :",
+    "specialty": "Spécialité :",
+    "address": "Adresse :",
+    "trackedVaccines": "Vaccins suivis",
+    "noVaccines": "Aucun vaccin suivi en cache.",
+    "services": "Services",
+    "noServices": "Aucun service en cache."
+  },
+  "vaccines": {
+    "title": "Vaccins : {name}",
+    "history": "Historique de vaccination",
+    "vaccine": "Vaccin",
+    "date": "Date",
+    "manufacturer": "Fabricant",
+    "lot": "Lot n°",
+    "unknown": "Inconnu"
+  },
+  "install": {
+    "message": "Installez Pediascrybe pour un accès hors ligne",
+    "action": "Installer"
+  }
+}

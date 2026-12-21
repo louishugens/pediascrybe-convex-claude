@@ -1,1 +1,54 @@
-{}
+{
+  "patientNotFound": "Patient introuvable.",
+  "visitOrPatientNotFound": "Consultation ou patient introuvable.",
+  "doctorNotFound": "Médecin introuvable",
+  "list": {
+    "title": "Ordonnances",
+    "activeCount": "{count, plural, one {# active} other {# actives}}",
+    "showAll": "Tout afficher",
+    "activeOnly": "Actives uniquement",
+    "new": "Nouvelle ordonnance",
+    "empty": "Aucune ordonnance pour ce patient pour le moment.",
+    "emptyActive": "Aucune ordonnance active. Activez « Tout afficher » pour voir l’historique.",
+    "standalone": "Indépendante",
+    "openVisit": "Ouvrir la consultation",
+    "discontinue": "Arrêter"
+  },
+  "status": {
+    "active": "active",
+    "completed": "terminée",
+    "discontinued": "arrêtée",
+    "cancelled": "annulée"
+  },
+  "toast": {
+    "discontinued": "Arrêtée",
+    "discontinueFailed": "Échec de l’arrêt"
+  },
+  "form": {
+    "title": "Ajouter des médicaments",
+    "return": "Retour",
+    "attachToVisit": "Rattacher à une consultation (facultatif)",
+    "standaloneOption": "Indépendante (sans consultation)",
+    "noSuggestions": "Aucune suggestion d’ordonnance n’a pu être générée pour ce patient.",
+    "scrybeThinking": "ScrybeGPT réfléchit",
+    "generateWithScrybe": "Générer avec ScrybeGPT ?",
+    "drug": "Médicament {number}",
+    "count": "Quantité",
+    "unit": "Unité",
+    "unitPlaceholder": "flacon, bouteille, ampoule, etc.",
+    "posology": "Posologie",
+    "posologyPlaceholder": "1 comprimé deux fois par jour pendant 7 jours",
+    "addMedicine": "Ajouter un médicament",
+    "saving": "Enregistrement de l’ordonnance",
+    "save": "Enregistrer l’ordonnance",
+    "aiFeatureName": "Recommandations d’ordonnance par IA",
+    "featureName": "Ordonnances"
+  },
+  "validation": {
+    "drugRequired": "Veuillez saisir le nom du médicament",
+    "countMin": "Doit être au moins égal à 1",
+    "unitRequired": "Veuillez saisir l’unité",
+    "posologyRequired": "Veuillez saisir la posologie",
+    "atLeastOne": "Veuillez ajouter au moins une ordonnance"
+  }
+}

@@ -1,1 +1,357 @@
-{}
+{
+  "parentPortal": "Portail Parents",
+  "fallbackName": "Utilisateur",
+  "viewVisit": "Consultation",
+  "vaccineProgress": "Suivi des vaccins",
+  "percent": "{value} %",
+  "sex": {
+    "male": "Garçon",
+    "female": "Fille"
+  },
+  "visits": {
+    "title": "Consultations",
+    "count": "{count, plural, one {# consultation enregistrée} other {# consultations enregistrées}}",
+    "empty": "Aucune consultation enregistrée pour le moment.",
+    "notFound": "Consultation introuvable",
+    "dataNotFound": "Données introuvables",
+    "generalVisit": "Consultation générale",
+    "vitals": "Signes vitaux",
+    "findings": "Diagnostic",
+    "recommendations": "Recommandations",
+    "otherRemarks": "Autres remarques",
+    "prescription": "Ordonnance",
+    "labExams": "Examens de laboratoire",
+    "attachedFiles": "Fichiers joints"
+  },
+  "labs": {
+    "title": "Examens et résultats",
+    "description": "Les examens de laboratoire demandés pour votre enfant, avec les résultats dès qu’ils sont prêts.",
+    "empty": "Aucun examen demandé pour le moment.",
+    "pending": "En attente ({count})",
+    "results": "Résultats ({count})",
+    "orderedOn": "Demandé le {date}",
+    "resultedOn": "Résultat du {date}",
+    "reference": "(réf. : {range})",
+    "status": {
+      "ordered": "Demandé",
+      "collected": "Prélevé",
+      "resulted": "Résultat reçu",
+      "reviewed": "Vu par le médecin",
+      "cancelled": "Annulé"
+    },
+    "urgency": {
+      "routine": "Normal",
+      "urgent": "Urgent",
+      "stat": "Très urgent"
+    },
+    "flag": {
+      "low": "Bas",
+      "high": "Élevé",
+      "critical": "Critique"
+    }
+  },
+  "childNav": {
+    "overview": "Vue d’ensemble",
+    "visits": "Consultations",
+    "medications": "Médicaments",
+    "labs": "Examens",
+    "vaccines": "Vaccins",
+    "growth": "Croissance",
+    "uploads": "Envois"
+  },
+  "medications": {
+    "title": "Médicaments en cours",
+    "description": "Les médicaments actuellement prescrits, toutes consultations confondues.",
+    "empty": "Aucun médicament en cours.",
+    "dose": "Dose : {dose}",
+    "prescribedBy": "Prescrit par {doctor}",
+    "ends": "Jusqu’au {date}"
+  },
+  "growth": {
+    "title": "Courbes de croissance",
+    "description": "Suivez la croissance de votre enfant dans le temps",
+    "empty": "Aucune mesure de croissance enregistrée pour le moment.",
+    "emptyHint": "Les mesures sont prises lors des consultations.",
+    "noReference": "Aucune donnée de référence disponible pour ce type de courbe.",
+    "measurements": "Mesures",
+    "date": "Date",
+    "age": "Âge",
+    "head": "Tête (cm)",
+    "unitDays": "jours",
+    "ageYearsMonths": "{years} a {months} m",
+    "ageMonths": "{months} mois",
+    "charts": {
+      "wfa": "Poids selon l’âge",
+      "hfa": "Taille selon l’âge",
+      "wfl": "Poids selon la taille",
+      "bfa": "IMC selon l’âge",
+      "hcfa": "Tour de tête"
+    },
+    "axis": {
+      "weight": "Poids (kg)",
+      "height": "Taille (cm)",
+      "bmi": "IMC (kg/m²)",
+      "headShort": "Tour de tête (cm)",
+      "ageDays": "Âge (jours)",
+      "length": "Longueur (cm)"
+    }
+  },
+  "uploads": {
+    "title": "Envois",
+    "description": "Envoyez des documents et des images à votre médecin",
+    "newFile": "Envoyer un nouveau fichier",
+    "empty": "Aucun fichier envoyé pour le moment.",
+    "uploadedFiles": "Fichiers envoyés ({count})",
+    "descriptionLabel": "Description (facultatif)",
+    "descriptionPlaceholder": "par ex. photo d’un symptôme, résultats d’examens...",
+    "clickToUpload": "Cliquez pour envoyer un fichier",
+    "fileHint": "Images ou fichiers PDF, 10 Mo maximum",
+    "toast": {
+      "deleted": "Fichier supprimé",
+      "deleteFailed": "Impossible de supprimer le fichier",
+      "uploaded": "Fichier envoyé",
+      "uploadFailed": "Impossible d’envoyer le fichier",
+      "unsupportedType": "Seules les images et les fichiers PDF sont acceptés",
+      "tooLarge": "Le fichier doit faire moins de 10 Mo"
+    }
+  },
+  "overview": {
+    "notFound": "Patient introuvable",
+    "patientInfo": "Informations sur l’enfant",
+    "age": "Âge :",
+    "sex": "Sexe :",
+    "notSpecified": "Non précisé",
+    "mother": "Mère :",
+    "doctor": "Médecin",
+    "latestVitals": "Dernières mesures",
+    "upcomingVisits": "Prochaines consultations",
+    "viewAll": "Tout voir",
+    "viewDetails": "Voir les détails",
+    "overallProgress": "Progression générale"
+  },
+  "vaccines": {
+    "title": "Carnet de vaccination",
+    "description": "Suivez les vaccins de votre enfant et ceux qui sont à jour",
+    "empty": "Le médecin n’a pas encore configuré de vaccins.",
+    "administered": "Vaccins administrés ({count})",
+    "unknown": "Vaccin inconnu",
+    "manufacturer": "Fabricant : {value}",
+    "lot": "Lot n° : {value}",
+    "dosage": "Dose : {value}",
+    "site": "Site : {value}",
+    "doseType": {
+      "regular": "Régulière",
+      "annual": "Annuelle",
+      "booster": "Rappel",
+      "unique": "Unique"
+    }
+  },
+  "children": {
+    "title": "Mes enfants",
+    "description": "Consultez et gérez les dossiers de santé de vos enfants",
+    "emptyTitle": "Aucun enfant associé pour le moment",
+    "emptyDescription": "Demandez à votre médecin de vous envoyer une invitation au portail pour commencer.",
+    "select": "Choisir un enfant"
+  },
+  "childCard": {
+    "age": "{age}",
+    "next": "Prochain : {date}"
+  },
+  "home": {
+    "welcome": "Bienvenue, {name}",
+    "welcomeNoName": "Bienvenue",
+    "newNotifications": "{count, plural, one {# nouvelle notification} other {# nouvelles notifications}}"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "description": "Suivez l’actualité de la santé de vos enfants",
+    "empty": "Vous êtes à jour ! Aucune notification.",
+    "unread": "{count, plural, one {# notification non lue} other {# notifications non lues}}",
+    "markAllRead": "Tout marquer comme lu"
+  },
+  "settings": {
+    "title": "Paramètres",
+    "description": "Gérez les paramètres de votre compte",
+    "profile": "Profil",
+    "account": "Compte",
+    "signOut": "Se déconnecter",
+    "subscriptionActive": "Votre abonnement Scrybe Assist Premium est maintenant actif !"
+  },
+  "premium": {
+    "badge": "Premium",
+    "plan": "Forfait Premium",
+    "price": "$4.99",
+    "pricePerMonth": "$4.99/mois",
+    "perMonth": "/mois",
+    "perMonthShort": "/mois",
+    "trial": "Essai",
+    "active": "Actif",
+    "manage": "Gérer l’abonnement",
+    "activeDescription": "Vous avez des explications par IA illimitées pour tous les dossiers médicaux de vos enfants.",
+    "pitch": "Obtenez des explications par IA sur les médicaments, les diagnostics, les examens, la croissance et les vaccins de vos enfants.",
+    "freeUsage": "Utilisation gratuite",
+    "usedThisMonth": "{used} sur {limit} utilisées ce mois-ci",
+    "upgrade": "Passer à Premium",
+    "dialogTitle": "Passer à Scrybe Assist Premium",
+    "limitReached": "Vous avez utilisé vos 5 explications IA gratuites ce mois-ci",
+    "maybeLater": "Plus tard",
+    "upgradeNow": "Passer à Premium",
+    "features": {
+      "unlimited": "Explications IA illimitées",
+      "allTypes": "Les 5 types d’explications",
+      "allChildren": "Pour tous vos enfants",
+      "allExplanations": "Toutes les explications sur les médicaments, les diagnostics et les vaccins",
+      "growthSummaries": "Résumés des courbes de croissance",
+      "labGuides": "Guides pour préparer les examens"
+    }
+  },
+  "telehealth": {
+    "title": "Rendez-vous de télémédecine",
+    "description": "Vos consultations vidéo prévues.",
+    "bookNew": "Nouveau rendez-vous",
+    "bookAppointment": "Prendre rendez-vous",
+    "upcoming": "À venir",
+    "past": "Passés",
+    "empty": "Aucun rendez-vous de télémédecine à venir.",
+    "acceptNewTime": "Accepter le nouvel horaire",
+    "joinCall": "Rejoindre l’appel",
+    "cancelAppointment": "Annuler",
+    "notFoundTitle": "Rendez-vous introuvable",
+    "notFoundDescription": "Ce rendez-vous a peut-être été annulé ou n’existe pas.",
+    "toast": {
+      "rescheduleAccepted": "Nouvel horaire accepté",
+      "cancelled": "Rendez-vous annulé",
+      "actionFailed": "Une erreur est survenue. Veuillez réessayer."
+    }
+  },
+  "book": {
+    "title": "Prendre un rendez-vous de télémédecine",
+    "description": "Planifiez une consultation vidéo avec votre médecin.",
+    "step1": "Étape 1 : choisissez l’enfant",
+    "step2": "Étape 2 : choisissez la date",
+    "step3": "Étape 3 : choisissez l’heure",
+    "step4": "Étape 4 : confirmez la réservation",
+    "reason": "Motif du rendez-vous (facultatif)",
+    "reasonPlaceholder": "Décrivez le motif de la consultation...",
+    "child": "Enfant :",
+    "date": "Date :",
+    "time": "Heure :",
+    "doctor": "Médecin :",
+    "booking": "Réservation...",
+    "submit": "Demander le rendez-vous",
+    "requestedTitle": "Rendez-vous demandé",
+    "requestedDescription": "Votre demande de rendez-vous de télémédecine a été envoyée. Le médecin la confirmera bientôt.",
+    "viewAppointments": "Voir les rendez-vous",
+    "bookAnother": "En prendre un autre",
+    "toast": {
+      "requested": "Rendez-vous demandé !",
+      "failed": "Impossible de réserver le rendez-vous"
+    }
+  },
+  "signupSuccess": {
+    "title": "Compte créé !",
+    "subtitle": "Vous êtes presque prêt à accéder au portail Parents.",
+    "inboxTitle": "Consultez votre boîte de réception",
+    "inboxDescription": "Nous vous avons envoyé un e-mail de vérification. Cliquez sur le lien qu’il contient pour vérifier votre compte, puis connectez-vous pour voir le dossier de santé de votre enfant.",
+    "goToSignIn": "Aller à la connexion",
+    "help": "Vous n’avez pas reçu l’e-mail ? Regardez dans vos courriers indésirables ou essayez de vous inscrire à nouveau.",
+    "tagline": "Restez connecté à la santé de votre enfant.",
+    "benefits": {
+      "visits": "Consultez les résumés de consultation",
+      "print": "Imprimez les ordonnances et les examens de laboratoire",
+      "vaccines": "Suivez les vaccins",
+      "growth": "Consultez les courbes de croissance"
+    }
+  },
+  "join": {
+    "alreadyTitle": "Invitation déjà acceptée",
+    "alreadyDescription": "Cette invitation est déjà associée à votre compte. Connectez-vous pour accéder au portail Parents.",
+    "signIn": "Se connecter",
+    "invalidTitle": "Invitation invalide",
+    "goHome": "Aller à l’accueil",
+    "invitedTitle": "Vous êtes invité !",
+    "invited": "<strong>{doctor}</strong> vous invite à consulter le dossier de santé de <strong>{child}</strong>.",
+    "invitedPortal": "<strong>{doctor}</strong> vous invite à consulter le dossier de santé de <strong>{child}</strong> sur le portail Parents.",
+    "needAccount": "Pour accéder au portail Parents, créez un compte ou connectez-vous.",
+    "createAccount": "Créer un compte",
+    "accept": "Accepter l’invitation",
+    "reason": {
+      "notFound": "Invitation introuvable",
+      "expired": "L’invitation a expiré",
+      "notValid": "Cette invitation n’est plus valide"
+    },
+    "toast": {
+      "accepted": "Invitation acceptée ! Bienvenue sur le portail Parents.",
+      "failed": "Impossible d’accepter l’invitation"
+    }
+  },
+  "explainer": {
+    "loading": "Explication en cours...",
+    "remaining": "({count} restantes)",
+    "type": {
+      "medication": "Expliquer l’ordonnance",
+      "diagnostic": "Expliquer le diagnostic",
+      "lab_exam": "Expliquer les examens",
+      "growth": "Expliquer la croissance",
+      "vaccination": "Expliquer le vaccin"
+    }
+  },
+  "invite": {
+    "action": "Inviter au portail",
+    "title": "Inviter un parent au portail",
+    "description": "Envoyez une invitation au parent ou tuteur de {name}. Il pourra consulter les dossiers médicaux, imprimer les ordonnances et suivre les vaccins.",
+    "emailLabel": "E-mail du parent",
+    "emailPlaceholder": "parent@exemple.com",
+    "note": "Un e-mail sera envoyé avec un lien pour créer un compte et accéder au portail Parents. L’invitation expire dans 7 jours.",
+    "submit": "Envoyer l’invitation",
+    "upgradeTitle": "Mise à niveau requise",
+    "upgradeDescription": "Le portail Parents est disponible avec les forfaits Pro et Premium. Passez à un forfait supérieur pour inviter les parents à consulter le dossier de santé de leur enfant.",
+    "portalActive": "Portail actif",
+    "portalPending": "Portail en attente",
+    "toast": {
+      "emailRequired": "Veuillez saisir une adresse e-mail",
+      "sent": "Invitation envoyée à {email}",
+      "failed": "Impossible d’envoyer l’invitation"
+    }
+  },
+  "breadcrumb": {
+    "portal": "Portail",
+    "children": "Enfants",
+    "visits": "Consultations",
+    "appointments": "Rendez-vous",
+    "medications": "Médicaments",
+    "labs": "Examens",
+    "vaccines": "Vaccins",
+    "growth": "Croissance",
+    "uploads": "Envois",
+    "notifications": "Notifications",
+    "settings": "Paramètres",
+    "telehealth": "Télémédecine",
+    "book": "Réserver",
+    "call": "Appel",
+    "print-exams": "Imprimer les examens",
+    "print-prescription": "Imprimer l’ordonnance"
+  },
+  "sidebar": {
+    "navigation": "Navigation",
+    "telehealth": "Télémédecine",
+    "aiBadge": "IA",
+    "logout": "Se déconnecter",
+    "dashboard": "Tableau de bord",
+    "children": "Mes enfants",
+    "notifications": "Notifications",
+    "settings": "Paramètres",
+    "bookAppointment": "Prendre rendez-vous",
+    "myAppointments": "Mes rendez-vous"
+  },
+  "vitals": {
+    "height": "Taille",
+    "weight": "Poids",
+    "head": "Tour de tête",
+    "temperature": "Température",
+    "pulse": "Pouls",
+    "respiratory": "Respiration",
+    "sao2": "SpO2",
+    "bloodPressure": "Tension artérielle"
+  }
+}

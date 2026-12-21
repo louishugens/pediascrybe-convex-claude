@@ -1,1 +1,74 @@
-{}
+{
+  "doctorNotFound": "Médecin introuvable",
+  "patientNotFound": "Patient introuvable",
+  "reportNotFound": "Rapport introuvable",
+  "reportOrPatientNotFound": "Rapport ou patient introuvable",
+  "type": {
+    "Report": "Rapport",
+    "Certificate": "Certificat",
+    "ReferenceNote": "Lettre de référence"
+  },
+  "list": {
+    "leave": "Quitter",
+    "title": "Liste des rapports et certificats",
+    "create": "Nouveau rapport",
+    "date": "Date",
+    "reportType": "Type de rapport",
+    "actions": "Actions",
+    "confirmDelete": "Voulez-vous vraiment supprimer ce rapport ?"
+  },
+  "form": {
+    "createTitle": "Créer un rapport, un certificat ou une lettre de référence",
+    "editTitle": "Modifier le rapport, le certificat ou la lettre de référence",
+    "type": "Type",
+    "typePlaceholder": "Sélectionnez le type de rapport",
+    "content": "Contenu",
+    "scrybeThinking": "ScrybeGPT réfléchit",
+    "generateWithScrybe": "Générer avec ScrybeGPT ?",
+    "regenerateWithScrybe": "Régénérer avec ScrybeGPT ?",
+    "saving": "Enregistrement du rapport",
+    "save": "Enregistrer le rapport",
+    "aiFeatureName": "Génération de rapports par IA"
+  },
+  "validation": {
+    "typeRequired": "Veuillez sélectionner le type de rapport",
+    "contentRequired": "Veuillez saisir le contenu du rapport"
+  },
+  "toast": {
+    "generateFailed": "Échec de la génération du rapport",
+    "saveFailed": "Une erreur est survenue. Veuillez réessayer plus tard"
+  },
+  "editor": {
+    "placeholder": "Commencez à rédiger votre rapport...",
+    "bold": "Gras",
+    "italic": "Italique",
+    "strike": "Barré",
+    "underline": "Souligné",
+    "code": "Code",
+    "paragraph": "Paragraphe",
+    "bulletList": "Liste à puces",
+    "orderedList": "Liste numérotée",
+    "removeList": "Supprimer la liste",
+    "blockquote": "Citation",
+    "left": "Gauche",
+    "center": "Centre",
+    "right": "Droite",
+    "undo": "Annuler",
+    "redo": "Rétablir"
+  },
+  "print": {
+    "title": {
+      "Report": "Rapport médical",
+      "Certificate": "Certificat médical",
+      "ReferenceNote": "Lettre de référence médicale"
+    },
+    "fileName": {
+      "Report": "Rapport",
+      "Certificate": "Certificat",
+      "ReferenceNote": "LettreReference"
+    },
+    "signature": "Signature :",
+    "printOut": "Imprimer",
+    "leave": "Quitter"
+  }
+}
