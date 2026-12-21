@@ -1,11 +1,16 @@
 "use client"
 
 import * as React from "react"
+import { useTranslations } from "next-intl"
 import { Dialog as SheetPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
+
+function CloseLabel() {
+  return <>{useTranslations("common")("close")}</>
+}
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />
@@ -67,7 +72,7 @@ function SheetContent({
             <Button variant="ghost" className="absolute top-4 right-4" size="icon-sm">
               <XIcon
               />
-              <span className="sr-only">Close</span>
+              <span className="sr-only"><CloseLabel /></span>
             </Button>
           </SheetPrimitive.Close>
         )}

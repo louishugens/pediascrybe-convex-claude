@@ -1,6 +1,10 @@
 import type { NextConfig } from 'next'
 import { withBotId } from 'botid/next/config';
 import { withWorkflow } from "workflow/next";
+import createNextIntlPlugin from 'next-intl/plugin';
+
+// next-intl: locale comes from a cookie (no locale segment in the URL).
+const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -83,5 +87,5 @@ const nextConfig: NextConfig = {
 // DEV_LITE=1 skips the (beta) Vercel Workflow plugin — used by the `dev:web`
 // script for a minimal, low-process frontend dev server while testing.
 export default process.env.DEV_LITE
-  ? withBotId(nextConfig)
-  : withWorkflow(withBotId(nextConfig))
+  ? withBotId(withNextIntl(nextConfig))
+  : withWorkflow(withBotId(withNextIntl(nextConfig)))

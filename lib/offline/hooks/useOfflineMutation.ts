@@ -2,6 +2,7 @@
 
 import { useCallback } from "react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { offlineDb } from "../db";
 import { useNetworkStatus } from "./useNetworkStatus";
 import type { SyncQueueEntry } from "../types";
@@ -26,6 +27,7 @@ interface MutationResult {
 
 export function useOfflineMutation(options: OfflineMutationOptions) {
   const { isOnline } = useNetworkStatus();
+  const t = useTranslations("common.saveStatus");
 
   const mutate = useCallback(
     async (payload: Record<string, unknown>): Promise<MutationResult> => {
@@ -44,8 +46,8 @@ export function useOfflineMutation(options: OfflineMutationOptions) {
             // say it here: the doctor must know the visit was not saved.
             toast.error(
               response.status === 401
-                ? "Your session expired. Sign in again in a new tab, then save."
-                : "The save did not work. Nothing was saved. Try again."
+                ? t("sessionExpired")
+                : t("failed")
             );
             return { success: false, offline: false, error: errorText };
           }
@@ -90,7 +92,7 @@ export function useOfflineMutation(options: OfflineMutationOptions) {
         };
         await offlineDb.syncQueue.add(entry);
 
-        toast.info("Saved offline. Will sync when back online.");
+        toast.info(t("savedOffline"));
 
         return { success: true, offline: true };
       } catch (err) {
@@ -102,7 +104,7 @@ export function useOfflineMutation(options: OfflineMutationOptions) {
         };
       }
     },
-    [isOnline, options]
+    [isOnline, options, t]
   );
 
   return { mutate, isOnline };

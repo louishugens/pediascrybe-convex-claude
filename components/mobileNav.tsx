@@ -19,11 +19,14 @@ import {
 } from "@/components/ui/sheet"
 
 import { Bars3BottomRightIcon } from '@heroicons/react/24/solid'
+import { useTranslations } from "next-intl"
+import { LocaleSwitcher } from "@/components/locale/locale-switcher"
 
 
 
 export function MobileNav() {
   const [open, setOpen] = React.useState(false)
+  const t = useTranslations("marketing.header")
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -33,7 +36,7 @@ export function MobileNav() {
           className="mr-2 px-0 text-base hover:bg-transparent focus-visible:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 md:hidden"
         >
           <Bars3BottomRightIcon className="h-5 w-5" />
-          <span className="sr-only">Toggle Menu</span>
+          <span className="sr-only">{t("toggleMenu")}</span>
         </Button>
       </SheetTrigger>
       <SheetContent side="right" className="pr-0">
@@ -50,15 +53,18 @@ export function MobileNav() {
               href={"/contact" as any}
               onOpenChange={setOpen}
             >
-              Contact
+              {t("contact")}
             </MobileLink>
             <MobileLink
               href={"/" as any}
               onOpenChange={setOpen}
               className="text-sm text-primary w-fit border border-primary bg-muted px-4 py-1 rounded-full"
             >
-              Signin
+              {t("signIn")}
             </MobileLink>
+            <div className="pt-2">
+              <LocaleSwitcher variant="outline" showLabel />
+            </div>
             {/* Signup removed — standalone deployment blocks new registrations */}
           </div>
         </ScrollArea>

@@ -9,6 +9,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { useNetworkStatus } from "@/lib/offline/hooks/useNetworkStatus"
 import { getCachedAppUser } from "@/lib/offline/cache-manager"
 import { WifiOff } from "lucide-react"
+import { useTranslations } from "next-intl"
 
 export function DoctorRoleGuard({ children }: { children: React.ReactNode }) {
   const { data: session, isPending: sessionPending } = authClient.useSession()
@@ -16,6 +17,7 @@ export function DoctorRoleGuard({ children }: { children: React.ReactNode }) {
   const { isOnline } = useNetworkStatus()
   const appUser = useQuery(api.appUsers.getCurrentAppUser, isOnline ? undefined : "skip")
   const router = useRouter()
+  const t = useTranslations("shell.errors")
   const [offlineAuth, setOfflineAuth] = useState<"loading" | "allowed" | "denied">("loading")
 
   // Offline auth check
@@ -48,8 +50,8 @@ export function DoctorRoleGuard({ children }: { children: React.ReactNode }) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen gap-4 text-muted-foreground">
         <WifiOff className="h-12 w-12" />
-        <p className="text-lg font-medium">You&apos;re offline</p>
-        <p className="text-sm">Connect to the internet to sign in</p>
+        <p className="text-lg font-medium">{t("offlineTitle")}</p>
+        <p className="text-sm">{t("offlineSignIn")}</p>
       </div>
     )
   }

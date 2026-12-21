@@ -3,8 +3,9 @@
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useRouter } from "next/navigation"
-import { useState, useEffect } from "react"
-import { z } from "zod"
+import { useState, useEffect, useMemo } from "react"
+import { useTranslations } from "next-intl"
+import { makeAppointmentFormSchema, type AppointmentFormValues } from "@/components/appointment-form-schema"
 import { Spinner } from "@/components/ui/spinner"
 import { refresh } from "@/app/actions"
 import { generateDiagnosticPrompt } from "@/lib/prompts"
@@ -28,32 +29,7 @@ interface Service {
 }
 import Link from "next/link"
 
-const formSchema = z.object({
-  height: z.coerce.number().min(0, "Height can't be less than 0").nullable().optional(),
-  weight: z.coerce.number().min(0, "Weight can't be less than 0").nullable().optional(),
-  head: z.coerce.number().min(0, "Head circumference can't be less than 0").nullable().optional(),
-  arm: z.coerce.number().min(0, "Arm circumference can't be less than 0").nullable().optional(),
-  thorax: z.coerce.number().min(0, "Thoracic circumference can't be less than 0").nullable().optional(),
-  sao2: z.coerce
-    .number()
-    .min(0, "SaO2 percentage can't be less than 0")
-    .max(100, "SaO2 percentage can't be more than 100")
-    .nullable()
-    .optional(),
-  temperature: z.coerce.number().nullable().optional(),
-  pulse: z.coerce.number().min(0, "Pulse can't be less than 0").nullable().optional(),
-  respiratory: z.coerce.number().min(0, "Respiratory rate can't be less than 0").nullable().optional(),
-  systolic: z.coerce.number().min(0, "Systolic blood pressure can't be less than 0").nullable().optional(),
-  diastolic: z.coerce.number().min(0, "Diastolic blood pressure can't be less than 0").nullable().optional(),
-  motif: z.string().optional(),
-  findings: z.string().optional(),
-  otherRemarks: z.string().optional(),
-  internalNotes: z.string().optional(),
-  cost: z.coerce.number().min(0, "Cost can't be less than 0").nullable().optional(),
-  serviceId: z.string().optional(),
-})
-
-type FormValues = z.infer<typeof formSchema>
+type FormValues = AppointmentFormValues
 
 interface AddAppointmentProps {
   doctorId: Id<"doctors">
@@ -88,6 +64,13 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
 
   // Check if doctor has services
   const hasServices = services && services.length > 0
+
+  const t = useTranslations("appointments.form")
+  const tCommon = useTranslations("common")
+  const formSchema = useMemo(
+    () => makeAppointmentFormSchema((key) => t(`validation.${key}`)),
+    [t]
+  )
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema) as any,
@@ -201,9 +184,9 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
         <Card>
           <CardHeader>
             <div className="flex justify-between items-center">
-              <CardTitle className="text-xl text-primary font-bold">New Record</CardTitle>
+              <CardTitle className="text-xl text-primary font-bold">{t("newTitle")}</CardTitle>
               <Button variant="outline" size="icon" asChild>
-                <Link href={`/user/patients/${patientId}`}>
+                <Link href={`/user/patients/${patientId}`} aria-label={t("backToPatient")} title={t("backToPatient")}>
                   <ArrowLeft className="h-4 w-4" />
                 </Link>
               </Button>
@@ -214,14 +197,13 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
               <div className="w-16 h-16 rounded-full bg-amber-100 flex items-center justify-center mb-4">
                 <span className="text-3xl">⚠️</span>
               </div>
-              <h3 className="text-lg font-semibold text-foreground mb-2">No Services Found</h3>
+              <h3 className="text-lg font-semibold text-foreground mb-2">{t("noServices.title")}</h3>
               <p className="text-muted-foreground mb-6 max-w-md">
-                Before creating a record, you need to add at least one service to your profile. 
-                Services define the type of records you can create (e.g., Consultation, Follow-up, etc.).
+                {t("noServices.body")}
               </p>
               <Button asChild>
                 <Link href="/user/profile">
-                  Add Services in Profile
+                  {t("noServices.cta")}
                 </Link>
               </Button>
             </div>
@@ -236,9 +218,9 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
       <Card>
         <CardHeader>
           <div className="flex justify-between items-center">
-            <CardTitle className="text-xl text-primary font-bold">New Record</CardTitle>
+            <CardTitle className="text-xl text-primary font-bold">{t("newTitle")}</CardTitle>
             <Button variant="outline" size="icon" asChild>
-              <Link href={`/user/patients/${patientId}`}>
+              <Link href={`/user/patients/${patientId}`} aria-label={t("backToPatient")} title={t("backToPatient")}>
                 <ArrowLeft className="h-4 w-4" />
               </Link>
             </Button>
@@ -254,7 +236,7 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
                   name="serviceId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Record Type</FormLabel>
+                      <FormLabel>{t("recordType")}</FormLabel>
                       <Select
                         onValueChange={(value) => {
                           field.onChange(value);
@@ -267,13 +249,13 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
                       >
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select a record type" />
+                            <SelectValue placeholder={t("recordTypePlaceholder")} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
                           {services.map((service) => (
                             <SelectItem key={service._id} value={service._id}>
-                              {service.name} - {service.price} {service.currency}
+                              {t("serviceOption", { name: service.name, price: service.price, currency: service.currency })}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -287,12 +269,12 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
                   name="cost"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Service Price</FormLabel>
+                      <FormLabel>{t("servicePrice")}</FormLabel>
                       <FormControl>
                         <Input
                           type="number"
                           step="0.01"
-                          placeholder="Service price"
+                          placeholder={t("servicePricePlaceholder")}
                           {...field}
                           value={field.value ?? ""}
                         />
@@ -310,12 +292,12 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
                   name="height"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Height (cm)</FormLabel>
+                      <FormLabel>{t("height")}</FormLabel>
                       <FormControl>
                         <Input
                           type="number"
                           step="0.01"
-                          placeholder="Patient's height in cm"
+                          placeholder={t("heightPlaceholder")}
                           {...field}
                           value={field.value || ""}
                         />
@@ -330,12 +312,12 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
                   name="weight"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Weight (kg)</FormLabel>
+                      <FormLabel>{t("weight")}</FormLabel>
                       <FormControl>
                         <Input
                           type="number"
                           step="0.01"
-                          placeholder="Patient's weight in kg"
+                          placeholder={t("weightPlaceholder")}
                           {...field}
                           value={field.value || ""}
                         />
@@ -350,12 +332,12 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
                   name="head"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Head Circumference (cm)</FormLabel>
+                      <FormLabel>{t("head")}</FormLabel>
                       <FormControl>
                         <Input
                           type="number"
                           step="0.01"
-                          placeholder="Patient's head circumference in cm"
+                          placeholder={t("headPlaceholder")}
                           {...field}
                           value={field.value || ""}
                         />
@@ -370,12 +352,12 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
                   name="arm"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Arm Circumference (cm)</FormLabel>
+                      <FormLabel>{t("arm")}</FormLabel>
                       <FormControl>
                         <Input
                           type="number"
                           step="0.01"
-                          placeholder="Patient's arm circumference in cm"
+                          placeholder={t("armPlaceholder")}
                           {...field}
                           value={field.value || ""}
                         />
@@ -390,12 +372,12 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
                   name="thorax"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Thoracic Circumference (cm)</FormLabel>
+                      <FormLabel>{t("thorax")}</FormLabel>
                       <FormControl>
                         <Input
                           type="number"
                           step="0.01"
-                          placeholder="Patient's thoracic circumference in cm"
+                          placeholder={t("thoraxPlaceholder")}
                           {...field}
                           value={field.value || ""}
                         />
@@ -410,12 +392,12 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
                   name="sao2"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>SaO2 (%)</FormLabel>
+                      <FormLabel>{t("sao2")}</FormLabel>
                       <FormControl>
                         <Input
                           type="number"
                           step="0.01"
-                          placeholder="Patient's SaO2 in percentage"
+                          placeholder={t("sao2Placeholder")}
                           {...field}
                           value={field.value || ""}
                         />
@@ -430,12 +412,12 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
                   name="temperature"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Temperature (°C)</FormLabel>
+                      <FormLabel>{t("temperature")}</FormLabel>
                       <FormControl>
                         <Input
                           type="number"
                           step="0.01"
-                          placeholder="Patient's temperature in °C"
+                          placeholder={t("temperaturePlaceholder")}
                           {...field}
                           value={field.value || ""}
                         />
@@ -450,12 +432,12 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
                   name="pulse"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Pulse (bpm)</FormLabel>
+                      <FormLabel>{t("pulse")}</FormLabel>
                       <FormControl>
                         <Input
                           type="number"
                           step="1"
-                          placeholder="Patient's pulse in bpm"
+                          placeholder={t("pulsePlaceholder")}
                           {...field}
                           value={field.value || ""}
                         />
@@ -470,12 +452,12 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
                   name="respiratory"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Respiratory Rate (rpm)</FormLabel>
+                      <FormLabel>{t("respiratory")}</FormLabel>
                       <FormControl>
                         <Input
                           type="number"
                           step="1"
-                          placeholder="Patient's respiratory rate in rpm"
+                          placeholder={t("respiratoryPlaceholder")}
                           {...field}
                           value={field.value || ""}
                         />
@@ -490,12 +472,12 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
                   name="systolic"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Systolic BP (mmHg)</FormLabel>
+                      <FormLabel>{t("systolic")}</FormLabel>
                       <FormControl>
                         <Input
                           type="number"
                           step="1"
-                          placeholder="Patient's systolic blood pressure in mmHg"
+                          placeholder={t("systolicPlaceholder")}
                           {...field}
                           value={field.value || ""}
                         />
@@ -510,12 +492,12 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
                   name="diastolic"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Diastolic BP (mmHg)</FormLabel>
+                      <FormLabel>{t("diastolic")}</FormLabel>
                       <FormControl>
                         <Input
                           type="number"
                           step="1"
-                          placeholder="Patient's diastolic blood pressure in mmHg"
+                          placeholder={t("diastolicPlaceholder")}
                           {...field}
                           value={field.value || ""}
                         />
@@ -534,11 +516,11 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
                   render={({ field }) => (
                     <FormItem>
                       <div className="h-[17px] flex items-center">
-                        <FormLabel>Signs and Symptoms</FormLabel>
+                        <FormLabel>{t("motif")}</FormLabel>
                       </div>
                       <FormControl>
                         <Textarea
-                          placeholder="How does the patient feel?"
+                          placeholder={t("motifPlaceholder")}
                           className="h-[120px] resize-none overflow-y-auto"
                           {...field}
                         />
@@ -546,7 +528,7 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
                       {patient.portalEnabled && (
                         <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                           <Eye className="h-3 w-3" />
-                          Visible on portal
+                          {t("visibleOnPortal")}
                         </span>
                       )}
                       <FormMessage />
@@ -560,17 +542,17 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
                   render={({ field }) => (
                     <FormItem>
                       <div className="flex justify-between items-center h-[17px]">
-                        <FormLabel>Diagnostic</FormLabel>
+                        <FormLabel>{t("findings")}</FormLabel>
                         {thinking &&
                           symptoms &&
                           (generating ? (
                             <span className="font-light text-primary flex items-center gap-2">
-                              <span className="text-sm">ScrybeGPT thinking</span>
-                              <Spinner aria-label="Loading Spinner" data-testid="loader" />
+                              <span className="text-sm">{t("scrybeThinking")}</span>
+                              <Spinner aria-label={tCommon("loading")} data-testid="loader" />
                             </span>
                           ) : (
                             <span className="font-light text-primary text-sm">
-                              Generate with ScrybeGPT?{" "}
+                              {t("generateWithScrybe")}{" "}
                               <Button
                                 type="button"
                                 size="sm"
@@ -590,14 +572,14 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
                                   temperature: temperature,
                                 })}
                               >
-                                Yes
+                                {tCommon("yes")}
                               </Button>
                             </span>
                           ))}
                       </div>
                       <FormControl>
                         <Textarea
-                          placeholder="What do you believe the patient is suffering from?"
+                          placeholder={t("findingsPlaceholder")}
                           className="h-[120px] resize-none overflow-y-auto"
                           {...field}
                         />
@@ -605,7 +587,7 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
                       {patient.portalEnabled && (
                         <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                           <Eye className="h-3 w-3" />
-                          Visible on portal
+                          {t("visibleOnPortal")}
                         </span>
                       )}
                       <FormMessage />
@@ -618,10 +600,10 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
                   name="otherRemarks"
                   render={({ field }) => (
                     <FormItem className="lg:col-span-2">
-                      <FormLabel>Other Remarks</FormLabel>
+                      <FormLabel>{t("otherRemarks")}</FormLabel>
                       <FormControl>
                         <Textarea
-                          placeholder="Any other remarks about the patient?"
+                          placeholder={t("otherRemarksPlaceholder")}
                           className="h-[120px] resize-none overflow-y-auto"
                           {...field}
                         />
@@ -629,7 +611,7 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
                       {patient.portalEnabled && (
                         <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                           <Eye className="h-3 w-3" />
-                          Visible on portal
+                          {t("visibleOnPortal")}
                         </span>
                       )}
                       <FormMessage />
@@ -644,17 +626,17 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
                 name="internalNotes"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Internal Notes</FormLabel>
+                    <FormLabel>{t("internalNotes")}</FormLabel>
                     <FormControl>
                       <Textarea
-                        placeholder="Private notes (not visible to parents on the portal)"
+                        placeholder={t("internalNotesPlaceholder")}
                         className="h-[120px] resize-none overflow-y-auto border-dashed"
                         {...field}
                       />
                     </FormControl>
                     <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                       <EyeOff className="h-3 w-3" />
-                      Private — not visible on portal
+                      {t("privateNotOnPortal")}
                     </span>
                     <FormMessage />
                   </FormItem>
@@ -667,7 +649,7 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
                   disabled={loading}
                   className="w-full max-w-md text-lg font-semibold py-3 rounded-full"
                 >
-                  {loading ? <span className="flex items-center gap-2"><span>Saving record</span><Spinner aria-label="Loading Spinner" /></span> : "Add Record"}
+                  {loading ? <span className="flex items-center gap-2"><span>{t("savingRecord")}</span><Spinner aria-label={tCommon("loading")} /></span> : t("addRecord")}
                 </Button>
               </div>
             </form>

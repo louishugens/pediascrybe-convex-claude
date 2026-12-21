@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { WifiOff, RefreshCw, AlertTriangle, ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { useTranslations } from 'next-intl'
 
 export default function Error({
   error,
@@ -14,6 +15,8 @@ export default function Error({
 }) {
   const [isOffline, setIsOffline] = useState(false)
   const router = useRouter()
+  const t = useTranslations('shell.errors')
+  const tCommon = useTranslations('common')
 
   useEffect(() => {
     setIsOffline(!navigator.onLine)
@@ -45,14 +48,14 @@ export default function Error({
             <WifiOff className="h-6 w-6 text-amber-600" />
           </div>
           <div>
-            <h2 className="font-semibold text-lg text-foreground">You&apos;re offline</h2>
+            <h2 className="font-semibold text-lg text-foreground">{t('offlineTitle')}</h2>
             <p className="text-sm text-muted-foreground mt-1">
-              Data will reload automatically when your connection is restored.
+              {t('offlineBody')}
             </p>
           </div>
           <Button variant="outline" size="sm" onClick={() => reset()} className="rounded-full">
             <RefreshCw className="h-4 w-4 mr-2" />
-            Retry
+            {tCommon('retry')}
           </Button>
         </div>
       </div>
@@ -66,23 +69,27 @@ export default function Error({
           <AlertTriangle className="h-6 w-6 text-destructive" />
         </div>
         <div>
-          <h2 className="font-semibold text-lg text-foreground">Something went wrong</h2>
+          <h2 className="font-semibold text-lg text-foreground">{t('genericTitle')}</h2>
           <p className="text-sm text-muted-foreground mt-1">
-            An unexpected error occurred. Try refreshing or go back to the dashboard.
+            {t('genericBody')}
           </p>
         </div>
         <div className="flex items-center justify-center gap-3">
           <Button variant="outline" size="sm" onClick={() => router.push('/user')} className="rounded-full">
             <ArrowLeft className="h-4 w-4 mr-2" />
-            Dashboard
+            {tCommon('dashboard')}
           </Button>
           <Button size="sm" onClick={() => reset()} className="rounded-full">
             <RefreshCw className="h-4 w-4 mr-2" />
-            Try again
+            {tCommon('tryAgain')}
           </Button>
         </div>
         <p className="text-xs text-muted-foreground">
-          If this keeps happening, <a className="text-primary hover:underline" href="mailto:admin@pediascrybe.com">contact support</a>.
+          {t.rich('support', {
+            link: (chunks) => (
+              <a className="text-primary hover:underline" href="mailto:admin@pediascrybe.com">{chunks}</a>
+            ),
+          })}
         </p>
       </div>
     </div>

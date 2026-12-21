@@ -1,0 +1,43 @@
+{
+  "save": "Save",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "edit": "Edit",
+  "update": "Update",
+  "add": "Add",
+  "close": "Close",
+  "back": "Back",
+  "next": "Next",
+  "previous": "Previous",
+  "submit": "Submit",
+  "confirm": "Confirm",
+  "retry": "Retry",
+  "tryAgain": "Try again",
+  "loading": "Loading...",
+  "saving": "Saving...",
+  "search": "Search",
+  "select": "Select",
+  "print": "Print",
+  "download": "Download",
+  "upload": "Upload",
+  "view": "View",
+  "yes": "Yes",
+  "no": "No",
+  "none": "None",
+  "all": "All",
+  "optional": "Optional",
+  "required": "Required",
+  "areYouSure": "Are you sure?",
+  "cannotBeUndone": "This action cannot be undone.",
+  "notFound": "Not found",
+  "dashboard": "Dashboard",
+  "language": {
+    "label": "Language",
+    "change": "Change language"
+  },
+  "saveStatus": {
+    "sessionExpired": "Your session expired. Sign in again in a new tab, then save.",
+    "failed": "The save did not work. Nothing was saved. Try again.",
+    "savedOffline": "Saved offline. Will sync when back online."
+  }
+}

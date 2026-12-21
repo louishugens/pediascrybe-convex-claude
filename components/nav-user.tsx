@@ -30,9 +30,11 @@ import {
 } from "@/components/ui/sidebar"
 import { authClient } from "@/lib/auth-client"
 import Link from "next/link"
+import { useTranslations } from "next-intl"
 
 export function NavUser() {
   const { isMobile } = useSidebar()
+  const t = useTranslations("shell.userMenu")
   const router = useRouter()
   const { data: session } = authClient.useSession()
   const user = session?.user
@@ -51,7 +53,7 @@ export function NavUser() {
       .slice(0, 2)
   }
 
-  const displayName = user?.name || user?.email || "User"
+  const displayName = user?.name || user?.email || t("fallbackName")
   const email = user?.email || ""
   const avatar = user?.image || ""
 
@@ -102,20 +104,20 @@ export function NavUser() {
               <DropdownMenuItem asChild>
                 <Link href="/user/profile">
                   <BadgeCheck />
-                  Profile
+                  {t("profile")}
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
                 <Link href="/user/edit-profile">
                   <Settings />
-                  Settings
+                  {t("settings")}
                 </Link>
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout}>
               <LogOut />
-              Log out
+              {t("logout")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

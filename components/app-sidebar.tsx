@@ -16,7 +16,8 @@ import {
 } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
-import { NavMain } from "@/components/nav-main"
+import { useTranslations } from "next-intl"
+import { NavMain, type NavItem } from "@/components/nav-main"
 import { NavUser } from "@/components/nav-user"
 import {
   Sidebar,
@@ -29,63 +30,73 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar"
 
-const baseNavItems = [
+const baseNavItems: NavItem[] = [
   {
-    title: "Dashboard",
+    titleKey: "dashboard",
+    actionName: "Dashboard",
     url: "/user",
     icon: LayoutDashboard,
   },
   {
-    title: "Patients",
+    titleKey: "patients",
+    actionName: "Patients",
     url: "/user/patients",
     icon: Users,
   },
   {
-    title: "Labs inbox",
+    titleKey: "labsInbox",
+    actionName: "Labs inbox",
     url: "/user/labs",
     icon: FlaskConical,
   },
   {
-    title: "Add Patient",
+    titleKey: "addPatient",
+    actionName: "Add Patient",
     url: "/user/add-patient",
     icon: UserPlus,
     feature: "emr",
   },
   {
-    title: "Profile",
+    titleKey: "profile",
+    actionName: "Profile",
     url: "/user/profile",
     icon: User,
   },
   {
-    title: "Edit Profile",
+    titleKey: "editProfile",
+    actionName: "Edit Profile",
     url: "/user/edit-profile",
     icon: PenSquare,
   },
 ]
 
-const scrybegptNavItems = [
+const scrybegptNavItems: NavItem[] = [
   {
-    title: "Chat",
+    titleKey: "chat",
+    actionName: "Chat",
     url: "/user/scrybegpt",
     icon: Sparkles,
   },
   {
-    title: "WhatsApp",
+    titleKey: "whatsapp",
+    actionName: "WhatsApp",
     url: "/user/settings/whatsapp",
     icon: MessageCircle,
     feature: "whatsapp_scrybegpt",
   },
 ]
 
-const telehealthNavItems = [
+const telehealthNavItems: NavItem[] = [
   {
-    title: "Availability",
+    titleKey: "availability",
+    actionName: "Availability",
     url: "/user/telehealth/availability",
     icon: CalendarDays,
     feature: "telehealth",
   },
   {
-    title: "Appointments",
+    titleKey: "appointments",
+    actionName: "Appointments",
     url: "/user/telehealth/appointments",
     icon: Video,
     feature: "telehealth",
@@ -93,6 +104,7 @@ const telehealthNavItems = [
 ]
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const t = useTranslations("shell")
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
@@ -114,7 +126,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                     Pediascrybe
                   </span>
                   <span className="truncate text-xs text-muted-foreground">
-                    Medical Records
+                    {t("brand.tagline")}
                   </span>
                 </div>
               </Link>
@@ -123,9 +135,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={baseNavItems} />
-        <NavMain items={scrybegptNavItems} label="ScrybeGPT" />
-        <NavMain items={telehealthNavItems} label="Telehealth" />
+        <NavMain items={baseNavItems} label={t("sidebar.groups.navigation")} />
+        <NavMain items={scrybegptNavItems} label={t("sidebar.groups.scrybegpt")} />
+        <NavMain items={telehealthNavItems} label={t("sidebar.groups.telehealth")} />
       </SidebarContent>
       <SidebarFooter>
         <NavUser />

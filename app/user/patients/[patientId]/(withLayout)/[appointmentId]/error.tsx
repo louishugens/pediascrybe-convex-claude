@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { AlertTriangle, RefreshCw, ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { useTranslations } from 'next-intl'
 
 // Scoped error boundary for appointment pages (detail, upload-file, prescriptions,
 // etc.). Living below the patient layouts means a thrown page error is contained
@@ -17,6 +18,8 @@ export default function AppointmentError({
   reset: () => void
 }) {
   const router = useRouter()
+  const t = useTranslations('shell.errors')
+  const tCommon = useTranslations('common')
 
   useEffect(() => {
     if (error) console.error(error)
@@ -29,19 +32,19 @@ export default function AppointmentError({
           <AlertTriangle className="h-6 w-6 text-destructive" />
         </div>
         <div>
-          <h2 className="font-semibold text-lg text-foreground">Couldn&apos;t load this page</h2>
+          <h2 className="font-semibold text-lg text-foreground">{t('recordTitle')}</h2>
           <p className="text-sm text-muted-foreground mt-1">
-            Something went wrong while loading this appointment. Try again, or go back.
+            {t('recordBody')}
           </p>
         </div>
         <div className="flex items-center justify-center gap-3">
           <Button variant="outline" size="sm" onClick={() => router.back()} className="rounded-full">
             <ArrowLeft className="h-4 w-4 mr-2" />
-            Back
+            {tCommon('back')}
           </Button>
           <Button size="sm" onClick={() => reset()} className="rounded-full">
             <RefreshCw className="h-4 w-4 mr-2" />
-            Try again
+            {tCommon('tryAgain')}
           </Button>
         </div>
       </div>

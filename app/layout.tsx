@@ -7,6 +7,11 @@ import { SpeedInsights } from "@vercel/speed-insights/next"
 import { ConvexClientProvider } from '@/components/ConvexClientProvider';
 import { Toaster } from 'sonner';
 import { cn } from "@/lib/utils";
+import { Suspense } from 'react';
+import { NextIntlClientProvider } from 'next-intl';
+import { getLocale, getMessages } from 'next-intl/server';
+import { LangSync } from '@/components/locale/lang-sync';
+import { HTML_LANG_SCRIPT } from '@/lib/i18n/config';
 
 const figtree = Figtree({subsets:['latin'],variable:'--font-sans'});
 
@@ -41,15 +46,38 @@ const montserrat = Montserrat({
 })
 
 
-export default async function RootLayout({children}) {
-
-
+// Reads the locale (cookie, then Accept-Language) through the next-intl
+// request config. Request data must sit inside <Suspense> under
+// cacheComponents, so the provider lives here and not on <html>.
+async function IntlShell({ children }: { children: React.ReactNode }) {
+  const [locale, messages] = await Promise.all([getLocale(), getMessages()])
   return (
-    <html lang="en" className={cn(montserrat.className, figtree.variable)}>
-      <body className='min-h-screen bg-background font-sans antialiased' >  
-        <ConvexClientProvider>
-          <div className='flex-1'>{children}</div>
-        </ConvexClientProvider>
+    <NextIntlClientProvider locale={locale} messages={messages}>
+      <LangSync />
+      <ConvexClientProvider>
+        {children}
+      </ConvexClientProvider>
+    </NextIntlClientProvider>
+  )
+}
+
+export default function RootLayout({children}) {
+  // <html lang> stays "en" in the prerendered shell (the root layout cannot
+  // read cookies outside <Suspense>). HTML_LANG_SCRIPT corrects it before
+  // the first paint, from the locale cookie or the browser languages, and
+  // LangSync keeps it right after a language switch. suppressHydrationWarning
+  // tells React to accept the corrected attribute.
+  return (
+    <html lang="en" suppressHydrationWarning className={cn(montserrat.className, figtree.variable)}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: HTML_LANG_SCRIPT }} />
+      </head>
+      <body className='min-h-screen bg-background font-sans antialiased' >
+        <Suspense fallback={null}>
+          <IntlShell>
+            <div className='flex-1'>{children}</div>
+          </IntlShell>
+        </Suspense>
         <Toaster richColors position="top-center" />
         <AnalyticsWrapper />
         <SpeedInsights />

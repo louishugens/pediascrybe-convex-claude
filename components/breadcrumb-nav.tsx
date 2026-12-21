@@ -8,6 +8,9 @@ import { Id } from "@/convex/_generated/dataModel"
 import { useOfflineRoute } from "@/lib/offline/context/OfflineRouteContext"
 import { useNetworkStatus } from "@/lib/offline/hooks/useNetworkStatus"
 import { offlineDb } from "@/lib/offline/db"
+import { useTranslations, type Messages } from "next-intl"
+import { useLocaleFormat } from "@/hooks/use-locale-format"
+import { DATE_MEDIUM } from "@/lib/i18n/format"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -27,32 +30,21 @@ interface BreadcrumbData {
   telehealthAppointmentId?: string
 }
 
-// Map of abbreviations to full names
-const labelMap: Record<string, string> = {
-  "wfl": "Weight for Length",
-  "wfa": "Weight for Age",
-  "hfa": "Height for Age",
-  "bfa": "BMI for Age",
-  "hcfa": "Head Circumference for Age",
-  "wfl0To2": "Weight for Length (0-2)",
-  "hfa5To19": "Height for Age (5-19)",
-  "bfa5To19": "BMI for Age (5-19)",
-  "print-wfl": "Print Weight for Length",
-  "print-wfa": "Print Weight for Age",
-  "print-hfa": "Print Height for Age",
-  "print-bfa": "Print BMI for Age",
-  "print-hcfa": "Print Head Circumference for Age",
-  "print-wfl0To2": "Print Weight for Length (0-2)",
-  "print-hfa5To19": "Print Height for Age (5-19)",
-  "print-bfa5To19": "Print BMI for Age (5-19)",
-}
+type SegmentKey = keyof Messages["shell"]["breadcrumb"]["segments"]
 
-function getBreadcrumbs(pathname: string): BreadcrumbData[] {
+/** Returns the translated label of a static route segment, or null. */
+type SegmentLabel = (segment: string) => string | null
+
+function getBreadcrumbs(
+  pathname: string,
+  dashboardLabel: string,
+  segmentLabel: SegmentLabel
+): BreadcrumbData[] {
   const segments = pathname.split("/").filter(Boolean)
   const breadcrumbs: BreadcrumbData[] = []
 
   // Always start with Dashboard
-  breadcrumbs.push({ label: "Dashboard", href: "/user" })
+  breadcrumbs.push({ label: dashboardLabel, href: "/user" })
 
   if (segments.length > 1) {
     for (let i = 1; i < segments.length; i++) {
@@ -101,9 +93,10 @@ function getBreadcrumbs(pathname: string): BreadcrumbData[] {
       // Format the label
       let label = segment
       if (!isPatientId && !isAppointmentId && !isReportId && !isReceiptId && !isTelehealthId) {
-        // Check if we have a mapped label for this segment
-        if (labelMap[segment]) {
-          label = labelMap[segment]
+        // Check if we have a translated label for this segment
+        const translated = segmentLabel(segment)
+        if (translated) {
+          label = translated
         } else {
           // Capitalize and format the segment
           label = segment
@@ -138,6 +131,10 @@ function DynamicBreadcrumbItem({
 }) {
   const { isOnline } = useNetworkStatus()
   const offlineCtx = useOfflineRoute()
+  const t = useTranslations("shell.breadcrumb")
+  const { dateTime, locale } = useLocaleFormat()
+  const formatCrumbDate = (value: number | string | Date) =>
+    dateTime(new Date(value), DATE_MEDIUM)
   const [cachedLabel, setCachedLabel] = useState<string | null>(null)
 
   // Fetch patient name if this is a patient ID breadcrumb
@@ -186,18 +183,16 @@ function DynamicBreadcrumbItem({
         } else if (crumb.appointmentId) {
           const apt = await offlineDb.appointments.get(crumb.appointmentId)
           if (apt) {
-            const date = new Date(apt.startDate)
-            let serviceName = "Record"
+            let serviceName = t("record")
             if (apt.serviceId) {
               const svc = await offlineDb.services.get(apt.serviceId)
               if (svc) serviceName = svc.name
             }
             setCachedLabel(
-              `${serviceName} - ${date.toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-              })}`
+              t("recordWithDate", {
+                type: serviceName,
+                date: formatCrumbDate(apt.startDate),
+              })
             )
           }
         }
@@ -207,7 +202,9 @@ function DynamicBreadcrumbItem({
     }
 
     loadFromCache()
-  }, [isOnline, crumb.patientId, crumb.appointmentId])
+    // t and formatCrumbDate change only with the locale.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOnline, crumb.patientId, crumb.appointmentId, locale])
 
   // Determine the display label
   let displayLabel = crumb.label
@@ -215,29 +212,21 @@ function DynamicBreadcrumbItem({
     displayLabel = `${patient.firstname} ${patient.lastname}`
   } else if (crumb.appointmentId && appointment) {
     // Format as "{recordType} - {date}"
-    const date = new Date(appointment.startDate)
-    const recordType = appointment.service?.name || "Record"
-    displayLabel = `${recordType} - ${date.toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    })}`
+    displayLabel = t("recordWithDate", {
+      type: appointment.service?.name || t("record"),
+      date: formatCrumbDate(appointment.startDate),
+    })
   } else if (crumb.reportId && report) {
-    // Format as "{reportType} - {date}"
-    const date = new Date(report.createdAt)
-    displayLabel = `${report.reportType} - ${date.toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    })}`
+    // Format as "{reportType} - {date}" (reportType is stored data)
+    displayLabel = t("recordWithDate", {
+      type: report.reportType,
+      date: formatCrumbDate(report.createdAt),
+    })
   } else if (crumb.receiptId && receipt) {
     // Format as "Receipt - {date}"
-    const date = new Date(receipt.date || receipt.createdAt)
-    displayLabel = `Receipt - ${date.toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    })}`
+    displayLabel = t("receiptWithDate", {
+      date: formatCrumbDate(receipt.date || receipt.createdAt),
+    })
   } else if (crumb.telehealthAppointmentId && telehealthApt) {
     // Doctor sees patient name
     displayLabel = telehealthApt.patientName
@@ -268,13 +257,19 @@ function DynamicBreadcrumbItem({
 export function BreadcrumbNav() {
   const pathname = usePathname()
   const offlineCtx = useOfflineRoute()
-  
+  const t = useTranslations("shell.breadcrumb")
+
+  const segmentLabel: SegmentLabel = (segment) =>
+    t.has(`segments.${segment}` as `segments.${SegmentKey}`)
+      ? t(`segments.${segment}` as `segments.${SegmentKey}`)
+      : null
+
   // Use the effective route (offline route when offline, real pathname when online)
   const effectivePath = offlineCtx?.effectiveRoute ?? pathname
-  const breadcrumbs = getBreadcrumbs(effectivePath)
+  const breadcrumbs = getBreadcrumbs(effectivePath, t("dashboard"), segmentLabel)
 
   return (
-    <Breadcrumb>
+    <Breadcrumb aria-label={t("ariaLabel")}>
       <BreadcrumbList>
         {breadcrumbs.map((crumb, index) => (
           <React.Fragment key={crumb.href}>
