@@ -1,17 +1,20 @@
 "use client"
 
+import { useTranslations } from "next-intl"
+import { useLocaleFormat } from "@/hooks/use-locale-format"
 import { useParams } from "next/navigation"
 import { useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import { Id } from "@/convex/_generated/dataModel"
 import VaccineTrackingDashboard from "@/components/patient/vaccine-tracking-dashboard"
-import { format } from "date-fns"
 import { Syringe } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { AIExplainerCard } from "@/components/portal/ai-explainer-card"
 
 import PortalVaccinesSkeleton from "@/components/skeletons/portal-vaccines-skeleton"
 export default function VaccinesPage() {
+  const t = useTranslations("portal")
+  const { formatDate } = useLocaleFormat()
   const params = useParams()
   const patientId = params.patientId as Id<"patients">
 
@@ -25,9 +28,9 @@ export default function VaccinesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold">Vaccination Records</h2>
+        <h2 className="text-xl font-bold">{t("vaccines.title")}</h2>
         <p className="text-sm text-muted-foreground">
-          Track your child&apos;s vaccination progress and compliance
+          {t("vaccines.description")}
         </p>
       </div>
 
@@ -42,7 +45,7 @@ export default function VaccinesPage() {
       ) : (
         <div className="text-center py-12 text-muted-foreground">
           <Syringe className="h-10 w-10 mx-auto mb-3 opacity-50" />
-          <p>No vaccines configured by the doctor yet.</p>
+          <p>{t("vaccines.empty")}</p>
         </div>
       )}
 
@@ -50,7 +53,7 @@ export default function VaccinesPage() {
       {records.length > 0 && (
         <div className="space-y-3">
           <h3 className="font-semibold text-sm uppercase tracking-wide text-muted-foreground">
-            Administered Vaccines ({records.length})
+            {t("vaccines.administered", { count: records.length })}
           </h3>
           <div className="space-y-2">
             {records.map((record) => (
@@ -61,10 +64,11 @@ export default function VaccinesPage() {
                 <div className="flex items-start justify-between">
                   <div>
                     <p className="font-medium">
-                      {record.vaccin?.name || "Unknown Vaccine"}
+                      {record.vaccin?.name || t("vaccines.unknown")}
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      {record.dose?.doseType ? `${record.dose.doseType}` : ""} - {format(new Date(record.date), "MMM d, yyyy")}
+                      {record.dose?.doseType ? `${t(`vaccines.doseType.${record.dose.doseType}`)} - ` : ""}
+                      {formatDate(record.date, "PP")}
                     </p>
                   </div>
                   <Badge variant="secondary" className="text-xs">
@@ -72,10 +76,10 @@ export default function VaccinesPage() {
                   </Badge>
                 </div>
                 <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                  {record.manufacturer && <p>Manufacturer: {record.manufacturer}</p>}
-                  {record.lotNumber && <p>Lot #: {record.lotNumber}</p>}
-                  {record.dosage && <p>Dosage: {record.dosage}</p>}
-                  {record.site && <p>Site: {record.site}</p>}
+                  {record.manufacturer && <p>{t("vaccines.manufacturer", { value: record.manufacturer })}</p>}
+                  {record.lotNumber && <p>{t("vaccines.lot", { value: record.lotNumber })}</p>}
+                  {record.dosage && <p>{t("vaccines.dosage", { value: record.dosage })}</p>}
+                  {record.site && <p>{t("vaccines.site", { value: record.site })}</p>}
                 </div>
                 <div className="mt-3">
                   <AIExplainerCard

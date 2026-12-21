@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts"
 import {
   ChartConfig,
@@ -13,6 +14,7 @@ interface AgeDistributionProps {
 }
 
 export function AgeDistributionChart({ patients }: AgeDistributionProps) {
+  const t = useTranslations("dashboard.charts")
   const calculateAgeDistribution = () => {
     const ageGroups = {
       "0-2": 0,   // Infants and toddlers
@@ -45,7 +47,7 @@ export function AgeDistributionChart({ patients }: AgeDistributionProps) {
 
   const chartConfig = {
     count: {
-      label: "Patients",
+      label: t("patients"),
       color: "hsl(var(--primary))",
     },
   } satisfies ChartConfig

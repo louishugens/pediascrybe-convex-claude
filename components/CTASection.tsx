@@ -4,8 +4,10 @@ import { motion, useAnimation } from 'motion/react';
 import Link from 'next/link';
 import { useEffect } from 'react';
 import { useInView } from 'react-intersection-observer';
+import { useTranslations } from 'next-intl';
 
 const CTASection = () => {
+  const t = useTranslations('marketing');
 
   const controls = useAnimation();
   const [ref, inView] = useInView({
@@ -25,7 +27,7 @@ const CTASection = () => {
       <div className="absolute inset-0">
         <Image 
           src="/pediatre.jpg" 
-          alt="Background" 
+          alt={t('cta.imageAlt')} 
           width={1920} 
           height={1080}
           // layout="fill" 
@@ -46,7 +48,7 @@ const CTASection = () => {
           transition={{ duration: 0.8, ease: "easeOut" }}
           className="text-4xl font-bold mb-4"
         >
-          Transform Pediatric Care with Pediascrybe
+          {t('cta.title')}
         </motion.h2>
         <motion.p
           initial="hidden"
@@ -58,7 +60,7 @@ const CTASection = () => {
           transition={{ duration: 0.8, ease: "easeOut", delay: 0.3 }}
           className="text-lg mb-8"
         >
-          Harness the power of AI to provide better care for your young patients.
+          {t('cta.subtitle')}
         </motion.p>
         <motion.div
           initial="hidden"
@@ -71,7 +73,7 @@ const CTASection = () => {
           className="bg-white text-primary px-8 py-4 rounded-full text-lg w-fit font-semibold hover:bg-muted"
         >
           <Link href={"/" as any} >
-            Login
+            {t('header.signIn')}
           </Link>
         </motion.div>
       </div>

@@ -122,7 +122,7 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
 
   const fetchDiagnosticSuggestions = async (patient: any, appointment: any) => {
     // Check subscription before AI generation
-    if (!requireSubscription("generate AI diagnostics")) return;
+    if (!requireSubscription("generateDiagnostics")) return;
     
     if (symptoms) {
       setGenerating(true)
@@ -148,7 +148,7 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
 
   const onSubmit = async (values: FormValues) => {
     // Check subscription before proceeding
-    if (!requireSubscription("update records")) return;
+    if (!requireSubscription("updateRecords")) return;
     
     setLoading(true)
     try {

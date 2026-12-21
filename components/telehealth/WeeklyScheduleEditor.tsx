@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { useMutation, useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
@@ -12,14 +13,14 @@ import { Plus, Trash2 } from "lucide-react"
 import { Id } from "@/convex/_generated/dataModel"
 
 const DAYS = [
-  { value: 1, label: "Monday" },
-  { value: 2, label: "Tuesday" },
-  { value: 3, label: "Wednesday" },
-  { value: 4, label: "Thursday" },
-  { value: 5, label: "Friday" },
-  { value: 6, label: "Saturday" },
-  { value: 0, label: "Sunday" },
-]
+  { value: 1, labelKey: "monday" },
+  { value: 2, labelKey: "tuesday" },
+  { value: 3, labelKey: "wednesday" },
+  { value: 4, labelKey: "thursday" },
+  { value: 5, labelKey: "friday" },
+  { value: 6, labelKey: "saturday" },
+  { value: 0, labelKey: "sunday" },
+] as const
 
 const TIME_OPTIONS = Array.from({ length: 24 * 2 }, (_, i) => {
   const h = Math.floor(i / 2)
@@ -30,6 +31,7 @@ const TIME_OPTIONS = Array.from({ length: 24 * 2 }, (_, i) => {
 const DURATION_OPTIONS = [15, 20, 30, 45, 60]
 
 export function WeeklyScheduleEditor() {
+  const t = useTranslations("telehealth")
   const availability = useQuery(api.telehealthAvailability.getMyAvailability)
   const addSlot = useMutation(api.telehealthAvailability.addSlot)
   const updateSlot = useMutation(api.telehealthAvailability.updateSlot)
@@ -53,13 +55,13 @@ export function WeeklyScheduleEditor() {
           endTime: "17:00",
           slotDurationMinutes: 30,
         })
-        toast.success("Slot added")
+        toast.success(t("toast.slotAdded"))
       } else {
         await removeDay({ dayOfWeek })
-        toast.success("Day disabled")
+        toast.success(t("toast.dayDisabled"))
       }
-    } catch (err: any) {
-      toast.error(err.message || "Failed to update schedule")
+    } catch {
+      toast.error(t("toast.scheduleFailed"))
     }
     setSaving(null)
   }
@@ -75,7 +77,7 @@ export function WeeklyScheduleEditor() {
     }
     const endMinutes = Math.min(startMinutes + 120, 24 * 60) // 2h block or until midnight
     if (startMinutes >= endMinutes) {
-      toast.error("No more room to add a slot on this day")
+      toast.error(t("toast.noRoom"))
       return
     }
     const startTime = `${String(Math.floor(startMinutes / 60)).padStart(2, "0")}:${String(startMinutes % 60).padStart(2, "0")}`
@@ -89,9 +91,9 @@ export function WeeklyScheduleEditor() {
         endTime,
         slotDurationMinutes: 30,
       })
-      toast.success("Slot added")
-    } catch (err: any) {
-      toast.error(err.message || "Failed to add slot")
+      toast.success(t("toast.slotAdded"))
+    } catch {
+      toast.error(t("toast.slotAddFailed"))
     }
     setSaving(null)
   }
@@ -110,9 +112,9 @@ export function WeeklyScheduleEditor() {
         endTime: field === "endTime" ? (value as string) : currentSlot.endTime,
         slotDurationMinutes: field === "slotDurationMinutes" ? (value as number) : currentSlot.slotDurationMinutes,
       })
-      toast.success("Slot updated")
-    } catch (err: any) {
-      toast.error(err.message || "Failed to update slot")
+      toast.success(t("toast.slotUpdated"))
+    } catch {
+      toast.error(t("toast.slotUpdateFailed"))
     }
     setSaving(null)
   }
@@ -121,9 +123,9 @@ export function WeeklyScheduleEditor() {
     setSaving(slotId)
     try {
       await removeSlot({ slotId })
-      toast.success("Slot removed")
-    } catch (err: any) {
-      toast.error(err.message || "Failed to remove slot")
+      toast.success(t("toast.slotRemoved"))
+    } catch {
+      toast.error(t("toast.slotRemoveFailed"))
     }
     setSaving(null)
   }
@@ -131,7 +133,7 @@ export function WeeklyScheduleEditor() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Weekly Schedule</CardTitle>
+        <CardTitle>{t("schedule.title")}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         {DAYS.map((day) => {
@@ -141,7 +143,7 @@ export function WeeklyScheduleEditor() {
           return (
             <div key={day.value} className="rounded-lg border p-4 space-y-3">
               <div className="flex items-center gap-4">
-                <div className="w-24 font-medium">{day.label}</div>
+                <div className="w-24 font-medium">{t(`days.${day.labelKey}`)}</div>
                 <Switch
                   checked={isActive}
                   onCheckedChange={(checked) => handleToggleDay(day.value, checked)}
@@ -156,11 +158,11 @@ export function WeeklyScheduleEditor() {
                     disabled={saving === `add-${day.value}`}
                   >
                     <Plus className="h-4 w-4" />
-                    Add slot
+                    {t("schedule.addSlot")}
                   </Button>
                 )}
                 {!isActive && (
-                  <span className="text-sm text-muted-foreground">Not available</span>
+                  <span className="text-sm text-muted-foreground">{t("schedule.notAvailable")}</span>
                 )}
               </div>
 
@@ -172,28 +174,28 @@ export function WeeklyScheduleEditor() {
                       handleUpdateSlot(slot._id, slot, "startTime", v)
                     }
                   >
-                    <SelectTrigger className="w-24">
+                    <SelectTrigger className="w-24" aria-label={t("schedule.startTime")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {TIME_OPTIONS.map((t) => (
-                        <SelectItem key={t} value={t}>{t}</SelectItem>
+                      {TIME_OPTIONS.map((time) => (
+                        <SelectItem key={time} value={time}>{time}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
-                  <span className="text-muted-foreground">to</span>
+                  <span className="text-muted-foreground">{t("schedule.to")}</span>
                   <Select
                     value={slot.endTime}
                     onValueChange={(v) =>
                       handleUpdateSlot(slot._id, slot, "endTime", v)
                     }
                   >
-                    <SelectTrigger className="w-24">
+                    <SelectTrigger className="w-24" aria-label={t("schedule.endTime")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {TIME_OPTIONS.map((t) => (
-                        <SelectItem key={t} value={t}>{t}</SelectItem>
+                      {TIME_OPTIONS.map((time) => (
+                        <SelectItem key={time} value={time}>{time}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -204,12 +206,12 @@ export function WeeklyScheduleEditor() {
                       handleUpdateSlot(slot._id, slot, "slotDurationMinutes", Number(v))
                     }
                   >
-                    <SelectTrigger className="w-24">
+                    <SelectTrigger className="w-24" aria-label={t("schedule.duration")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       {DURATION_OPTIONS.map((d) => (
-                        <SelectItem key={d} value={String(d)}>{d} min</SelectItem>
+                        <SelectItem key={d} value={String(d)}>{t("schedule.minutes", { count: d })}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -217,6 +219,7 @@ export function WeeklyScheduleEditor() {
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                    aria-label={t("schedule.removeSlot")}
                     onClick={() => handleRemoveSlot(slot._id)}
                     disabled={saving === slot._id}
                   >

@@ -2,8 +2,9 @@
 
 import { useForm } from 'react-hook-form';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import useDoctor from '@/utils/hooks/useDoctor';
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import BeatLoader  from 'react-spinners/BeatLoader';
 import * as z from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -45,6 +46,8 @@ interface CreateReportProps {
 
 const CreateReport = ({patientId, patient, records}: CreateReportProps) => {
 
+  const t = useTranslations('reports')
+  const tCommon = useTranslations('common')
   const [generating, setGenerating] = useState(false)
   const [showUpgradeModal, setShowUpgradeModal] = useState(false)
   
@@ -168,22 +171,16 @@ const CreateReport = ({patientId, patient, records}: CreateReportProps) => {
       }
     } catch (error) {
       console.error('Error generating report:', error)
-      toast.error('Failed to generate report')
+      toast.error(t('toast.generateFailed'))
     } finally {
       setGenerating(false)
     }
   }
 
-  const schema = z.object({
-    reportType: z.string({ error: (issue) => issue.input === undefined ? 
-      "Please select report type" :
-      "Not a string" 
-      }),
-    content:  z.string({ error: (issue) => issue.input === undefined ? 
-      "Please enter report's content" :
-      "Not a string" 
-      }),
-  })
+  const schema = useMemo(() => z.object({
+    reportType: z.string({ error: t('validation.typeRequired') }),
+    content:  z.string({ error: t('validation.contentRequired') }),
+  }), [t])
 
 
   
@@ -230,7 +227,7 @@ const CreateReport = ({patientId, patient, records}: CreateReportProps) => {
     catch(err){
       console.log(err)
       setLoading(false)
-      toast.error('Something went wrong. Please try again later')
+      toast.error(t('toast.saveFailed'))
     }
     // router.push(`/user/patients`)
   }
@@ -238,7 +235,7 @@ const CreateReport = ({patientId, patient, records}: CreateReportProps) => {
 
   return ( 
   <div className="flex flex-col w-full items-start">
-    <p className='text-lg text-primary font-bold my-4'>Create Report or Cetificate or Reference Note</p>
+    <p className='text-lg text-primary font-bold my-4'>{t('form.createTitle')}</p>
     <ViewTransition>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex bg-muted rounded-md p-4 flex-col w-full text-sm">
@@ -248,17 +245,17 @@ const CreateReport = ({patientId, patient, records}: CreateReportProps) => {
               name='reportType'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Type</FormLabel>
+                  <FormLabel>{t('form.type')}</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select the report's type" />
+                        <SelectValue placeholder={t('form.typePlaceholder')} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="Report">Report</SelectItem>
-                      <SelectItem value="Certificate">Certificate</SelectItem>
-                      <SelectItem value="ReferenceNote">Reference Note</SelectItem>
+                      <SelectItem value="Report">{t('type.Report')}</SelectItem>
+                      <SelectItem value="Certificate">{t('type.Certificate')}</SelectItem>
+                      <SelectItem value="ReferenceNote">{t('type.ReferenceNote')}</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -272,9 +269,9 @@ const CreateReport = ({patientId, patient, records}: CreateReportProps) => {
               (
                 generating
                 ?
-                  <span className=' font-light text-primary flex flex-row gap-2 items-center justify-start'><span>ScrybeGPT thinking </span><Spinner aria-label="Loading Spinner" data-testid="loader"/></span>
+                  <span className=' font-light text-primary flex flex-row gap-2 items-center justify-start'><span>{t('form.scrybeThinking')}</span><Spinner aria-label={tCommon('loading')} data-testid="loader"/></span>
                 :
-                  <span className=' font-light text-primary'>Generate with ScrybeGPT? <span className='px-4 py-1 rounded-full bg-primary text-primary-foreground text-xs cursor-pointer'  onClick={fetchReportSuggestions}>Yes</span></span>
+                  <span className=' font-light text-primary'>{t('form.generateWithScrybe')}{' '}<span className='px-4 py-1 rounded-full bg-primary text-primary-foreground text-xs cursor-pointer'  onClick={fetchReportSuggestions}>{tCommon('yes')}</span></span>
               )
             
           } 
@@ -284,7 +281,7 @@ const CreateReport = ({patientId, patient, records}: CreateReportProps) => {
               name="content"
               render={({ field }) => (
                 <FormItem className='mt-4'>
-                  <FormLabel>Content</FormLabel>
+                  <FormLabel>{t('form.content')}</FormLabel>
                   <FormControl>
                     {/* <Textarea placeholder="Medical history" {...field} /> */}
                     <Editor 
@@ -299,9 +296,9 @@ const CreateReport = ({patientId, patient, records}: CreateReportProps) => {
             {
               loading
               ?
-              <span className='flex flex-row gap-2 items-center justify-center'><span>Saving report </span><Spinner aria-label="Loading Spinner" data-testid="loader"/></span>
+              <span className='flex flex-row gap-2 items-center justify-center'><span>{t('form.saving')}</span><Spinner aria-label={tCommon('loading')} data-testid="loader"/></span>
               :
-                "Save report"
+                t('form.save')
             }
           </button>
         </form>
@@ -313,7 +310,7 @@ const CreateReport = ({patientId, patient, records}: CreateReportProps) => {
       open={showUpgradeModal}
       onOpenChange={setShowUpgradeModal}
       reason={aiBlockReason?.includes('limit') ? 'ai_query_limit' : 'feature_locked'}
-      featureName="AI Report Generation"
+      featureName={t('form.aiFeatureName')}
     />
   </div>
    );

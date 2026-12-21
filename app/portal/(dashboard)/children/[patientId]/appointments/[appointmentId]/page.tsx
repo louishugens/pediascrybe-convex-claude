@@ -1,11 +1,12 @@
 "use client"
 
+import { useTranslations } from "next-intl"
+import { useLocaleFormat } from "@/hooks/use-locale-format"
 import { useParams } from "next/navigation"
 import { useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import { Id } from "@/convex/_generated/dataModel"
 import { VitalsSummary } from "@/components/portal/vitals-summary"
-import { format } from "date-fns"
 import { Calendar, FileText, Image as ImageIcon, FileDown, Printer, Pill, FlaskConical } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
@@ -13,6 +14,9 @@ import { AIExplainerCard } from "@/components/portal/ai-explainer-card"
 
 import PortalAppointmentDetailSkeleton from "@/components/skeletons/portal-appointment-detail-skeleton"
 export default function AppointmentDetailPage() {
+  const t = useTranslations("portal")
+  const tCommon = useTranslations("common")
+  const { formatDate } = useLocaleFormat()
   const params = useParams()
   const patientId = params.patientId as Id<"patients">
   const appointmentId = params.appointmentId as Id<"appointments">
@@ -29,7 +33,7 @@ export default function AppointmentDetailPage() {
   }
 
   if (!appointment) {
-    return <div className="text-center py-20 text-muted-foreground">Appointment not found</div>
+    return <div className="text-center py-20 text-muted-foreground">{t("visits.notFound")}</div>
   }
 
   const medications = Array.isArray(appointment.prescriptions) ? appointment.prescriptions : []
@@ -42,7 +46,7 @@ export default function AppointmentDetailPage() {
         <Calendar className="h-5 w-5 text-primary" />
         <div>
           <h2 className="text-xl font-bold">
-            {format(new Date(appointment.startDate), "EEEE, MMMM d, yyyy")}
+            {formatDate(appointment.startDate, "PPPP")}
           </h2>
           {appointment.motif && (
             <p className="text-muted-foreground">{appointment.motif}</p>
@@ -54,7 +58,7 @@ export default function AppointmentDetailPage() {
       {(appointment.height || appointment.weight || appointment.temperature) && (
         <div className="space-y-3">
           <h3 className="font-semibold text-sm uppercase tracking-wide text-muted-foreground">
-            Vitals
+            {t("visits.vitals")}
           </h3>
           <VitalsSummary
             height={appointment.height}
@@ -74,7 +78,7 @@ export default function AppointmentDetailPage() {
       {appointment.findings && (
         <div className="space-y-3">
           <h3 className="font-semibold text-sm uppercase tracking-wide text-muted-foreground">
-            Findings
+            {t("visits.findings")}
           </h3>
           <div className="rounded-xl border border-border/50 bg-card/50 p-4">
             <p className="text-sm whitespace-pre-wrap">{appointment.findings}</p>
@@ -100,7 +104,7 @@ export default function AppointmentDetailPage() {
       {appointment.recommendation && (
         <div className="space-y-3">
           <h3 className="font-semibold text-sm uppercase tracking-wide text-muted-foreground">
-            Recommendations
+            {t("visits.recommendations")}
           </h3>
           <div className="rounded-xl border border-border/50 bg-card/50 p-4">
             <p className="text-sm whitespace-pre-wrap">{appointment.recommendation}</p>
@@ -112,7 +116,7 @@ export default function AppointmentDetailPage() {
       {appointment.otherRemarks && (
         <div className="space-y-3">
           <h3 className="font-semibold text-sm uppercase tracking-wide text-muted-foreground">
-            Other Remarks
+            {t("visits.otherRemarks")}
           </h3>
           <div className="rounded-xl border border-border/50 bg-card/50 p-4">
             <p className="text-sm whitespace-pre-wrap">{appointment.otherRemarks}</p>
@@ -125,12 +129,12 @@ export default function AppointmentDetailPage() {
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="font-semibold text-sm uppercase tracking-wide text-muted-foreground">
-              Prescription
+              {t("visits.prescription")}
             </h3>
             <Button variant="outline" size="sm" className="gap-2" asChild>
               <Link href={`/portal/children/${patientId}/appointments/${appointmentId}/print-prescription` as any}>
                 <Printer className="h-4 w-4" />
-                Print
+                {tCommon("print")}
               </Link>
             </Button>
           </div>
@@ -177,12 +181,12 @@ export default function AppointmentDetailPage() {
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="font-semibold text-sm uppercase tracking-wide text-muted-foreground">
-              Lab Exams
+              {t("visits.labExams")}
             </h3>
             <Button variant="outline" size="sm" className="gap-2" asChild>
               <Link href={`/portal/children/${patientId}/appointments/${appointmentId}/print-exams` as any}>
                 <Printer className="h-4 w-4" />
-                Print
+                {tCommon("print")}
               </Link>
             </Button>
           </div>
@@ -213,7 +217,7 @@ export default function AppointmentDetailPage() {
       {appointment.files && appointment.files.length > 0 && (
         <div className="space-y-3">
           <h3 className="font-semibold text-sm uppercase tracking-wide text-muted-foreground">
-            Attached Files
+            {t("visits.attachedFiles")}
           </h3>
           <div className="grid gap-3 sm:grid-cols-2">
             {appointment.files.map((file: any) => (

@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
@@ -26,22 +27,16 @@ interface UploadFormProps {
 }
 
 export default function UploadForm({ patientId, appointmentId }: UploadFormProps) {
+  const t = useTranslations("appointments.upload")
+  const tCommon = useTranslations("common")
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [fileMeta, setFileMeta] = useState<{ name: string; type: string } | null>(null)
 
-  const schema = z.object({
-    url: z.string({
-      error: (issue) => issue.input === undefined ?
-        "Please upload a file" :
-        "Not a string"
-    }),
-    name: z.string({
-      error: (issue) => issue.input === undefined ?
-        "Please enter a name for the file" :
-        "Not a string"
-    }),
-  })
+  const schema = useMemo(() => z.object({
+    url: z.string({ error: t("fileRequired") }),
+    name: z.string({ error: t("nameRequired") }),
+  }), [t])
 
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
@@ -74,7 +69,7 @@ export default function UploadForm({ patientId, appointmentId }: UploadFormProps
     })
     const file = await res.json()
     if (file) {
-      toast.success("File saved! 👏")
+      toast.success(t("saved"))
       refresh([`/user/patients/${patientId}/${appointmentId}`])
       router.push(`/user/patients/${patientId}/${appointmentId}/`)
       // Reset transient state so a cached/preserved instance of this page
@@ -85,7 +80,7 @@ export default function UploadForm({ patientId, appointmentId }: UploadFormProps
       setFileMeta(null)
       setLoading(false)
     } else {
-      toast.error("Something went wrong! 😢")
+      toast.error(t("failed"))
       setLoading(false)
     }
 
@@ -95,9 +90,9 @@ export default function UploadForm({ patientId, appointmentId }: UploadFormProps
     <div className="w-full h-[20rem] flex flex-col items-center justify-center p-8">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="w-2/3 h-full">
-          <h3 className="text-2xl font-bold mb-4 text-center">Upload a file</h3>
+          <h3 className="text-2xl font-bold mb-4 text-center">{t("title")}</h3>
           <p className="text-center text-muted-foreground mb-4">
-            Supported formats: PDF, Images, Videos (MP4, MOV, AVI, WMV, FLV) • Max size: 4MB
+            {t("formats")}
           </p>
           <FormField
             name="url"
@@ -128,10 +123,10 @@ export default function UploadForm({ patientId, appointmentId }: UploadFormProps
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="pt-4">File Name</FormLabel>
+                <FormLabel className="pt-4">{t("fileName")}</FormLabel>
                 <FormControl>
                   <Input
-                    placeholder="Name"
+                    placeholder={t("namePlaceholder")}
                     {...field}
                   />
                 </FormControl>
@@ -147,11 +142,11 @@ export default function UploadForm({ patientId, appointmentId }: UploadFormProps
                   <BeatLoader
                     color={"#fff"}
                     size={10}
-                    aria-label="Loading Spinner"
+                    aria-label={tCommon("loading")}
                     data-testid="loader"
                   />
                   :
-                  "Save"
+                  tCommon("save")
               }
             </button>
           </div>

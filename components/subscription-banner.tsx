@@ -6,9 +6,11 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Clock, Sparkles, X, AlertTriangle } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useState, useEffect } from "react";
 
 export function SubscriptionBanner() {
+  const t = useTranslations("billing.banner");
   const subscription = useQuery(api.subscriptions.getCurrentSubscriptionDetails);
   const [dismissed, setDismissed] = useState(false);
 
@@ -40,16 +42,16 @@ export function SubscriptionBanner() {
         <Alert className="relative border-amber-500/50 bg-amber-500/10">
           <AlertTriangle className="h-4 w-4 text-amber-500" />
           <AlertTitle className="flex items-center gap-2">
-            No Active Subscription
+            {t("noneTitle")}
           </AlertTitle>
           <AlertDescription className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <span>
-              Subscribe to a plan to unlock all features and start managing your patients.
+              {t("noneBody")}
             </span>
             <div className="flex items-center gap-2 shrink-0">
               <Link href="/user/pricing">
                 <Button size="sm" variant="default">
-                  View Plans
+                  {t("viewPlans")}
                 </Button>
               </Link>
               <Button
@@ -59,7 +61,7 @@ export function SubscriptionBanner() {
                 onClick={handleDismiss}
               >
                 <X className="h-4 w-4" />
-                <span className="sr-only">Dismiss</span>
+                <span className="sr-only">{t("dismiss")}</span>
               </Button>
             </div>
           </AlertDescription>
@@ -97,24 +99,24 @@ export function SubscriptionBanner() {
           <Clock className="h-4 w-4 text-primary shrink-0" />
           <p className="text-sm font-medium truncate">
             {trialEnded ? (
-              "Your trial has ended"
+              t("trialEnded")
             ) : (
               <>
                 <Sparkles className="inline h-3.5 w-3.5 text-primary mr-1" />
-                {daysRemaining === 1 ? "1 day" : `${daysRemaining} days`} left in your trial
+                {t("trialLeft", { count: daysRemaining })}
               </>
             )}
             <span className="text-muted-foreground font-normal ml-1.5">
               {trialEnded
-                ? "— Subscribe now to continue using all features."
-                : "— Subscribe now to ensure uninterrupted access to all features."}
+                ? t("endedHint")
+                : t("leftHint")}
             </span>
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <Link href="/user/pricing">
             <Button size="sm" className="h-7 text-xs">
-              Subscribe
+              {t("subscribe")}
             </Button>
           </Link>
           {!trialEnded && (
@@ -125,7 +127,7 @@ export function SubscriptionBanner() {
               onClick={handleDismiss}
             >
               <X className="h-3.5 w-3.5" />
-              <span className="sr-only">Dismiss</span>
+              <span className="sr-only">{t("dismiss")}</span>
             </Button>
           )}
         </div>

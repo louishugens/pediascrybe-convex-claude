@@ -4,6 +4,7 @@ import VaccineTrackingDashboard from '@/components/patient/vaccine-tracking-dash
 import Link from 'next/link'
 import { ArrowUturnLeftIcon, PrinterIcon } from '@heroicons/react/24/outline'
 import { Suspense, ViewTransition } from 'react'
+import { getTranslations } from 'next-intl/server'
 import { fetchAuthQuery } from '@/lib/auth-server'
 import { api } from '@/convex/_generated/api'
 import { Id } from '@/convex/_generated/dataModel'
@@ -32,6 +33,8 @@ async function VaccinesPageContent(props: { params: Promise<{ patientId: string 
     }),
   ]);
 
+  const t = await getTranslations('vaccines.records')
+
   return (
     <>
       {/* Vaccination Tracking Dashboard */}
@@ -45,7 +48,7 @@ async function VaccinesPageContent(props: { params: Promise<{ patientId: string 
       {/* Vaccination Records History */}
       <div className='flex flex-col gap-4 w-full h-fit rounded-xl border border-border/50 bg-card/50 backdrop-blur-sm p-4 shadow-sm'>
         <div className='flex flex-row justify-between items-center'>
-          <h2 className='text-sm font-semibold text-foreground'>Vaccination History</h2>
+          <h2 className='text-sm font-semibold text-foreground'>{t('history')}</h2>
           <div className='flex flex-row gap-2'>
             <Link href={`/user/patients/${params.patientId}`} className='text-muted-foreground hover:text-foreground transition-colors'>
               <ArrowUturnLeftIcon className='w-4 h-4' />
@@ -61,7 +64,7 @@ async function VaccinesPageContent(props: { params: Promise<{ patientId: string 
           {vaccineRecords.length > 0 ? (
             <VaccineRecordsTable records={vaccineRecords} />
           ) : (
-            <p className='text-sm text-muted-foreground'>No vaccine records found for this patient</p>
+            <p className='text-sm text-muted-foreground'>{t('empty')}</p>
           )}
         </div>
       </div>

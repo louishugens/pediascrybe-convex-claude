@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { useConvexAuth, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
@@ -60,17 +61,20 @@ type PatientGroup = {
 type FilterMode = "all" | "stat" | "awaiting";
 type SortMode = "priority" | "oldest" | "newest";
 
-function ageLabel(birthdate?: number): string {
-  if (!birthdate) return "";
+function ageParts(
+  birthdate?: number,
+): { key: "ageYears" | "ageMonths"; count: number } | null {
+  if (!birthdate) return null;
   const now = new Date();
   const dob = new Date(birthdate);
   const years = differenceInYears(now, dob);
-  if (years >= 2) return `${years}y`;
+  if (years >= 2) return { key: "ageYears", count: years };
   const months = differenceInMonths(now, dob);
-  return `${months}mo`;
+  return { key: "ageMonths", count: months };
 }
 
 export default function DoctorLabsInboxPage() {
+  const t = useTranslations("labs");
   // The worklist query resolves the doctor from the session, so it no longer
   // waits for a separate "current doctor" query first.
   const { isAuthenticated } = useConvexAuth();
@@ -123,9 +127,9 @@ export default function DoctorLabsInboxPage() {
       <div className="flex items-center gap-3">
         <FlaskConical className="h-6 w-6 text-primary" />
         <div>
-          <h1 className="text-2xl font-bold">Labs inbox</h1>
+          <h1 className="text-2xl font-bold">{t("inbox.title")}</h1>
           <p className="text-sm text-muted-foreground">
-            Patients with pending lab orders. Click a row to open that patient&apos;s labs.
+            {t("inbox.description")}
           </p>
         </div>
       </div>
@@ -134,7 +138,7 @@ export default function DoctorLabsInboxPage() {
         <div className="relative flex-1 min-w-[220px] max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search patient name…"
+            placeholder={t("inbox.searchPlaceholder")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9"
@@ -150,11 +154,7 @@ export default function DoctorLabsInboxPage() {
               className="h-8"
               onClick={() => setFilter(mode)}
             >
-              {mode === "all"
-                ? "All"
-                : mode === "stat"
-                  ? "Stat only"
-                  : "Awaiting review"}
+              {t(`filter.${mode}`)}
             </Button>
           ))}
         </div>
@@ -164,9 +164,9 @@ export default function DoctorLabsInboxPage() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="priority">Priority</SelectItem>
-            <SelectItem value="oldest">Oldest pending</SelectItem>
-            <SelectItem value="newest">Newest first</SelectItem>
+            <SelectItem value="priority">{t("sort.priority")}</SelectItem>
+            <SelectItem value="oldest">{t("sort.oldest")}</SelectItem>
+            <SelectItem value="newest">{t("sort.newest")}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -176,8 +176,8 @@ export default function DoctorLabsInboxPage() {
           <FlaskConical className="h-10 w-10 mx-auto mb-3 text-muted-foreground/50" />
           <p className="text-sm text-muted-foreground">
             {groups.length === 0
-              ? "No pending lab orders. You're all caught up."
-              : "No patients match the current filter."}
+              ? t("inbox.empty")
+              : t("inbox.noMatch")}
           </p>
         </div>
       ) : (
@@ -185,7 +185,8 @@ export default function DoctorLabsInboxPage() {
           {visible.map((g) => {
             if (!g.patient) return null;
             const name = `${g.patient.firstname} ${g.patient.lastname}`;
-            const age = ageLabel(g.patient.birthdate);
+            const ageInfo = ageParts(g.patient.birthdate);
+            const age = ageInfo ? t(`inbox.${ageInfo.key}`, { count: ageInfo.count }) : "";
             const sexGlyph =
               g.patient.sex === "male" ? "♂" : g.patient.sex === "female" ? "♀" : "";
             return (
@@ -210,17 +211,17 @@ export default function DoctorLabsInboxPage() {
                   {g.hasStat && (
                     <Badge variant="destructive" className="gap-1">
                       <AlertTriangle className="h-3 w-3" />
-                      stat
+                      {t("stat")}
                     </Badge>
                   )}
                   {g.awaitingReviewCount > 0 && (
                     <Badge variant="default" className="gap-1">
                       <Eye className="h-3 w-3" />
-                      {g.awaitingReviewCount} to review
+                      {t("toReviewCount", { count: g.awaitingReviewCount })}
                     </Badge>
                   )}
                   {g.pendingCount > 0 && (
-                    <Badge variant="secondary">{g.pendingCount} pending</Badge>
+                    <Badge variant="secondary">{t("pendingCount", { count: g.pendingCount })}</Badge>
                   )}
                   <ChevronRight className="h-4 w-4 text-muted-foreground" />
                 </div>

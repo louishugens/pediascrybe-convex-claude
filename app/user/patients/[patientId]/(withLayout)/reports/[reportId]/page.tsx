@@ -5,6 +5,7 @@ import { getCurrentDoctor } from "@/lib/convex-data";
 import { fetchAuthQuery } from "@/lib/auth-server";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
+import { getTranslations } from "next-intl/server";
 
 type Params = Promise<{ patientId: string, reportId: string }>
 
@@ -27,7 +28,8 @@ async function ReportContainer({ params }: { params: Params }) {
   const doctor = await getCurrentDoctor();
 
   if (!doctor) {
-    return <div>Doctor not found</div>;
+    const t = await getTranslations("reports");
+    return <div>{t("doctorNotFound")}</div>;
   }
 
   const [report, patient] = await Promise.all([
@@ -40,7 +42,8 @@ async function ReportContainer({ params }: { params: Params }) {
   ]);
 
   if (!report || !patient) {
-    return <div>Report or patient not found</div>;
+    const t = await getTranslations("reports");
+    return <div>{t("reportOrPatientNotFound")}</div>;
   }
 
   return (

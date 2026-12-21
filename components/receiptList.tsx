@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from "next-intl";
 import ReceiptItem from "./receiptItem";
 import { Id } from "@/convex/_generated/dataModel";
 
@@ -16,14 +17,15 @@ interface Props {
 }
 
 const ReceiptList = ({receipts, patientId, lang}: Props) => {
+  const t = useTranslations("billing.receipts")
   return ( 
     <table className="table-auto color-0 rounded-lg relative text-sm w-full mt-4 border-separate border-spacing-y-1.5">
     <thead className="rounded-t-lg  bg-blue-50">
       <tr className="rounded-full shadow">
-        <th className="text-left px-4 py-2 rounded-l-full">Date</th>
-        <th className="text-left px-4 py-2">Services</th>
-        <th className="text-left px-4 py-2">Cost</th>
-        <th className="text-left px-4 py-2 rounded-r-full">Actions</th>
+        <th className="text-left px-4 py-2 rounded-l-full">{t("date")}</th>
+        <th className="text-left px-4 py-2">{t("services")}</th>
+        <th className="text-left px-4 py-2">{t("cost")}</th>
+        <th className="text-left px-4 py-2 rounded-r-full">{t("actions")}</th>
       </tr>
     </thead>
     <tbody className='w-full'>

@@ -3,6 +3,7 @@ import { differenceInDays } from 'date-fns'
 import { fetchAuthQuery } from '@/lib/auth-server'
 import { api } from '@/convex/_generated/api'
 import { Id } from '@/convex/_generated/dataModel'
+import { getTranslations } from 'next-intl/server'
 
 interface ChartData {
   p03?: number[];
@@ -16,6 +17,7 @@ type Params = Promise<{ patientId: string }>
 
 const Charts = async ({ params }: { params: Params }) => {
   const { patientId } = await params;
+  const t = await getTranslations("charts");
 
   const patientData = await fetchAuthQuery(api.charts.getPatientChartData, { 
     patientId: patientId as Id<"patients">,
@@ -23,7 +25,7 @@ const Charts = async ({ params }: { params: Params }) => {
   });
   
   if (!patientData) {
-    return <div>Patient not found</div>;
+    return <div>{t("patientNotFound")}</div>;
   }
   
   const { patient, appointments } = patientData;
@@ -80,7 +82,7 @@ const Charts = async ({ params }: { params: Params }) => {
   const data = referenceData ? formatReferenceData(referenceData as ChartData, formatted) : [];
 
   return (
-    <Chart patient={patient} type="wfa" title="Weight for Age" ylabel={'Weight (kg)'} xlabel={'Age (days)'} name={patient?.firstname ?? 'patient'} data={data} showTitle={true} mesure={'age'} xUnit={'days'} yUnit={'kg'} />
+    <Chart patient={patient} type="wfa" title={t("title.wfa")} ylabel={t("axis.weight")} xlabel={t("axis.ageDays")} name={patient?.firstname ?? 'patient'} data={data} showTitle={true} mesure={'age'} xUnit={t("unit.days")} yUnit={'kg'} />
   );
 }
  

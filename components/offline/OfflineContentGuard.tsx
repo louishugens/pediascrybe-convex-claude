@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from "next-intl"
 import { type ReactNode, useEffect, useState } from 'react'
 import { useNetworkStatus } from '@/lib/offline/hooks/useNetworkStatus'
 import { useOfflineRoute } from '@/lib/offline/context/OfflineRouteContext'
@@ -186,6 +187,7 @@ function OfflineRouter({
 // ─── Edit Profile Loader (reads doctor from IDB) ───
 
 function EditProfileLoader() {
+  const t = useTranslations("offline")
   const [doctor, setDoctor] = useState<CachedDoctor | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -213,7 +215,7 @@ function EditProfileLoader() {
   if (!doctor) {
     return (
       <div className="text-center py-12 text-muted-foreground">
-        <p>Profile not found in offline cache.</p>
+        <p>{t("notFound.profile")}</p>
       </div>
     )
   }

@@ -1,6 +1,8 @@
 'use client'
 
 import { useMemo } from 'react';
+import { useTranslations } from 'next-intl';
+import { useLocaleFormat } from '@/hooks/use-locale-format';
 
 import { useForm, useFieldArray } from 'react-hook-form';
 import { useRouter } from 'next/navigation';
@@ -37,7 +39,6 @@ import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
 import {
   Command,
   CommandEmpty,
@@ -61,20 +62,30 @@ interface Service {
 }
 
 const EditReceipt = ({patientId, receipt}: Props) => {
+  const t = useTranslations('billing.receipts')
+  const tCommon = useTranslations('common')
+  const { formatDate, locale } = useLocaleFormat()
   const options = useMemo(() => countryList().getData(), [])
+  // Country names in the UI language. Form values keep the English name.
+  const countryNames = useMemo(() => {
+    const names = locale === 'en' ? null : new Intl.DisplayNames([locale], { type: 'region' })
+    return new Map(options.map((o) => [o.value, names?.of(o.value) ?? o.label]))
+  }, [options, locale])
+  const currencyLabel = (option: { value: string; label: string }) =>
+    `${countryToCurrency[option.value]} (${countryNames.get(option.value) ?? option.label})`
 
-  const schema = z.object({
-    currency: z.string().min(1, "Please select the currency"),
-    date: z.date({ message: "Please select a date" }),
+  const schema = useMemo(() => z.object({
+    currency: z.string().min(1, t("validation.currency")),
+    date: z.date({ message: t("validation.date") }),
     services: z
       .array(
         z.object({
-          service: z.string().min(1, "Please enter the service name"),
-          price: z.number().min(1, "Please enter a valid price"),
+          service: z.string().min(1, t("validation.serviceName")),
+          price: z.number().min(1, t("validation.price")),
         })
       )
-      .min(1, "Please add at least one service"),
-  })
+      .min(1, t("validation.serviceRequired")),
+  }), [t])
 
 
   
@@ -102,7 +113,7 @@ const EditReceipt = ({patientId, receipt}: Props) => {
 
   const onSubmit = async (values: FormValues) => {
     // Check subscription before proceeding
-    if (!requireSubscription("update receipts")) return;
+    if (!requireSubscription("updateReceipts")) return;
     
     setLoading(true)
  
@@ -124,7 +135,7 @@ const EditReceipt = ({patientId, receipt}: Props) => {
     catch(err){
       console.log(err)
       setLoading(false)
-      toast.error('Something went wrong. Please try again later')
+      toast.error(t('somethingWrong'))
     }
     // router.push(`/user/patients`)
   }
@@ -133,14 +144,14 @@ const EditReceipt = ({patientId, receipt}: Props) => {
     name: "services",
     control: form.control,
     rules: {
-      required: "Please append at least 1 prescription"
+      required: t("validation.serviceRequired")
     }
   });
 
 
   return ( 
   <div className="flex flex-col w-full items-start">
-    <p className='text-lg text-primary font-bold'>Edit Receipt</p>
+    <p className='text-lg text-primary font-bold'>{t('edit')}</p>
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex bg-muted rounded-md p-8 flex-col mt-4 w-full text-sm">
         <FormField
@@ -148,7 +159,7 @@ const EditReceipt = ({patientId, receipt}: Props) => {
           name="date"
           render={({ field }) => (
             <FormItem className='flex flex-col gap-y-1'>
-              <FormLabel>Transaction Date</FormLabel>
+              <FormLabel>{t('transactionDate')}</FormLabel>
               <Popover>
                 <PopoverTrigger asChild>
                   <FormControl>
@@ -160,9 +171,9 @@ const EditReceipt = ({patientId, receipt}: Props) => {
                       )}
                     >
                       {field.value ? (
-                        format(field.value, "PPP")
+                        formatDate(field.value, "PPP")
                       ) : (
-                        <span>Pick a date</span>
+                        <span>{t('pickDate')}</span>
                       )}
                       <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                     </Button>
@@ -219,7 +230,7 @@ const EditReceipt = ({patientId, receipt}: Props) => {
           name='currency'
           render={({ field }) => (
             <FormItem className='mt-8 flex flex-col'>
-              <FormLabel>Your currency</FormLabel>
+              <FormLabel>{t('yourCurrency')}</FormLabel>
               <Popover open={currencyOpen} onOpenChange={setCurrencyOpen}>
                 <PopoverTrigger asChild>
                   <FormControl>
@@ -233,23 +244,24 @@ const EditReceipt = ({patientId, receipt}: Props) => {
                       )}
                     >
                       {field.value
-                        ? field.value.includes('-(')
-                          ? `${field.value.split('-')[0]} (${field.value.split('-(')[1]?.slice(0, -1)})`
-                          : field.value
-                        : "Select the currency preference"}
+                        ? (() => {
+                            const option = options.find((o) => `${countryToCurrency[o.value]}-(${o.label})` === field.value)
+                            return option ? currencyLabel(option) : field.value
+                          })()
+                        : t('currencyPlaceholder')}
                       <ChevronsUpDown className="ml-auto h-4 w-4 shrink-0 opacity-50" />
                     </Button>
                   </FormControl>
                 </PopoverTrigger>
                 <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
                   <Command>
-                    <CommandInput placeholder="Search currency..." />
+                    <CommandInput placeholder={t('searchCurrency')} />
                     <CommandList>
-                      <CommandEmpty>No currency found.</CommandEmpty>
+                      <CommandEmpty>{t('noCurrency')}</CommandEmpty>
                       <CommandGroup>
                         {options.map((option, index) => {
                           const value = `${countryToCurrency[option.value]}-(${option.label})`
-                          const label = `${countryToCurrency[option.value]} (${option.label})`
+                          const label = currencyLabel(option)
                           return (
                             <CommandItem
                               key={index}
@@ -279,9 +291,9 @@ const EditReceipt = ({patientId, receipt}: Props) => {
           )}
         />
         <div className="flex flex-row justify-between">
-          <h4 className='text-sm font-semibold mt-8'>Services</h4>
+          <h4 className='text-sm font-semibold mt-8'>{t('services')}</h4>
           <button className='px-4 py-0.5 rounded-full bg-primary text-primary-foreground text-sm  mt-4' type='button' onClick={() => append({service: '', price: 1})}>
-            Add
+            {tCommon('add')}
           </button>
         </div>
 
@@ -296,10 +308,10 @@ const EditReceipt = ({patientId, receipt}: Props) => {
                     name={`services.${index}.service`}
                     render={({ field }) => (
                       <FormItem className='mt-8'>
-                        <FormLabel>Service</FormLabel>
+                        <FormLabel>{t('service')}</FormLabel>
                         <FormControl>
                           <Input 
-                            placeholder="Record type, exam reading, ..." 
+                            placeholder={t('servicePlaceholder')}
                             {...field}
                             value={field.value ?? ''}
                           />
@@ -315,10 +327,10 @@ const EditReceipt = ({patientId, receipt}: Props) => {
                     name={`services.${index}.price`}
                     render={({ field }) => (
                       <FormItem className='mt-8'>
-                        <FormLabel>Price</FormLabel>
+                        <FormLabel>{t('price')}</FormLabel>
                         <FormControl>
                           <Input 
-                            placeholder="Price" 
+                            placeholder={t('price')}
                             type='number' 
                             {...field}
                             value={field.value ?? ''}
@@ -340,9 +352,9 @@ const EditReceipt = ({patientId, receipt}: Props) => {
           {
               loading
               ?
-              <span className='flex flex-row gap-2 items-center justify-center'><span>Saving receipt </span><Spinner aria-label="Loading Spinner" data-testid="loader"/></span>
+              <span className='flex flex-row gap-2 items-center justify-center'><span>{t('saving')}</span><Spinner aria-label={tCommon('loading')} data-testid="loader"/></span>
               :
-                "Save receipt"
+                t('save')
           }
         </button>
       </form>

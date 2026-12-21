@@ -1,5 +1,6 @@
 import { AgeDistributionChart } from './AgeDistributionChart'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card'
+import { DashboardText } from '@/components/dashboard/dashboard-text'
 import { Suspense } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ViewTransition } from 'react'
@@ -21,14 +22,14 @@ async function AgeDistributionContent() {
   return (
     <Card className="glass card-hover">
       <CardHeader>
-        <CardTitle className="text-sm font-bold">Age Distribution</CardTitle>
-        <CardDescription>Distribution of patients by age groups</CardDescription>
+        <CardTitle className="text-sm font-bold"><DashboardText id="charts.ageTitle" /></CardTitle>
+        <CardDescription><DashboardText id="charts.ageDescription" /></CardDescription>
       </CardHeader>
       <CardContent>
         <AgeDistributionChart patients={patients} />
       </CardContent>
       <CardFooter>
-        <p className="text-xs text-muted-foreground italic">Age distribution among all the patients</p>
+        <p className="text-xs text-muted-foreground italic"><DashboardText id="charts.ageFooter" /></p>
       </CardFooter>
     </Card>
   )
@@ -41,8 +42,8 @@ function AgeDistributionSkeleton() {
   return (
     <Card className="glass card-hover">
       <CardHeader>
-        <CardTitle className="text-sm font-bold">Age Distribution</CardTitle>
-        <CardDescription>Distribution of patients by age groups</CardDescription>
+        <CardTitle className="text-sm font-bold"><DashboardText id="charts.ageTitle" /></CardTitle>
+        <CardDescription><DashboardText id="charts.ageDescription" /></CardDescription>
       </CardHeader>
       <CardContent>
         <div className="w-full h-[300px] flex flex-col justify-end p-4">
@@ -57,7 +58,7 @@ function AgeDistributionSkeleton() {
         </div>
       </CardContent>
       <CardFooter>
-        <p className="text-xs text-muted-foreground italic">Age distribution among all the patients</p>
+        <p className="text-xs text-muted-foreground italic"><DashboardText id="charts.ageFooter" /></p>
       </CardFooter>
     </Card>
   )

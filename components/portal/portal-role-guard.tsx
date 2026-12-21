@@ -3,6 +3,7 @@
 import { useConvexAuth, useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import { authClient } from "@/lib/auth-client"
+import { useTranslations } from "next-intl"
 import { useRouter } from "next/navigation"
 import { useEffect } from "react"
 import { Spinner } from "@/components/ui/spinner"
@@ -12,6 +13,7 @@ export function PortalRoleGuard({ children }: { children: React.ReactNode }) {
   const { isLoading: convexAuthLoading, isAuthenticated: convexAuthenticated } = useConvexAuth()
   const appUser = useQuery(api.appUsers.getCurrentAppUser)
   const router = useRouter()
+  const tCommon = useTranslations("common")
 
   // Wait for both session and appUser to be ready before redirecting
   const isLoading = sessionPending || appUser === undefined || (session && appUser === null)
@@ -29,7 +31,7 @@ export function PortalRoleGuard({ children }: { children: React.ReactNode }) {
   if (!convexAuthLoading && !convexAuthenticated) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Spinner />
+        <Spinner aria-label={tCommon("loading")} />
       </div>
     )
   }
@@ -47,7 +49,7 @@ export function PortalRoleGuard({ children }: { children: React.ReactNode }) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Spinner />
+        <Spinner aria-label={tCommon("loading")} />
       </div>
     )
   }

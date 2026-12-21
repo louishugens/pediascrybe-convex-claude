@@ -1,7 +1,8 @@
 'use client';
 
 import { motion, AnimatePresence } from 'motion/react';
-import { format } from 'date-fns';
+import { useTranslations } from 'next-intl';
+import { useLocaleFormat } from '@/hooks/use-locale-format';
 import {
   Dialog,
   DialogContent,
@@ -64,6 +65,11 @@ export default function DemographicsDialog({
   open, 
   onOpenChange 
 }: DemographicsDialogProps) {
+  const t = useTranslations('patients.demographics');
+  const tSex = useTranslations('patients.sex');
+  const { formatDate, number } = useLocaleFormat();
+  const sexLabel = patient.sex === 'male' || patient.sex === 'female' ? tSex(patient.sex) : patient.sex;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
@@ -72,7 +78,7 @@ export default function DemographicsDialog({
             {patient.firstname} {patient.lastname}
           </DialogTitle>
           <DialogDescription>
-            Complete patient information
+            {t('description')}
           </DialogDescription>
         </DialogHeader>
 
@@ -90,14 +96,14 @@ export default function DemographicsDialog({
                 <div className="flex items-center gap-2 mb-3">
                   <User className="h-4 w-4 text-primary" />
                   <h4 className="font-semibold text-sm uppercase tracking-wide text-muted-foreground">
-                    Personal Information
+                    {t('personal')}
                   </h4>
                 </div>
                 <div className="grid grid-cols-2 gap-4 pl-6">
-                  <InfoItem label="Birth Date" value={patient.birthdate ? format(new Date(patient.birthdate), 'MMMM d, yyyy') : undefined} />
-                  <InfoItem label="Sex" value={patient.sex} />
-                  <InfoItem label="Mother's Name" value={patient.mothername} />
-                  <InfoItem label="Religion" value={patient.religion} />
+                  <InfoItem label={t('birthDate')} value={patient.birthdate ? formatDate(patient.birthdate, 'PPP') : undefined} />
+                  <InfoItem label={t('sex')} value={sexLabel} />
+                  <InfoItem label={t('motherName')} value={patient.mothername} />
+                  <InfoItem label={t('religion')} value={patient.religion} />
                 </div>
               </motion.div>
 
@@ -108,18 +114,18 @@ export default function DemographicsDialog({
                 <div className="flex items-center gap-2 mb-3">
                   <Heart className="h-4 w-4 text-primary" />
                   <h4 className="font-semibold text-sm uppercase tracking-wide text-muted-foreground">
-                    Medical Information
+                    {t('medical')}
                   </h4>
                 </div>
                 <div className="grid grid-cols-2 gap-4 pl-6">
-                  <InfoItem label="Birth Weight" value={typeof patient.birthWeight === "number" ? `${parseFloat((patient.birthWeight / 1000).toFixed(2))} kg` : undefined} />
-                  <InfoItem label="Blood Type" value={patient.bloodtype} />
-                  <InfoItem label="Electrophoresis" value={patient.electrophoresis} />
+                  <InfoItem label={t('birthWeight')} value={typeof patient.birthWeight === "number" ? `${number(patient.birthWeight / 1000, { maximumFractionDigits: 2 })} kg` : undefined} />
+                  <InfoItem label={t('bloodType')} value={patient.bloodtype} />
+                  <InfoItem label={t('electrophoresis')} value={patient.electrophoresis} />
                   <div className="col-span-2">
-                    <InfoItem label="Allergies" value={patient.allergies} />
+                    <InfoItem label={t('allergies')} value={patient.allergies} />
                   </div>
                   <div className="col-span-2">
-                    <InfoItem label="Medical History" value={patient.history} />
+                    <InfoItem label={t('medicalHistory')} value={patient.history} />
                   </div>
                 </div>
               </motion.div>
@@ -131,12 +137,12 @@ export default function DemographicsDialog({
                 <div className="flex items-center gap-2 mb-3">
                   <Phone className="h-4 w-4 text-primary" />
                   <h4 className="font-semibold text-sm uppercase tracking-wide text-muted-foreground">
-                    Contact Information
+                    {t('contact')}
                   </h4>
                 </div>
                 <div className="grid grid-cols-2 gap-4 pl-6">
-                  <InfoItem label="Phone" value={patient.phone} />
-                  <InfoItem label="Email" value={patient.email} />
+                  <InfoItem label={t('phone')} value={patient.phone} />
+                  <InfoItem label={t('email')} value={patient.email} />
                 </div>
               </motion.div>
             </motion.div>
@@ -147,7 +153,7 @@ export default function DemographicsDialog({
           <Button variant="outline" asChild onClick={() => onOpenChange(false)}>
             <Link href={`/user/patients/${patientId}/edit-patient`}>
               <Pencil className="h-4 w-4 mr-2" />
-              Edit Patient
+              {t('editPatient')}
             </Link>
           </Button>
           <DeletePatientButton patientId={patientId as Id<"patients">} />
@@ -161,7 +167,7 @@ function InfoItem({ label, value }: { label: string; value?: string }) {
   return (
     <div>
       <p className="text-xs font-medium text-muted-foreground mb-1">{label}</p>
-      <p className="text-sm text-foreground">{value || '—'}</p>
+      <p className="text-sm text-foreground">{value || '-'}</p>
     </div>
   );
 }

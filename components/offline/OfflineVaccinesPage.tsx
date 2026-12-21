@@ -1,5 +1,7 @@
 'use client'
 
+import { useTranslations } from "next-intl"
+import { useLocaleFormat } from "@/hooks/use-locale-format"
 import { useEffect, useState, useMemo } from 'react'
 import { ArrowLeft, WifiOff } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -19,6 +21,9 @@ interface OfflineVaccinesPageProps {
 }
 
 export function OfflineVaccinesPage({ patientId, onNavigate }: OfflineVaccinesPageProps) {
+  const t = useTranslations("offline")
+  const tCommon = useTranslations("common")
+  const { formatDate } = useLocaleFormat()
   const [patient, setPatient] = useState<CachedPatient | null>(null)
   const [vaccines, setVaccines] = useState<CachedVaccin[]>([])
   const [records, setRecords] = useState<CachedVaccinationRecord[]>([])
@@ -61,7 +66,7 @@ export function OfflineVaccinesPage({ patientId, onNavigate }: OfflineVaccinesPa
   if (!patient) {
     return (
       <div className="text-center py-12 text-muted-foreground">
-        <p>Patient not found in offline cache.</p>
+        <p>{t("notFound.patient")}</p>
       </div>
     )
   }
@@ -75,15 +80,16 @@ export function OfflineVaccinesPage({ patientId, onNavigate }: OfflineVaccinesPa
             variant="ghost"
             size="icon"
             onClick={() => onNavigate(`/user/patients/${patientId}`)}
+            aria-label={tCommon("back")}
           >
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <h1 className="text-lg font-semibold text-foreground">
-            Vaccines — {patient.firstname} {patient.lastname}
+            {t("vaccines.title", { name: `${patient.firstname} ${patient.lastname}` })}
           </h1>
         </div>
         <Badge variant="outline" className="text-xs gap-1 text-amber-600 border-amber-300">
-          <WifiOff className="h-3 w-3" /> Offline
+          <WifiOff className="h-3 w-3" /> {t("offline")}
         </Badge>
       </div>
 
@@ -98,22 +104,22 @@ export function OfflineVaccinesPage({ patientId, onNavigate }: OfflineVaccinesPa
       {/* Vaccination History (simplified table from cached records) */}
       {records.length > 0 && (
         <div className="flex flex-col gap-4 w-full h-fit rounded-xl border border-border/50 bg-card/50 backdrop-blur-sm p-4 shadow-sm">
-          <h2 className="text-sm font-semibold text-foreground">Vaccination History</h2>
+          <h2 className="text-sm font-semibold text-foreground">{t("vaccines.history")}</h2>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-muted/30">
                   <th className="text-left px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    Vaccine
+                    {t("vaccines.vaccine")}
                   </th>
                   <th className="text-left px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    Date
+                    {t("vaccines.date")}
                   </th>
                   <th className="text-left px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    Manufacturer
+                    {t("vaccines.manufacturer")}
                   </th>
                   <th className="text-left px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    Lot #
+                    {t("vaccines.lot")}
                   </th>
                 </tr>
               </thead>
@@ -123,9 +129,9 @@ export function OfflineVaccinesPage({ patientId, onNavigate }: OfflineVaccinesPa
                   const vaccin = vaccines.find((v) => v._id === record.vaccinId)
                   return (
                     <tr key={record._id} className="border-b border-border/30">
-                      <td className="px-3 py-2 font-medium">{vaccin?.name || 'Unknown'}</td>
+                      <td className="px-3 py-2 font-medium">{vaccin?.name || t('vaccines.unknown')}</td>
                       <td className="px-3 py-2 text-muted-foreground">
-                        {new Date(record.date).toLocaleDateString()}
+                        {formatDate(record.date, 'P')}
                       </td>
                       <td className="px-3 py-2 text-muted-foreground">{record.manufacturer}</td>
                       <td className="px-3 py-2 text-muted-foreground">{record.lotNumber}</td>

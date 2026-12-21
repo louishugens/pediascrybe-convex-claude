@@ -9,6 +9,7 @@ import {
   ChartLegend,
 } from "@/components/ui/chart"
 import { useMemo } from "react"
+import { useTranslations } from "next-intl"
 
 interface ChartPreviewProps {
   type: string;
@@ -33,7 +34,17 @@ export default function ChartPreview({
   xUnit, 
   mesure 
 }: ChartPreviewProps) {
+  const t = useTranslations("charts");
   const chartData = useMemo(() => data, [data]);
+
+  // Display only: the line dataKeys stay "3rd", "15th", ...
+  const legendLabels: Record<string, string> = {
+    "3rd": t("percentileShort.p3"),
+    "15th": t("percentileShort.p15"),
+    "50th": t("percentileShort.p50"),
+    "85th": t("percentileShort.p85"),
+    "97th": t("percentileShort.p97"),
+  };
 
   const chartConfig = {
     [type]: {
@@ -43,23 +54,23 @@ export default function ChartPreview({
       label: mesure,
     },
     "3rd": {
-      label: "3rd percentile",
+      label: t("percentile.p3"),
       color: "#ef4444", // red
     },
     "15th": {
-      label: "15th percentile",
+      label: t("percentile.p15"),
       color: "#f97316", // orange
     },
     "50th": {
-      label: "50th percentile",
+      label: t("percentile.p50"),
       color: "#22c55e", // green
     },
     "85th": {
-      label: "85th percentile",
+      label: t("percentile.p85"),
       color: "#ec4899", // pink
     },
     "97th": {
-      label: "97th percentile",
+      label: t("percentile.p97"),
       color: "#a855f7", // purple/fuchsia
     },
     [name]: {
@@ -71,7 +82,7 @@ export default function ChartPreview({
   if (!data || data.length === 0) {
     return (
       <div className="flex items-center justify-center h-[300px] text-muted-foreground">
-        No chart data available
+        {t("carousel.previewNoData")}
       </div>
     );
   }
@@ -102,7 +113,12 @@ export default function ChartPreview({
           label={{ value: ylabel, angle: -90, position: 'insideLeft', fontSize: 12, fontWeight: "bold"}} 
           tick={{fontSize: 12}} 
         />
-        <ChartLegend verticalAlign="top" align="center" height={12} />
+        <ChartLegend
+          verticalAlign="top"
+          align="center"
+          height={12}
+          formatter={(value) => legendLabels[value] ?? value}
+        />
         <ChartTooltip 
           cursor={true}
           content={

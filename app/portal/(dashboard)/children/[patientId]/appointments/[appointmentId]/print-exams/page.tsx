@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { useParams } from "next/navigation"
 import { useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
@@ -8,6 +9,7 @@ import Print from "@/components/print"
 
 import PrintExamSkeleton from "@/components/skeletons/print-exam-skeleton"
 export default function PortalPrintExamsPage() {
+  const t = useTranslations("portal")
   const params = useParams()
   const patientId = params.patientId as Id<"patients">
   const appointmentId = params.appointmentId as Id<"appointments">
@@ -21,7 +23,7 @@ export default function PortalPrintExamsPage() {
   }
 
   if (!appointment || !patient || !doctor) {
-    return <div className="text-center py-20 text-muted-foreground">Data not found</div>
+    return <div className="text-center py-20 text-muted-foreground">{t("visits.dataNotFound")}</div>
   }
 
   return (

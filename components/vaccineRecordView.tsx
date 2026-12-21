@@ -1,11 +1,13 @@
+'use client'
+
 import React from 'react'
 import { Id } from '@/convex/_generated/dataModel'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog'
 import { EyeIcon } from 'lucide-react'
 import { Syringe, Calendar, Clipboard, User, Factory, Hash, Clock, Droplet, Route, MapPin, List, Eye } from 'lucide-react'
-import { numberToOrdinal } from '@/lib/utils'
 import { Button } from './ui/button'
-import { format } from 'date-fns'
+import { useTranslations } from 'next-intl'
+import { useLocaleFormat } from '@/hooks/use-locale-format'
 import { ScrollArea } from './ui/scroll-area'
 
 interface VaccineRecordWithDetails {
@@ -31,34 +33,17 @@ interface VaccineRecordWithDetails {
 }
 
 export default function VaccineRecordView({ vaccinationRecord }: { vaccinationRecord: VaccineRecordWithDetails }) {
+  const t = useTranslations('vaccines.records')
   return (
     <Dialog>
       <DialogTrigger asChild>
         {/* <Button variant="ghost" size="icon"> */}
-          <EyeIcon className="w-4 h-4 cursor-pointer" />
+          <EyeIcon className="w-4 h-4 cursor-pointer" aria-label={t('view')} />
         {/* </Button> */}
       </DialogTrigger>
-      {/* <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{vaccinationRecord.vaccin.name}</DialogTitle>
-        </DialogHeader>
-        <div className="grid grid-cols-2 gap-4">
-          <VaccineDetailItem label="Date Administered" value={vaccinationRecord.date.toLocaleDateString()} />
-          <VaccineDetailItem label="Manufacturer" value={vaccinationRecord.manufacturer} />
-          <VaccineDetailItem label="Lot Number" value={vaccinationRecord.lotNumber} />
-          <VaccineDetailItem label="Expiration Date" value={vaccinationRecord.expiration.toLocaleDateString()} />
-          <VaccineDetailItem 
-            label="Dose Type" 
-            value={vaccinationRecord.dose.doseCount ? numberToOrdinal(vaccinationRecord.dose.doseCount) : ''}
-          />
-          <VaccineDetailItem label="Dosage" value={vaccinationRecord.dosage} />
-          <VaccineDetailItem label="Route" value={vaccinationRecord.route} />
-          <VaccineDetailItem label="Site" value={vaccinationRecord.site} />
-        </div>
-      </DialogContent> */}
       <DialogContent >
         <DialogHeader>
-          <DialogTitle className="text-2xl font-bold">{vaccinationRecord.vaccin?.name || 'Unknown Vaccine'}</DialogTitle>
+          <DialogTitle className="text-2xl font-bold">{vaccinationRecord.vaccin?.name || t('unknownVaccine')}</DialogTitle>
         </DialogHeader>
         <ScrollArea className="max-h-[80vh] pr-4">
           <div className="space-y-6">
@@ -71,21 +56,21 @@ export default function VaccineRecordView({ vaccinationRecord }: { vaccinationRe
             </div> */}
 
             <div className="grid grid-cols-2 gap-4">
-              <InfoItem icon={Calendar} iconColor="text-primary" label="Administered Date" value={new Date(vaccinationRecord.date)} />
+              <InfoItem icon={Calendar} iconColor="text-primary" label={t('administeredDate')} value={new Date(vaccinationRecord.date)} />
               {/* <InfoItem icon={User} iconColor="text-blue-500" label="Patient" value={patientName} /> */}
-              <InfoItem icon={Factory} iconColor="text-red-500" label="Manufacturer" value={vaccinationRecord.manufacturer} />
-              <InfoItem icon={Hash} iconColor="text-black" label="Lot Number" value={vaccinationRecord.lotNumber} />
-              <InfoItem icon={Clock} iconColor="text-primary" label="Expiration Date" value={new Date(vaccinationRecord.expiration)} />
-              <InfoItem icon={Droplet} iconColor="text-primary" label="Dosage" value={vaccinationRecord.dosage || 'N/A'} />
-              <InfoItem icon={Syringe} iconColor="text-red-500" label="Administration Route" value={vaccinationRecord.route || 'N/A'} />
-              <InfoItem icon={MapPin} iconColor="text-black" label="Administration Site" value={vaccinationRecord.site || 'N/A'} />
+              <InfoItem icon={Factory} iconColor="text-red-500" label={t('manufacturer')} value={vaccinationRecord.manufacturer} />
+              <InfoItem icon={Hash} iconColor="text-black" label={t('lotNumber')} value={vaccinationRecord.lotNumber} />
+              <InfoItem icon={Clock} iconColor="text-primary" label={t('expirationShort')} value={new Date(vaccinationRecord.expiration)} />
+              <InfoItem icon={Droplet} iconColor="text-primary" label={t('dosage')} value={vaccinationRecord.dosage || t('notAvailable')} />
+              <InfoItem icon={Syringe} iconColor="text-red-500" label={t('route')} value={vaccinationRecord.route || t('notAvailable')} />
+              <InfoItem icon={MapPin} iconColor="text-black" label={t('site')} value={vaccinationRecord.site || t('notAvailable')} />
             </div>
 
             {vaccinationRecord.notes && (
               <div className="pt-4 border-t">
                 <div className="flex items-center space-x-2">
                   <Clipboard className="w-5 h-5 text-primary" />
-                  <h3 className="font-semibold">Notes</h3>
+                  <h3 className="font-semibold">{t('notes')}</h3>
                 </div>
                 <p className="mt-1 text-sm text-muted-foreground">{vaccinationRecord.notes}</p>
               </div>
@@ -108,8 +93,9 @@ export default function VaccineRecordView({ vaccinationRecord }: { vaccinationRe
 }
 
 function InfoItem({ icon: Icon, iconColor, label, value }: { icon: any; iconColor: string; label: string; value: string | Date }) {
+  const { formatDate } = useLocaleFormat()
   const formattedValue = value instanceof Date && !isNaN(value.getTime())
-    ? format(value, 'MMM d, yyyy')
+    ? formatDate(value, 'PP')
     : String(value);
 
   return (
@@ -119,15 +105,6 @@ function InfoItem({ icon: Icon, iconColor, label, value }: { icon: any; iconColo
         <p className="text-sm font-medium">{label}</p>
         <p className="text-sm text-muted-foreground">{formattedValue}</p>
       </div>
-    </div>
-  )
-}
-
-function VaccineDetailItem({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <p className="font-semibold text-sm text-muted-foreground">{label}</p>
-      <p className="mt-1">{value}</p>
     </div>
   )
 }

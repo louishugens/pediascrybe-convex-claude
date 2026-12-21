@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { useState, useEffect } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -26,6 +27,7 @@ interface WaitingRoomProps {
 }
 
 export function WaitingRoom({ appointment, onJoin, canJoin, joining }: WaitingRoomProps) {
+  const t = useTranslations("telehealth")
   const [timeUntil, setTimeUntil] = useState("")
 
   useEffect(() => {
@@ -34,14 +36,14 @@ export function WaitingRoom({ appointment, onJoin, canJoin, joining }: WaitingRo
       const diff = appointmentTime - Date.now()
 
       if (diff <= 0) {
-        setTimeUntil("Starting now")
+        setTimeUntil(t("waitingRoom.startingNow"))
       } else {
         const minutes = Math.floor(diff / 60000)
         const hours = Math.floor(minutes / 60)
         if (hours > 0) {
-          setTimeUntil(`In ${hours}h ${minutes % 60}m`)
+          setTimeUntil(t("waitingRoom.inHours", { hours, minutes: minutes % 60 }))
         } else {
-          setTimeUntil(`In ${minutes}m`)
+          setTimeUntil(t("waitingRoom.inMinutes", { minutes }))
         }
       }
     }
@@ -49,7 +51,7 @@ export function WaitingRoom({ appointment, onJoin, canJoin, joining }: WaitingRo
     update()
     const interval = setInterval(update, 30000)
     return () => clearInterval(interval)
-  }, [appointment.date, appointment.startTime])
+  }, [appointment.date, appointment.startTime, t])
 
   return (
     <div className="max-w-lg mx-auto space-y-6">
@@ -57,7 +59,7 @@ export function WaitingRoom({ appointment, onJoin, canJoin, joining }: WaitingRo
         <div className="mx-auto w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
           <Video className="w-8 h-8 text-primary" />
         </div>
-        <h1 className="text-2xl font-bold">Waiting Room</h1>
+        <h1 className="text-2xl font-bold">{t("waitingRoom.title")}</h1>
         <p className="text-muted-foreground">{timeUntil}</p>
       </div>
 
@@ -88,7 +90,7 @@ export function WaitingRoom({ appointment, onJoin, canJoin, joining }: WaitingRo
 
           {appointment.motif && (
             <p className="text-sm">
-              <strong>Reason:</strong> {appointment.motif}
+              <strong>{t("card.reason")}</strong> {appointment.motif}
             </p>
           )}
 
@@ -104,16 +106,16 @@ export function WaitingRoom({ appointment, onJoin, canJoin, joining }: WaitingRo
         onClick={onJoin}
         disabled={!canJoin || joining}
       >
-        {joining ? "Connecting..." : canJoin ? "Join Video Call" : "Not yet available"}
+        {joining ? t("waitingRoom.connecting") : canJoin ? t("waitingRoom.join") : t("waitingRoom.notYetAvailable")}
       </Button>
 
       {!canJoin && (
         <p className="text-center text-sm text-muted-foreground">
           {appointment.status !== "confirmed"
-            ? "Appointment must be confirmed to join."
+            ? t("waitingRoom.mustBeConfirmed")
             : appointment.paymentStatus === "pending"
-              ? "Payment must be completed before joining."
-              : "You can join 10 minutes before the scheduled start time."}
+              ? t("waitingRoom.mustBePaid")
+              : t("waitingRoom.joinWindow")}
         </p>
       )}
     </div>

@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { useMutation, useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
@@ -10,6 +11,7 @@ import { Calendar, Trash2, Plus } from "lucide-react"
 import { toast } from "sonner"
 
 export function ExceptionsManager() {
+  const t = useTranslations("telehealth")
   const exceptions = useQuery(api.telehealthAvailability.getMyExceptions)
   const addException = useMutation(api.telehealthAvailability.addException)
   const removeException = useMutation(api.telehealthAvailability.removeException)
@@ -25,9 +27,9 @@ export function ExceptionsManager() {
       await addException({ date, reason: reason || undefined })
       setDate("")
       setReason("")
-      toast.success("Date blocked")
-    } catch (err: any) {
-      toast.error(err.message || "Failed to add exception")
+      toast.success(t("toast.dateBlocked"))
+    } catch {
+      toast.error(t("toast.blockFailed"))
     }
     setAdding(false)
   }
@@ -35,34 +37,35 @@ export function ExceptionsManager() {
   const handleRemove = async (exceptionId: any) => {
     try {
       await removeException({ exceptionId })
-      toast.success("Date unblocked")
-    } catch (err: any) {
-      toast.error(err.message || "Failed to remove exception")
+      toast.success(t("toast.dateUnblocked"))
+    } catch {
+      toast.error(t("toast.unblockFailed"))
     }
   }
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Blocked Dates</CardTitle>
+        <CardTitle>{t("blockedDates.title")}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex items-center gap-3">
           <Input
             type="date"
+            aria-label={t("blockedDates.date")}
             value={date}
             onChange={(e) => setDate(e.target.value)}
             className="w-44"
           />
           <Input
-            placeholder="Reason (optional)"
+            placeholder={t("blockedDates.reasonPlaceholder")}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             className="flex-1"
           />
           <Button onClick={handleAdd} disabled={!date || adding} size="sm">
             <Plus className="h-4 w-4 mr-1" />
-            Block
+            {t("blockedDates.block")}
           </Button>
         </div>
 
@@ -79,7 +82,7 @@ export function ExceptionsManager() {
                     <Calendar className="h-4 w-4 text-muted-foreground" />
                     <span className="font-medium">{exc.date}</span>
                     {exc.reason && (
-                      <span className="text-muted-foreground">— {exc.reason}</span>
+                      <span className="text-muted-foreground">{exc.reason}</span>
                     )}
                   </div>
                   <Button
@@ -87,6 +90,7 @@ export function ExceptionsManager() {
                     size="icon"
                     onClick={() => handleRemove(exc._id)}
                     className="h-8 w-8 text-destructive"
+                    aria-label={t("blockedDates.unblock", { date: exc.date })}
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>
@@ -94,7 +98,7 @@ export function ExceptionsManager() {
               ))}
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">No blocked dates.</p>
+          <p className="text-sm text-muted-foreground">{t("blockedDates.empty")}</p>
         )}
       </CardContent>
     </Card>

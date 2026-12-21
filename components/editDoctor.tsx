@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from "next-intl"
 import { FieldError, useForm } from 'react-hook-form';
 import * as yup from "yup";
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -9,14 +10,79 @@ import BeatLoader  from 'react-spinners/BeatLoader';
 import { refresh } from '@/app/actions';
 import toast from 'react-hot-toast';
 
+// Stored value = IANA zone name. Labels are translated at render.
+const TIMEZONE_GROUPS = [
+  {
+    labelKey: "americas",
+    zones: [
+      { value: "America/Port-au-Prince", labelKey: "portAuPrince" },
+      { value: "America/New_York", labelKey: "newYork" },
+      { value: "America/Chicago", labelKey: "chicago" },
+      { value: "America/Denver", labelKey: "denver" },
+      { value: "America/Los_Angeles", labelKey: "losAngeles" },
+      { value: "America/Mexico_City", labelKey: "mexicoCity" },
+      { value: "America/Bogota", labelKey: "bogota" },
+      { value: "America/Lima", labelKey: "lima" },
+      { value: "America/Santiago", labelKey: "santiago" },
+      { value: "America/Argentina/Buenos_Aires", labelKey: "buenosAires" },
+      { value: "America/Sao_Paulo", labelKey: "saoPaulo" },
+      { value: "America/Santo_Domingo", labelKey: "santoDomingo" },
+      { value: "America/Jamaica", labelKey: "jamaica" },
+      { value: "America/Havana", labelKey: "havana" },
+      { value: "America/Martinique", labelKey: "martinique" },
+      { value: "America/Guadeloupe", labelKey: "guadeloupe" },
+    ],
+  },
+  {
+    labelKey: "africa",
+    zones: [
+      { value: "Africa/Lagos", labelKey: "lagos" },
+      { value: "Africa/Accra", labelKey: "accra" },
+      { value: "Africa/Nairobi", labelKey: "nairobi" },
+      { value: "Africa/Johannesburg", labelKey: "johannesburg" },
+      { value: "Africa/Cairo", labelKey: "cairo" },
+      { value: "Africa/Casablanca", labelKey: "casablanca" },
+      { value: "Africa/Dakar", labelKey: "dakar" },
+      { value: "Africa/Abidjan", labelKey: "abidjan" },
+      { value: "Africa/Douala", labelKey: "douala" },
+      { value: "Africa/Kinshasa", labelKey: "kinshasa" },
+      { value: "Africa/Addis_Ababa", labelKey: "addisAbaba" },
+      { value: "Africa/Dar_es_Salaam", labelKey: "darEsSalaam" },
+      { value: "Africa/Kampala", labelKey: "kampala" },
+      { value: "Africa/Kigali", labelKey: "kigali" },
+    ],
+  },
+  {
+    labelKey: "europe",
+    zones: [
+      { value: "Europe/Paris", labelKey: "paris" },
+      { value: "Europe/London", labelKey: "london" },
+      { value: "Europe/Brussels", labelKey: "brussels" },
+      { value: "Europe/Zurich", labelKey: "zurich" },
+      { value: "Europe/Berlin", labelKey: "berlin" },
+    ],
+  },
+  {
+    labelKey: "other",
+    zones: [
+      { value: "Asia/Dubai", labelKey: "dubai" },
+      { value: "Asia/Kolkata", labelKey: "kolkata" },
+      { value: "Pacific/Honolulu", labelKey: "honolulu" },
+    ],
+  },
+] as const
+
+type TimezoneOption = (typeof TIMEZONE_GROUPS)[number]["zones"][number]
 
 const EditDoctor = ({doctor, detectedTimezone}: {doctor: any, detectedTimezone?: string}) => {
+  const t = useTranslations("profile")
+  const tCommon = useTranslations("common")
   const schema = yup.object({
-    firstname: yup.string().required("Please enter your first name"),
-    lastname:  yup.string().required("Please enter your last name"),
-    email: yup.string().email('Invalid email').required("Please enter your email"),
-    phone: yup.string().required("Please enter your last name"),
-    spec: yup.string().required("Please enter your specialty"),
+    firstname: yup.string().required(t("edit.validation.firstname")),
+    lastname:  yup.string().required(t("edit.validation.lastname")),
+    email: yup.string().email(t("edit.validation.emailInvalid")).required(t("edit.validation.email")),
+    phone: yup.string().required(t("edit.validation.phone")),
+    spec: yup.string().required(t("edit.validation.spec")),
     address:yup.string(),
     timezone: yup.string(),
   }).required();
@@ -57,36 +123,33 @@ const EditDoctor = ({doctor, detectedTimezone}: {doctor: any, detectedTimezone?:
         body: JSON.stringify(body)
       })
 
-      const data = await res.json()
-
       if (!res.ok) {
-        const errorMessage = data?.error?.message || 'Failed to update profile'
-        toast.error(errorMessage)
+        toast.error(t("edit.toast.updateFailed"))
         setLoading(false)
         return
       }
 
-      toast.success('Profile updated successfully')
+      toast.success(t("edit.toast.updated"))
       setLoading(false)
       // Revalidate cache and navigate
       await refresh(['/user/profile', '/user/edit-profile'])
       router.push('/user/profile')
     } catch (err: any) {
       console.error('Error submitting form:', err)
-      toast.error(err?.message || 'An error occurred')
+      toast.error(t("edit.toast.error"))
       setLoading(false)
     }
   }
 
   return (
     <div className="flex flex-col w-full items-center">
-      <p className=' text-2xl text-primary font-bold'>Edit Profile</p>
+      <p className=' text-2xl text-primary font-bold'>{t("edit.title")}</p>
       <form className="flex flex-col mt-8 w-2/3 text-sm" onSubmit={handleSubmit(onSubmit)}>
         <div className="grid gap-x-8 gap-y-4 grid-cols-2 mt-4">
           <label className="flex flex-col mb-4 h-16">
-            <span className="font-medium">First name</span>
+            <span className="font-medium">{t("edit.firstname")}</span>
             <input
-              placeholder="John"
+              placeholder={t("edit.firstnamePlaceholder")}
               className="placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full py-2 px-4 border-none"
               type="text"
               {...register('firstname')}
@@ -94,9 +157,9 @@ const EditDoctor = ({doctor, detectedTimezone}: {doctor: any, detectedTimezone?:
             <p className='px-4 pt-1 text-sm text-red-600'>{errors?.firstname?.message?.toString()}</p>
           </label>
           <label className="flex flex-col mb-4 h-16">
-            <span className="font-medium">Last name</span>
+            <span className="font-medium">{t("edit.lastname")}</span>
             <input
-              placeholder="Doe"
+              placeholder={t("edit.lastnamePlaceholder")}
               className="placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full py-2 px-4 border-none"
               type="text"
               {...register('lastname')}
@@ -104,7 +167,7 @@ const EditDoctor = ({doctor, detectedTimezone}: {doctor: any, detectedTimezone?:
             <p className='px-4 pt-1 text-sm text-red-600'>{errors.lastname?.message?.toString()}</p>
           </label>
           <label className="flex flex-col mb-4 h-16">
-            <span className="font-medium">Phone</span>
+            <span className="font-medium">{t("edit.phone")}</span>
             <input
               placeholder="+50937000000"
               className="placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full py-2 px-4 border-none"
@@ -114,7 +177,7 @@ const EditDoctor = ({doctor, detectedTimezone}: {doctor: any, detectedTimezone?:
             <p className='px-4 pt-1 text-sm text-red-600'>{errors.phone?.message?.toString()}</p>
           </label>
           <label className="flex flex-col mb-4 h-16">
-            <span className="font-medium">Email</span>
+            <span className="font-medium">{t("edit.email")}</span>
             <input
               placeholder="johndoe@example.com"
               className="placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full py-2 px-4 border-none"
@@ -124,9 +187,9 @@ const EditDoctor = ({doctor, detectedTimezone}: {doctor: any, detectedTimezone?:
             <p className='px-4 pt-1 text-sm text-red-600'>{errors.email?.message?.toString()}</p>
           </label>
           <label className="flex flex-col mb-4 h-16">
-            <span className="font-medium">Specialty</span>
+            <span className="font-medium">{t("edit.specialty")}</span>
             <input
-              placeholder="Pediatrician"
+              placeholder={t("edit.specialtyPlaceholder")}
               className="placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full py-2 px-4 border-none"
               type="text"
               {...register('spec')}
@@ -134,9 +197,9 @@ const EditDoctor = ({doctor, detectedTimezone}: {doctor: any, detectedTimezone?:
             <p className='px-4 pt-1 text-sm text-red-600'>{errors.spec?.message?.toString()}</p>
           </label>
           <label className="flex flex-col mb-4 h-16">
-            <span className="font-medium">Address</span>
+            <span className="font-medium">{t("edit.address")}</span>
             <input
-              placeholder="13, rue des beaux arts, Paris"
+              placeholder={t("edit.addressPlaceholder")}
               className="placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full py-2 px-4 border-none"
               type="text"
               {...register('address')}
@@ -144,57 +207,20 @@ const EditDoctor = ({doctor, detectedTimezone}: {doctor: any, detectedTimezone?:
             <p className='px-4 pt-1 text-sm text-red-600'>{errors.address?.message?.toString()}</p>
           </label>
           <label className="flex flex-col mb-4 h-16">
-            <span className="font-medium">Timezone</span>
+            <span className="font-medium">{t("edit.timezone")}</span>
             <select
               className="placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full py-2 px-4 border-none"
               {...register('timezone')}
             >
-              <optgroup label="Americas">
-                <option value="America/Port-au-Prince">Haiti (Port-au-Prince)</option>
-                <option value="America/New_York">US Eastern (New York)</option>
-                <option value="America/Chicago">US Central (Chicago)</option>
-                <option value="America/Denver">US Mountain (Denver)</option>
-                <option value="America/Los_Angeles">US Pacific (Los Angeles)</option>
-                <option value="America/Mexico_City">Mexico (Mexico City)</option>
-                <option value="America/Bogota">Colombia (Bogota)</option>
-                <option value="America/Lima">Peru (Lima)</option>
-                <option value="America/Santiago">Chile (Santiago)</option>
-                <option value="America/Argentina/Buenos_Aires">Argentina (Buenos Aires)</option>
-                <option value="America/Sao_Paulo">Brazil (São Paulo)</option>
-                <option value="America/Santo_Domingo">Dominican Republic (Santo Domingo)</option>
-                <option value="America/Jamaica">Jamaica (Kingston)</option>
-                <option value="America/Havana">Cuba (Havana)</option>
-                <option value="America/Martinique">Martinique</option>
-                <option value="America/Guadeloupe">Guadeloupe</option>
-              </optgroup>
-              <optgroup label="Africa">
-                <option value="Africa/Lagos">Nigeria (Lagos) / WAT</option>
-                <option value="Africa/Accra">Ghana (Accra) / GMT</option>
-                <option value="Africa/Nairobi">Kenya (Nairobi) / EAT</option>
-                <option value="Africa/Johannesburg">South Africa (Johannesburg)</option>
-                <option value="Africa/Cairo">Egypt (Cairo)</option>
-                <option value="Africa/Casablanca">Morocco (Casablanca)</option>
-                <option value="Africa/Dakar">Senegal (Dakar)</option>
-                <option value="Africa/Abidjan">Ivory Coast (Abidjan)</option>
-                <option value="Africa/Douala">Cameroon (Douala)</option>
-                <option value="Africa/Kinshasa">DR Congo (Kinshasa)</option>
-                <option value="Africa/Addis_Ababa">Ethiopia (Addis Ababa)</option>
-                <option value="Africa/Dar_es_Salaam">Tanzania (Dar es Salaam)</option>
-                <option value="Africa/Kampala">Uganda (Kampala)</option>
-                <option value="Africa/Kigali">Rwanda (Kigali)</option>
-              </optgroup>
-              <optgroup label="Europe">
-                <option value="Europe/Paris">France (Paris)</option>
-                <option value="Europe/London">UK (London)</option>
-                <option value="Europe/Brussels">Belgium (Brussels)</option>
-                <option value="Europe/Zurich">Switzerland (Zurich)</option>
-                <option value="Europe/Berlin">Germany (Berlin)</option>
-              </optgroup>
-              <optgroup label="Other">
-                <option value="Asia/Dubai">UAE (Dubai)</option>
-                <option value="Asia/Kolkata">India (Kolkata)</option>
-                <option value="Pacific/Honolulu">Hawaii (Honolulu)</option>
-              </optgroup>
+              {TIMEZONE_GROUPS.map((group) => (
+                <optgroup key={group.labelKey} label={t(`edit.timezoneGroups.${group.labelKey}`)}>
+                  {(group.zones as readonly TimezoneOption[]).map((zone) => (
+                    <option key={zone.value} value={zone.value}>
+                      {t(`timezones.${zone.labelKey}`)}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
             </select>
             <p className='px-4 pt-1 text-sm text-red-600'>{errors.timezone?.message?.toString()}</p>
           </label>
@@ -207,11 +233,11 @@ const EditDoctor = ({doctor, detectedTimezone}: {doctor: any, detectedTimezone?:
               <BeatLoader
                 color={color}
                 size={10}
-                aria-label="Loading Spinner"
+                aria-label={tCommon("loading")}
                 data-testid="loader"
               />
               :
-                "Submit"
+                tCommon("submit")
           }
         </button>
       </form>

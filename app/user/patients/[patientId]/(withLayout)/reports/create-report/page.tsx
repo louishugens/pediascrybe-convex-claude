@@ -6,6 +6,7 @@ import { ArrowUturnLeftIcon } from "@heroicons/react/24/outline";
 import { fetchAuthQuery } from "@/lib/auth-server";
 import { api } from "@/convex/_generated/api";
 import { Doc, Id } from "@/convex/_generated/dataModel";
+import { getTranslations } from "next-intl/server";
 
 type Params = Promise<{ patientId: string }>
 
@@ -34,7 +35,8 @@ async function CreateReportContainer({ params }: { params: Params }) {
   ]);
 
   if (!patient) {
-    return <div>Patient not found</div>;
+    const t = await getTranslations("reports");
+    return <div>{t("patientNotFound")}</div>;
   }
   
   return (

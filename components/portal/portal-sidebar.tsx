@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import * as React from "react"
 import {
   LayoutDashboard,
@@ -48,41 +49,42 @@ import { ChevronsUpDown, LogOut } from "lucide-react"
 
 const navItems = [
   {
-    title: "Dashboard",
+    titleKey: "dashboard",
     url: "/portal",
     icon: LayoutDashboard,
   },
   {
-    title: "My Children",
+    titleKey: "children",
     url: "/portal/children",
     icon: Users,
   },
   {
-    title: "Notifications",
+    titleKey: "notifications",
     url: "/portal/notifications",
     icon: Bell,
   },
   {
-    title: "Settings",
+    titleKey: "settings",
     url: "/portal/settings",
     icon: Settings,
   },
-]
+] as const
 
 const telehealthItems = [
   {
-    title: "Book Appointment",
+    titleKey: "bookAppointment",
     url: "/portal/telehealth/book",
     icon: CalendarPlus,
   },
   {
-    title: "My Appointments",
+    titleKey: "myAppointments",
     url: "/portal/telehealth/appointments",
     icon: Video,
   },
-]
+] as const
 
 export function PortalSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const t = useTranslations("portal")
   const pathname = usePathname()
   const router = useRouter()
   const { isMobile } = useSidebar()
@@ -108,7 +110,7 @@ export function PortalSidebar({ ...props }: React.ComponentProps<typeof Sidebar>
       .slice(0, 2)
   }
 
-  const displayName = user?.name || user?.email || "User"
+  const displayName = user?.name || user?.email || t("fallbackName")
   const email = user?.email || ""
   const avatar = user?.image || ""
 
@@ -133,13 +135,13 @@ export function PortalSidebar({ ...props }: React.ComponentProps<typeof Sidebar>
                     Pediascrybe
                   </span>
                   <span className="truncate text-xs text-muted-foreground">
-                    Parent Portal
+                    {t("parentPortal")}
                   </span>
                 </div>
                 {isPremium && (
                   <Badge variant="secondary" className="text-[10px] px-1.5 py-0 gap-1 bg-primary/10 text-primary border-primary/20">
                     <Sparkles className="h-2.5 w-2.5" />
-                    AI
+                    {t("sidebar.aiBadge")}
                   </Badge>
                 )}
               </Link>
@@ -149,7 +151,7 @@ export function PortalSidebar({ ...props }: React.ComponentProps<typeof Sidebar>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Navigation</SidebarGroupLabel>
+          <SidebarGroupLabel>{t("sidebar.navigation")}</SidebarGroupLabel>
           <SidebarMenu>
             {navItems.map((item) => {
               const isActive =
@@ -158,16 +160,16 @@ export function PortalSidebar({ ...props }: React.ComponentProps<typeof Sidebar>
                   : pathname?.startsWith(item.url)
 
               return (
-                <SidebarMenuItem key={item.title}>
+                <SidebarMenuItem key={item.titleKey}>
                   <SidebarMenuButton
                     asChild
-                    tooltip={item.title}
+                    tooltip={t(`sidebar.${item.titleKey}`)}
                     isActive={isActive}
                   >
                     <Link href={item.url as any}>
                       <item.icon />
-                      <span>{item.title}</span>
-                      {item.title === "Notifications" && unreadCount && unreadCount > 0 ? (
+                      <span>{t(`sidebar.${item.titleKey}`)}</span>
+                      {item.titleKey === "notifications" && unreadCount && unreadCount > 0 ? (
                         <Badge variant="destructive" className="ml-auto text-xs px-1.5 py-0.5 min-w-5 text-center">
                           {unreadCount > 99 ? "99+" : unreadCount}
                         </Badge>
@@ -181,20 +183,20 @@ export function PortalSidebar({ ...props }: React.ComponentProps<typeof Sidebar>
         </SidebarGroup>
         {/* Telehealth Section */}
         <SidebarGroup>
-          <SidebarGroupLabel>Telehealth</SidebarGroupLabel>
+          <SidebarGroupLabel>{t("sidebar.telehealth")}</SidebarGroupLabel>
           <SidebarMenu>
             {telehealthItems.map((item) => {
               const isActive = pathname?.startsWith(item.url)
               return (
-                <SidebarMenuItem key={item.title}>
+                <SidebarMenuItem key={item.titleKey}>
                   <SidebarMenuButton
                     asChild
-                    tooltip={item.title}
+                    tooltip={t(`sidebar.${item.titleKey}`)}
                     isActive={isActive}
                   >
                     <Link href={item.url as any}>
                       <item.icon />
-                      <span>{item.title}</span>
+                      <span>{t(`sidebar.${item.titleKey}`)}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -249,13 +251,13 @@ export function PortalSidebar({ ...props }: React.ComponentProps<typeof Sidebar>
                 <DropdownMenuItem asChild>
                   <Link href="/portal/settings">
                     <Settings className="mr-2 h-4 w-4" />
-                    Settings
+                    {t("sidebar.settings")}
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleLogout}>
                   <LogOut className="mr-2 h-4 w-4" />
-                  Log out
+                  {t("sidebar.logout")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

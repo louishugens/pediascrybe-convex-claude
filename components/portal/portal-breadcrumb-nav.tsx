@@ -1,11 +1,13 @@
 "use client"
 
+import { useTranslations } from "next-intl"
+import { useLocaleFormat } from "@/hooks/use-locale-format"
 import { usePathname } from "next/navigation"
 import React from "react"
+import type { Messages } from "next-intl"
 import { useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import { Id } from "@/convex/_generated/dataModel"
-import { format } from "date-fns"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -15,8 +17,11 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
 
+type BreadcrumbKey = keyof Messages["portal"]["breadcrumb"]
+
 interface BreadcrumbData {
   label: string
+  labelKey?: BreadcrumbKey
   href: string
   patientId?: string
   appointmentId?: string
@@ -28,7 +33,7 @@ function getBreadcrumbs(pathname: string): BreadcrumbData[] {
   const segments = pathname.split("/").filter(Boolean)
   const breadcrumbs: BreadcrumbData[] = []
 
-  breadcrumbs.push({ label: "Portal", href: "/portal" })
+  breadcrumbs.push({ label: "Portal", labelKey: "portal", href: "/portal" })
 
   if (segments.length > 1) {
     for (let i = 1; i < segments.length; i++) {
@@ -68,8 +73,15 @@ function getBreadcrumbs(pathname: string): BreadcrumbData[] {
           .join(" ")
       }
 
+      // "appointments" under a child is the visit list; under telehealth it is
+      // the list of scheduled video appointments.
+      const labelKey = (
+        segment === "appointments" && !segments.includes("telehealth") ? "visits" : segment
+      ) as BreadcrumbKey
+
       breadcrumbs.push({
         label,
+        ...(!isPatientId && !isAppointmentId && !isTelehealthId ? { labelKey } : {}),
         href,
         ...(isPatientId ? { patientId: segment } : {}),
         ...(isAppointmentId ? { appointmentId: segment, appointmentPatientId } : {}),
@@ -88,6 +100,8 @@ function DynamicBreadcrumbItem({
   crumb: BreadcrumbData
   isLast: boolean
 }) {
+  const t = useTranslations("portal.breadcrumb")
+  const { formatDate } = useLocaleFormat()
   const patient = useQuery(
     api.portal.getPatientDetails,
     crumb.patientId ? { patientId: crumb.patientId as Id<"patients"> } : "skip"
@@ -109,11 +123,13 @@ function DynamicBreadcrumbItem({
     crumb.telehealthAppointmentId ? { id: crumb.telehealthAppointmentId as Id<"telehealthAppointments"> } : "skip"
   )
 
-  let displayLabel = crumb.label
+  // Segments without a translation keep the text built from the URL.
+  let displayLabel =
+    crumb.labelKey && t.has(crumb.labelKey) ? t(crumb.labelKey) : crumb.label
   if (crumb.patientId && patient) {
     displayLabel = `${patient.firstname} ${patient.lastname}`
   } else if (crumb.appointmentId && appointment) {
-    displayLabel = format(new Date(appointment.startDate), "MMM d, yyyy")
+    displayLabel = formatDate(appointment.startDate, "PP")
   } else if (crumb.telehealthAppointmentId && telehealthApt) {
     // Patient sees doctor name with Dr. prefix
     const name = telehealthApt.doctorName

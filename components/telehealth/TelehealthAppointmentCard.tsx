@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { TelehealthStatusBadge } from "./TelehealthStatusBadge"
 import { PaymentStatusBadge } from "./PaymentStatusBadge"
@@ -26,6 +27,7 @@ interface TelehealthAppointmentCardProps {
 }
 
 export function TelehealthAppointmentCard({ appointment, role, actions }: TelehealthAppointmentCardProps) {
+  const t = useTranslations("telehealth")
   return (
     <Card>
       <CardHeader className="pb-3">
@@ -63,19 +65,23 @@ export function TelehealthAppointmentCard({ appointment, role, actions }: Telehe
 
         {appointment.motif && (
           <p className="text-sm text-muted-foreground">
-            <strong>Reason:</strong> {appointment.motif}
+            <strong>{t("card.reason")}</strong> {appointment.motif}
           </p>
         )}
 
         {appointment.status === "rescheduled" && appointment.proposedDate && (
           <div className="rounded-md bg-blue-50 p-3 text-sm text-blue-700">
-            <strong>Proposed new time:</strong> {appointment.proposedDate} at {appointment.proposedStartTime} - {appointment.proposedEndTime}
+            <strong>{t("card.proposedTime")}</strong> {t("card.proposedTimeValue", {
+              date: appointment.proposedDate,
+              start: appointment.proposedStartTime ?? "",
+              end: appointment.proposedEndTime ?? "",
+            })}
           </div>
         )}
 
         {appointment.notes && (
           <p className="text-sm text-muted-foreground">
-            <strong>Notes:</strong> {appointment.notes}
+            <strong>{t("card.notes")}</strong> {appointment.notes}
           </p>
         )}
 

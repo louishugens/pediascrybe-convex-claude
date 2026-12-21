@@ -1,5 +1,6 @@
 'use client'
 import {useState} from 'react'
+import { useTranslations } from 'next-intl'
 import { X, FileIcon, VideoIcon } from 'lucide-react'
 import Image from 'next/image'
 import { BeatLoader } from 'react-spinners'
@@ -11,6 +12,8 @@ import { useRouter } from 'next/navigation'
 
 const UploadedFile = ({file}) => {
 
+  const t = useTranslations('appointments.upload')
+  const tCommon = useTranslations('common')
   const [loading, setLoading] = useState(false)
   let [color, setColor] = useState("#22C55E")
   const router = useRouter()  
@@ -29,7 +32,8 @@ const UploadedFile = ({file}) => {
       router.refresh()
     }
     catch(err){
-      toast.error(err instanceof Error ? err.message : 'Failed to delete file')
+      console.error(err)
+      toast.error(t('deleteFailed'))
       setLoading(false)
     }
   }
@@ -52,6 +56,7 @@ return(
           />
           <button
             onClick={deleteFile}
+            aria-label={tCommon('delete')}
             className="bg-red-500 text-white p-1 rounded-full absolute -top-2 -right-2 shadow-sm"
             type="button"
           >
@@ -64,7 +69,7 @@ return(
               <BeatLoader
                 color={color}
                 size={8}
-                aria-label="Loading Spinner"
+                aria-label={tCommon('loading')}
                 data-testid="loader"
                 className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
               />
@@ -78,6 +83,7 @@ return(
           <VideoIcon className="h-20 w-20 fill-muted stroke-primary stroke-1" />
           <button
             onClick={deleteFile}
+            aria-label={tCommon('delete')}
             className="bg-red-500 text-white p-1 rounded-full absolute -top-2 -right-2 shadow-sm"
             type="button"
           >
@@ -100,6 +106,7 @@ return(
           <p className="text-primary text-sm font-bold absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">PDF</p>
           <button
             onClick={deleteFile}
+            aria-label={tCommon('delete')}
             className="bg-red-500 text-white p-1 rounded-full absolute -top-2 -right-2 shadow-sm"
             type="button"
           >
@@ -111,7 +118,7 @@ return(
               <BeatLoader
                 color={color}
                 size={8}
-                aria-label="Loading Spinner"
+                aria-label={tCommon('loading')}
                 data-testid="loader"
                 className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
               />

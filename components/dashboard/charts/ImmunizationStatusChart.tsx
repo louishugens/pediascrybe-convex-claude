@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslations } from "next-intl"
 import { Label, Pie, PieChart } from "recharts"
 import {
   ChartConfig,
@@ -15,13 +16,14 @@ interface ImmunizationStatusProps {
 }
 
 export function ImmunizationStatusChart({ counts }: ImmunizationStatusProps) {
+  const t = useTranslations("dashboard.charts")
   const calculateImmunizationStatus = () => {
     const { completed, partial, pending } = counts
 
     return [
-      { status: "Completed", count: completed, fill: "var(--primary)" },
-      { status: "Partial", count: partial, fill: "color-mix(in oklch, var(--primary) 60%, transparent)" },
-      { status: "Pending", count: pending, fill: "color-mix(in oklch, var(--primary) 30%, transparent)" }
+      { status: t("completed"), count: completed, fill: "var(--primary)" },
+      { status: t("partial"), count: partial, fill: "color-mix(in oklch, var(--primary) 60%, transparent)" },
+      { status: t("pending"), count: pending, fill: "color-mix(in oklch, var(--primary) 30%, transparent)" }
     ]
   }
 
@@ -32,18 +34,18 @@ export function ImmunizationStatusChart({ counts }: ImmunizationStatusProps) {
 
   const chartConfig = {
     count: {
-      label: "Patients",
+      label: t("patients"),
     },
     completed: {
-      label: "Completed",
+      label: t("completed"),
       color: "var(--primary)",
     },
     partial: {
-      label: "Partial",
+      label: t("partial"),
       color: "color-mix(in oklch, var(--primary) 60%, transparent)",
     },
     pending: {
-      label: "Pending",
+      label: t("pending"),
       color: "color-mix(in oklch, var(--primary) 30%, transparent)",
     },
   } satisfies ChartConfig
@@ -87,7 +89,7 @@ export function ImmunizationStatusChart({ counts }: ImmunizationStatusProps) {
                       y={(viewBox.cy || 0) + 24}
                       className="fill-muted-foreground"
                     >
-                      Total
+                      {t("total")}
                     </tspan>
                   </text>
                 )

@@ -1,7 +1,8 @@
 "use client"
 
+import { useTranslations } from "next-intl"
+import { useLocaleFormat } from "@/hooks/use-locale-format"
 import Link from "next/link"
-import { format, isThisYear } from "date-fns"
 import { Calendar, FileText, Pill, FlaskConical, ChevronRight } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 
@@ -20,11 +21,13 @@ interface AppointmentTimelineProps {
 }
 
 export function AppointmentTimeline({ appointments, patientId }: AppointmentTimelineProps) {
+  const t = useTranslations("portal")
+  const { formatDate } = useLocaleFormat()
   if (appointments.length === 0) {
     return (
       <div className="text-center py-12 text-muted-foreground">
         <Calendar className="h-10 w-10 mx-auto mb-3 opacity-50" />
-        <p>No appointments recorded yet.</p>
+        <p>{t("visits.empty")}</p>
       </div>
     )
   }
@@ -32,7 +35,7 @@ export function AppointmentTimeline({ appointments, patientId }: AppointmentTime
   // Group by year-month
   const grouped = appointments.reduce<Record<string, Appointment[]>>((acc, apt) => {
     const date = new Date(apt.startDate)
-    const key = format(date, "MMMM yyyy")
+    const key = formatDate(date, "LLLL yyyy")
     if (!acc[key]) acc[key] = []
     acc[key].push(apt)
     return acc
@@ -52,16 +55,16 @@ export function AppointmentTimeline({ appointments, patientId }: AppointmentTime
                 <div className="group flex items-center gap-3 rounded-lg border border-border/50 bg-card/50 p-4 hover:border-primary/20 hover:shadow-sm transition-all">
                   <div className="shrink-0 w-12 text-center">
                     <p className="text-lg font-bold text-foreground">
-                      {format(new Date(apt.startDate), "d")}
+                      {formatDate(apt.startDate, "d")}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {format(new Date(apt.startDate), "EEE")}
+                      {formatDate(apt.startDate, "EEE")}
                     </p>
                   </div>
 
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-foreground truncate">
-                      {apt.motif || "General Visit"}
+                      {apt.motif || t("visits.generalVisit")}
                     </p>
                     {apt.findings && (
                       <p className="text-xs text-muted-foreground truncate mt-0.5">
@@ -72,13 +75,13 @@ export function AppointmentTimeline({ appointments, patientId }: AppointmentTime
                       {apt.prescriptions && apt.prescriptions.length > 0 && (
                         <Badge variant="secondary" className="text-xs gap-1">
                           <Pill className="h-3 w-3" />
-                          Prescription
+                          {t("visits.prescription")}
                         </Badge>
                       )}
                       {apt.labOrders && apt.labOrders.length > 0 && (
                         <Badge variant="secondary" className="text-xs gap-1">
                           <FlaskConical className="h-3 w-3" />
-                          Lab Exams
+                          {t("visits.labExams")}
                         </Badge>
                       )}
                     </div>

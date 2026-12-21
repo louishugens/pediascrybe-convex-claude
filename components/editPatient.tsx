@@ -2,13 +2,14 @@
 import Link from 'next/link'
 import { useForm } from 'react-hook-form';
 import { useRouter } from 'next/navigation';
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
+import { useLocaleFormat } from "@/hooks/use-locale-format";
 import BeatLoader from 'react-spinners/BeatLoader';
 import * as z from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Button } from "@/components/ui/button"
 import { CalendarIcon, ArrowLeft } from "lucide-react"
-import { format } from "date-fns"
 import { cn } from "@/lib/utils"
 import {
   Form,
@@ -49,24 +50,29 @@ const EditPatient = ({patient, doctorId}) => {
   //   phone: yup.string()
   // }).required();
 
-  const schema = z.object({
-    firstname: z.string().min(1, { message: "Please enter patient's first name" }),
-    lastname: z.string().min(1, { message: "Please enter patient's last name" }),
+  const t = useTranslations("patients.form")
+  const tSex = useTranslations("patients.sex")
+  const tCommon = useTranslations("common")
+  const { formatDate } = useLocaleFormat()
+
+  const schema = useMemo(() => z.object({
+    firstname: z.string().min(1, { message: t("validation.firstName") }),
+    lastname: z.string().min(1, { message: t("validation.lastName") }),
     email: z.union([
-      z.email({ message: 'Please enter a valid email address.' }),
+      z.email({ message: t("validation.email") }),
       z.literal('')
     ]).optional(),
-    birthdate: z.date({ message: "Please enter patient's birth date" }),
-    birthWeight: z.number().positive("Birth weight must be positive").max(10, "Birth weight looks too high (enter kg, e.g. 3.2)").optional(),
+    birthdate: z.date({ message: t("validation.birthDate") }),
+    birthWeight: z.number().positive(t("validation.birthWeightPositive")).max(10, t("validation.birthWeightMax")).optional(),
     mothername: z.string().optional(),
-    sex: z.string().min(1, { message: "Please select patient's sex" }),
+    sex: z.string().min(1, { message: t("validation.sex") }),
     religion: z.string().optional(),
     phone: z.string().optional(),
     allergies: z.string().optional(),
     history: z.string().optional(),
     bloodtype: z.string().optional(),
     electrophoresis: z.string().optional(),
-  })
+  }), [t])
 
   type FormValues = z.infer<typeof schema>
   
@@ -100,7 +106,7 @@ const EditPatient = ({patient, doctorId}) => {
 
   const onSubmit = async (values) => {
     // Check subscription before proceeding
-    if (!requireSubscription("update patients")) return;
+    if (!requireSubscription("updatePatients")) return;
     
     setLoading(true)
  
@@ -135,7 +141,7 @@ const EditPatient = ({patient, doctorId}) => {
       <Card>
         <CardHeader>
           <div className="flex justify-between items-center">
-            <CardTitle className="text-xl text-primary font-bold">Edit Patient Information</CardTitle>
+            <CardTitle className="text-xl text-primary font-bold">{t("editTitle")}</CardTitle>
             <Button variant="outline" size="icon" asChild>
               <Link href={`/user/patients/${patient._id}`}>
                 <ArrowLeft className="h-4 w-4" />
@@ -152,9 +158,9 @@ const EditPatient = ({patient, doctorId}) => {
                 name="firstname"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>First Name</FormLabel>
+                    <FormLabel>{t("firstName")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="John" {...field} />
+                      <Input placeholder={t("firstNamePlaceholder")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -165,9 +171,9 @@ const EditPatient = ({patient, doctorId}) => {
                 name="lastname"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Last Name</FormLabel>
+                    <FormLabel>{t("lastName")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Doe" {...field} />
+                      <Input placeholder={t("lastNamePlaceholder")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -178,9 +184,9 @@ const EditPatient = ({patient, doctorId}) => {
                 name="mothername"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Mother&apos;s Name</FormLabel>
+                    <FormLabel>{t("motherName")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Jane Doe" {...field} />
+                      <Input placeholder={t("motherNamePlaceholder")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -191,7 +197,7 @@ const EditPatient = ({patient, doctorId}) => {
                 name="phone"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Phone</FormLabel>
+                    <FormLabel>{t("phone")}</FormLabel>
                     <FormControl>
                       <Input placeholder="+50937000000" {...field} />
                     </FormControl>
@@ -204,7 +210,7 @@ const EditPatient = ({patient, doctorId}) => {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
+                    <FormLabel>{t("email")}</FormLabel>
                     <FormControl>
                       <Input 
                         placeholder="jdoe@gmail.com" 
@@ -221,16 +227,16 @@ const EditPatient = ({patient, doctorId}) => {
                 name='sex'
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Sex</FormLabel>
+                    <FormLabel>{t("sex")}</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select the patient's sex" />
+                          <SelectValue placeholder={t("sexPlaceholder")} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="male">male</SelectItem>
-                        <SelectItem value="female">female</SelectItem>
+                        <SelectItem value="male">{tSex("male")}</SelectItem>
+                        <SelectItem value="female">{tSex("female")}</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -242,9 +248,9 @@ const EditPatient = ({patient, doctorId}) => {
                 name="religion"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Religion</FormLabel>
+                    <FormLabel>{t("religion")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Catholic" {...field} />
+                      <Input placeholder={t("religionPlaceholder")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -255,7 +261,7 @@ const EditPatient = ({patient, doctorId}) => {
                 name="birthdate"
                 render={({ field }) => (
                   <FormItem className='flex flex-col gap-y-1'>
-                    <FormLabel>Birth Date</FormLabel>
+                    <FormLabel>{t("birthDate")}</FormLabel>
                     {/* <FormControl>
                       <Input type="date" {...field} />
                     </FormControl> */}
@@ -270,9 +276,9 @@ const EditPatient = ({patient, doctorId}) => {
                             )}
                           >
                             {field.value ? (
-                              format(field.value, "PPP")
+                              formatDate(field.value, "PPP")
                             ) : (
-                              <span>Pick a date</span>
+                              <span>{t("pickDate")}</span>
                             )}
                             <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                           </Button>
@@ -302,14 +308,14 @@ const EditPatient = ({patient, doctorId}) => {
                 name="birthWeight"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Birth Weight (kg)</FormLabel>
+                    <FormLabel>{t("birthWeight")}</FormLabel>
                     <FormControl>
                       <Input
                         type="number"
                         inputMode="decimal"
                         min={0}
                         step="any"
-                        placeholder="e.g. 3.2"
+                        placeholder={t("birthWeightPlaceholder")}
                         value={field.value ?? ""}
                         onChange={(e) => {
                           const n = e.target.valueAsNumber;
@@ -329,9 +335,9 @@ const EditPatient = ({patient, doctorId}) => {
                 name="allergies"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Allergies</FormLabel>
+                    <FormLabel>{t("allergies")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Allergies" {...field} />
+                      <Input placeholder={t("allergies")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -343,12 +349,12 @@ const EditPatient = ({patient, doctorId}) => {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      Blood Type
+                      {t("bloodType")}
                       </FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select the patient's blood type" />
+                          <SelectValue placeholder={t("bloodTypePlaceholder")} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
@@ -371,10 +377,10 @@ const EditPatient = ({patient, doctorId}) => {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      Electrophoresis
+                      {t("electrophoresis")}
                     </FormLabel>
                     <FormControl>
-                      <Input placeholder="Electrophoresis" {...field} />
+                      <Input placeholder={t("electrophoresis")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -386,10 +392,10 @@ const EditPatient = ({patient, doctorId}) => {
                 name="history"
                 render={({ field }) => (
                   <FormItem className="md:col-span-2">
-                    <FormLabel>History</FormLabel>
+                    <FormLabel>{t("history")}</FormLabel>
                     <FormControl>
                       <Textarea 
-                        placeholder="Medical history" 
+                        placeholder={t("historyPlaceholder")} 
                         className="min-h-[120px] resize-none"
                         {...field} 
                       />
@@ -406,9 +412,9 @@ const EditPatient = ({patient, doctorId}) => {
                   className="w-full max-w-md bg-primary hover:bg-primary/80 text-lg font-semibold py-3 rounded-full"
                 >
                   {loading ? (
-                    <BeatLoader color="#ffffff" size={10} aria-label="Loading Spinner" />
+                    <BeatLoader color="#ffffff" size={10} aria-label={tCommon("loading")} />
                   ) : (
-                    "Save Changes"
+                    t("submitEdit")
                   )}
                 </Button>
               </div>

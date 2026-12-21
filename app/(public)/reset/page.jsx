@@ -5,17 +5,21 @@ import { useForm } from 'react-hook-form';
 import * as yup from "yup";
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import BeatLoader from 'react-spinners/BeatLoader';
 import { authClient } from '@/lib/auth-client';
+import { authErrorKey } from '../auth-error';
 import { toast } from 'sonner';
 import { KeyRound, Mail, ArrowRight, ArrowLeft, CheckCircle } from 'lucide-react';
 
 export default function ResetPage() {
+  const t = useTranslations('auth')
+  const tCommon = useTranslations('common')
   const [loading, setLoading] = useState(false);
   const [emailSent, setEmailSent] = useState(false)
 
   const schema = yup.object({
-    email: yup.string().email('Invalid email').required('Please enter your email'),
+    email: yup.string().email(t('validation.invalidEmail')).required(t('validation.emailRequired')),
   }).required();
 
   const {
@@ -37,14 +41,15 @@ export default function ResetPage() {
     })
 
     if (error) {
-      toast.error(error.message || 'Failed to send reset email')
+      const errorKey = authErrorKey(error)
+      toast.error(errorKey ? t(`errors.${errorKey}`) : error.message || t('reset.failed'))
       setLoading(false)
       return
     }
 
     setEmailSent(true)
     setLoading(false)
-    toast.success('Reset email sent! Please check your inbox.')
+    toast.success(t('reset.sentToast'))
   }
 
   return (
@@ -58,7 +63,7 @@ export default function ResetPage() {
             className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-8"
           >
             <ArrowLeft className="w-4 h-4" />
-            Back to login
+            {t('reset.backToLogin')}
           </Link>
 
           {/* Header */}
@@ -67,10 +72,10 @@ export default function ResetPage() {
               <KeyRound className="w-7 h-7 text-primary" />
             </div>
             <h1 className="text-3xl font-bold text-foreground mb-2">
-              Reset password
+              {t('reset.title')}
             </h1>
             <p className="text-muted-foreground">
-              Enter your email and we&apos;ll send you a link to reset your password.
+              {t('reset.subtitle')}
             </p>
           </div>
 
@@ -82,33 +87,33 @@ export default function ResetPage() {
                     <CheckCircle className="w-5 h-5 text-primary" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-foreground mb-1">Check your email</h3>
+                    <h3 className="font-semibold text-foreground mb-1">{t('reset.sentTitle')}</h3>
                     <p className="text-sm text-muted-foreground">
-                      We&apos;ve sent you a password reset link. Click the link in the email to reset your password.
+                      {t('reset.sentBody')}
                     </p>
                   </div>
                 </div>
               </div>
               <div className="text-center">
                 <p className="text-sm text-muted-foreground mb-4">
-                  Didn&apos;t receive the email?
+                  {t('emailNotReceived')}
                 </p>
                 <button 
                   onClick={() => setEmailSent(false)}
                   className="text-primary font-medium hover:underline"
                 >
-                  Try again
+                  {tCommon('tryAgain')}
                 </button>
               </div>
             </div>
           ) : (
             <form className="flex flex-col gap-5" onSubmit={handleSubmit(onSubmit)}>
               <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground">Email address</label>
+                <label className="text-sm font-medium text-foreground">{t('fields.emailAddress')}</label>
                 <div className="relative">
                   <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                   <input 
-                    placeholder="you@example.com" 
+                    placeholder={t('fields.emailPlaceholder')} 
                     className="w-full pl-12 pr-4 py-3 rounded-xl border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" 
                     type="email" 
                     {...register('email')}
@@ -126,7 +131,7 @@ export default function ResetPage() {
                   <BeatLoader color="#ffffff" size={10} />
                 ) : (
                   <>
-                    Send Reset Link
+                    {t('reset.submit')}
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                   </>
                 )}
@@ -136,9 +141,9 @@ export default function ResetPage() {
 
           {/* Footer */}
           <p className="text-center mt-8 text-sm text-muted-foreground">
-            Remember your password?{' '}
+            {t('rememberPassword')}{' '}
             <Link href="/" className="text-primary font-semibold hover:underline">
-              Sign in
+              {t('signInLink')}
             </Link>
           </p>
         </div>
@@ -159,7 +164,7 @@ export default function ResetPage() {
             <div className="relative w-64 h-64 rounded-3xl overflow-hidden shadow-2xl border-4 border-white/50">
               <Image
                 src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=500&h=500&fit=crop&crop=face"
-                alt="Doctor"
+                alt={t('doctorAlt')}
                 fill
                 className="object-cover"
                 unoptimized
@@ -175,9 +180,9 @@ export default function ResetPage() {
 
           {/* Text */}
           <div className="text-center max-w-xs">
-            <h3 className="text-xl font-bold text-foreground mb-2">Secure & Quick</h3>
+            <h3 className="text-xl font-bold text-foreground mb-2">{t('reset.asideTitle')}</h3>
             <p className="text-muted-foreground text-sm">
-              Your account security is our priority. Reset your password securely in just a few steps.
+              {t('reset.asideBody')}
             </p>
           </div>
         </div>

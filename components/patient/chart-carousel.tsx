@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -27,69 +28,61 @@ interface Patient {
   birthdate?: number;
 }
 
-interface ChartConfig {
-  type: string;
-  title: string;
-  ylabel: string;
-  xlabel: string;
-  yUnit: string;
-  xUnit: string;
-  mesure: string;
-  path: string;
-}
-
-const chartConfigs: ChartConfig[] = [
+// Text is stored as message keys of the "charts" namespace and translated at
+// render. A null xUnitKey means the unit is a symbol (xUnit), not a word.
+const chartConfigs = [
   {
     type: 'wfa',
-    title: 'Weight for Age',
-    ylabel: 'Weight (kg)',
-    xlabel: 'Age (days)',
+    titleKey: 'title.wfa',
+    ylabelKey: 'axis.weight',
+    xlabelKey: 'axis.ageDays',
     yUnit: 'kg',
-    xUnit: 'days',
+    xUnitKey: 'unit.days',
     mesure: 'age',
     path: '',
   },
   {
     type: 'hfa',
-    title: 'Height for Age',
-    ylabel: 'Height (cm)',
-    xlabel: 'Age (days)',
+    titleKey: 'title.hfa',
+    ylabelKey: 'axis.height',
+    xlabelKey: 'axis.ageDays',
     yUnit: 'cm',
-    xUnit: 'days',
+    xUnitKey: 'unit.days',
     mesure: 'age',
     path: '/hfa',
   },
   {
     type: 'wfl',
-    title: 'Weight for Length',
-    ylabel: 'Weight (kg)',
-    xlabel: 'Length (cm)',
+    titleKey: 'title.wfl',
+    ylabelKey: 'axis.weight',
+    xlabelKey: 'axis.length',
     yUnit: 'kg',
+    xUnitKey: null,
     xUnit: 'cm',
     mesure: 'length',
     path: '/wfl',
   },
   {
     type: 'bfa',
-    title: 'BMI for Age',
-    ylabel: 'BMI (kg/m²)',
-    xlabel: 'Age (days)',
+    titleKey: 'title.bfa',
+    ylabelKey: 'axis.bmi',
+    xlabelKey: 'axis.ageDays',
     yUnit: 'kg/m²',
-    xUnit: 'days',
+    xUnitKey: 'unit.days',
     mesure: 'age',
     path: '/bfa',
   },
   {
     type: 'hcfa',
-    title: 'Head Circumference',
-    ylabel: 'Head Circ. (cm)',
-    xlabel: 'Age (days)',
+    titleKey: 'title.headCircumference',
+    ylabelKey: 'axis.headShort',
+    xlabelKey: 'axis.ageDays',
     yUnit: 'cm',
-    xUnit: 'days',
+    xUnitKey: 'unit.days',
     mesure: 'age',
     path: '/hcfa',
   },
-];
+] as const;
 
 interface AllChartData {
   wfa: ChartData[];
@@ -107,6 +100,7 @@ interface ChartCarouselProps {
 
 // Inline chart loader component
 function ChartLoader() {
+  const t = useTranslations('charts');
   return (
     <div className="relative h-[350px] rounded-xl bg-linear-to-br from-muted/30 via-muted/20 to-muted/10 border border-border/50 overflow-hidden">
       {/* Grid pattern overlay */}
@@ -185,7 +179,7 @@ function ChartLoader() {
             />
           </div>
           <p className="text-sm text-muted-foreground/70 font-medium">
-            Loading chart
+            {t('carousel.loading')}
           </p>
         </div>
       </div>
@@ -194,11 +188,13 @@ function ChartLoader() {
 }
 
 export default function ChartCarousel({ patient, patientId, allChartData }: ChartCarouselProps) {
+  const t = useTranslations('charts');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(0);
   const [isPending, startTransition] = useTransition();
 
   const currentChart = chartConfigs[currentIndex];
+  const currentTitle = t(currentChart.titleKey);
 
   const goToNext = () => {
     setDirection(1);
@@ -270,7 +266,7 @@ export default function ChartCarousel({ patient, patientId, allChartData }: Char
                     transition={{ duration: 0.2 }}
                     className="font-semibold text-foreground"
                   >
-                    {currentChart.title}
+                    {currentTitle}
                   </motion.h3>
                 </AnimatePresence>
               </div>
@@ -316,13 +312,13 @@ export default function ChartCarousel({ patient, patientId, allChartData }: Char
                     {showRealChart ? (
                       <ChartPreview
                         type={currentChart.type}
-                        title={currentChart.title}
-                        ylabel={currentChart.ylabel}
-                        xlabel={currentChart.xlabel}
+                        title={currentTitle}
+                        ylabel={t(currentChart.ylabelKey)}
+                        xlabel={t(currentChart.xlabelKey)}
                         name={patient.firstname ?? 'patient'}
                         data={currentChartData}
                         mesure={currentChart.mesure}
-                        xUnit={currentChart.xUnit}
+                        xUnit={currentChart.xUnitKey ? t(currentChart.xUnitKey) : currentChart.xUnit}
                         yUnit={currentChart.yUnit}
                       />
                     ) : (
@@ -330,13 +326,13 @@ export default function ChartCarousel({ patient, patientId, allChartData }: Char
                         <div className="w-16 h-16 rounded-full bg-muted/50 flex items-center justify-center mb-4">
                           <span className="text-2xl">📊</span>
                         </div>
-                        <h4 className="font-medium text-foreground mb-2">{currentChart.title}</h4>
+                        <h4 className="font-medium text-foreground mb-2">{currentTitle}</h4>
                         <p className="text-sm text-muted-foreground mb-4">
-                          No data available for this chart type yet.
+                          {t('carousel.noData')}
                         </p>
                         <Button asChild variant="outline" size="sm">
                           <Link href={`/user/patients/${patientId}/charts${currentChart.path}`}>
-                            View Full Chart
+                            {t('carousel.viewFull')}
                             <ExternalLink className="h-4 w-4 ml-2" />
                           </Link>
                         </Button>
@@ -373,7 +369,7 @@ export default function ChartCarousel({ patient, patientId, allChartData }: Char
               
               <Button asChild variant="outline" size="sm">
                 <Link href={`/user/patients/${patientId}/charts`}>
-                  View All Charts
+                  {t('carousel.viewAll')}
                   <ExternalLink className="h-4 w-4 ml-2" />
                 </Link>
               </Button>

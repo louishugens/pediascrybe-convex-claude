@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { useMutation } from "convex/react"
 import { api } from "@/convex/_generated/api"
@@ -15,6 +16,8 @@ interface FileUploadPortalProps {
 }
 
 export function FileUploadPortal({ patientId, onUploadComplete }: FileUploadPortalProps) {
+  const t = useTranslations("portal")
+  const tCommon = useTranslations("common")
   const [uploading, setUploading] = useState(false)
   const [description, setDescription] = useState("")
   const uploadFile = useMutation(api.portal.uploadPatientFile)
@@ -27,13 +30,13 @@ export function FileUploadPortal({ patientId, onUploadComplete }: FileUploadPort
     const isImage = file.type.startsWith("image/")
     const isPdf = file.type === "application/pdf"
     if (!isImage && !isPdf) {
-      toast.error("Only images and PDF files are supported")
+      toast.error(t("uploads.toast.unsupportedType"))
       return
     }
 
     // Validate file size (10MB max)
     if (file.size > 10 * 1024 * 1024) {
-      toast.error("File size must be less than 10MB")
+      toast.error(t("uploads.toast.tooLarge"))
       return
     }
 
@@ -53,13 +56,13 @@ export function FileUploadPortal({ patientId, onUploadComplete }: FileUploadPort
           description: description || undefined,
         })
 
-        toast.success("File uploaded successfully")
+        toast.success(t("uploads.toast.uploaded"))
         setDescription("")
         onUploadComplete?.()
       }
       reader.readAsDataURL(file)
-    } catch (error: any) {
-      toast.error(error.message || "Failed to upload file")
+    } catch {
+      toast.error(t("uploads.toast.uploadFailed"))
     } finally {
       setUploading(false)
     }
@@ -68,12 +71,13 @@ export function FileUploadPortal({ patientId, onUploadComplete }: FileUploadPort
   return (
     <div className="space-y-3">
       <div className="space-y-2">
-        <label className="text-sm font-medium">Description (optional)</label>
+        <label htmlFor="portal-upload-description" className="text-sm font-medium">{t("uploads.descriptionLabel")}</label>
         <input
+          id="portal-upload-description"
           type="text"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="e.g., Symptom photo, Lab results..."
+          placeholder={t("uploads.descriptionPlaceholder")}
           className="w-full px-4 py-2 rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm"
         />
       </div>
@@ -87,13 +91,13 @@ export function FileUploadPortal({ patientId, onUploadComplete }: FileUploadPort
           disabled={uploading}
         />
         {uploading ? (
-          <Spinner />
+          <Spinner aria-label={tCommon("loading")} />
         ) : (
           <>
             <Upload className="h-8 w-8 text-muted-foreground" />
             <div className="text-center">
-              <p className="text-sm font-medium">Click to upload</p>
-              <p className="text-xs text-muted-foreground">Images or PDF files, max 10MB</p>
+              <p className="text-sm font-medium">{t("uploads.clickToUpload")}</p>
+              <p className="text-xs text-muted-foreground">{t("uploads.fileHint")}</p>
             </div>
           </>
         )}

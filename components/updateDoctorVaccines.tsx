@@ -1,6 +1,8 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
+import { useTranslations } from 'next-intl'
+import { useDoseLabels } from '@/components/patient/use-dose-labels'
 import { Doc } from '@/convex/_generated/dataModel'
 import { useForm, useFieldArray } from 'react-hook-form'
 
@@ -22,11 +24,11 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 
 // Define the schema for our form
-const formSchema = z.object({
+const makeFormSchema = (nameRequired: string) => z.object({
   vaccines: z.array(
     z.object({
       id: z.string(),
-      name: z.string().min(1, 'Vaccine name is required'),
+      name: z.string().min(1, nameRequired),
       description: z.string().nullish(),
       doctorId: z.string(),
       doses: z.array(
@@ -43,7 +45,7 @@ const formSchema = z.object({
   ),
 })
 
-type FormValues = z.infer<typeof formSchema>
+type FormValues = z.infer<ReturnType<typeof makeFormSchema>>
 
 export default function UpdateDoctorVaccines({
   doctorVaccines,
@@ -54,6 +56,10 @@ export default function UpdateDoctorVaccines({
   referenceVaccines: (Doc<"vaccinReferences"> & { doses: Doc<"vaccinReferenceDoses">[] })[]
   doctorId: string
 }) {
+  const t = useTranslations('vaccines.profile')
+  const tCommon = useTranslations('common')
+  const { typeInline } = useDoseLabels()
+  const formSchema = useMemo(() => makeFormSchema(t('nameRequired')), [t])
   const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
   // console.log('doctorVaccines', doctorVaccines)
@@ -195,9 +201,9 @@ export default function UpdateDoctorVaccines({
     })
 
     if (vaccinesNotYetAdded.length > 0) {
-      toast.success(`Added ${vaccinesNotYetAdded.length} vaccine${vaccinesNotYetAdded.length > 1 ? 's' : ''}`)
+      toast.success(t('added', { count: vaccinesNotYetAdded.length }))
     } else {
-      toast.info('All reference vaccines are already added')
+      toast.info(t('allAdded'))
     }
   }
 
@@ -231,14 +237,14 @@ export default function UpdateDoctorVaccines({
           })),
         }));
       await updateVaccines(updatedVaccines);
-      toast.success('Vaccines updated successfully')
+      toast.success(t('updated'))
       router.push('/user/profile')
     } catch (error) {
       if (error.success) {
-        toast.success('Vaccines updated successfully')
+        toast.success(t('updated'))
         router.push('/user/profile')
       } else {
-        toast.error(error.error)
+        toast.error(t('updateFailed'))
       }
     } finally {
       setIsLoading(false)
@@ -251,8 +257,8 @@ export default function UpdateDoctorVaccines({
     <div className="mx-auto">
       <div className="flex justify-between items-center mb-4">
         <div className="space-y-2">
-          <h1 className='text-2xl font-bold'>Add Vaccines</h1>
-        <p className='text-sm text-muted-foreground'>Add the vaccines you want track on your account. Below is a list of vaccines recommended by the World Health Organization and the CDC that you can select to track. When selected, you will be able to modify the details of each vaccine. You can also add your own custom vaccines.</p>
+          <h1 className='text-2xl font-bold'>{t('title')}</h1>
+        <p className='text-sm text-muted-foreground'>{t('description')}</p>
         </div>
         <Button
           type="button"
@@ -261,18 +267,18 @@ export default function UpdateDoctorVaccines({
           className="w-96"
         >
           <PlusCircle className="mr-2 h-4 w-4" />
-          Add New Vaccine
+          {t('addNew')}
         </Button>
       </div>
       <div className="mb-6 px-4 space-y-2">
-        <Label htmlFor="referenceVaccine">Add from reference vaccines</Label>
+        <Label htmlFor="referenceVaccine">{t('fromReference')}</Label>
         <Select onValueChange={handleReferenceVaccineSelection}>
           <SelectTrigger id="referenceVaccine">
-            <SelectValue placeholder="Select a reference vaccine" />
+            <SelectValue placeholder={t('selectReference')} />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="add-all" className="font-semibold">
-              Add All
+              {t('addAll')}
             </SelectItem>
             {referenceVaccines.map((vaccine) => (
               <SelectItem
@@ -324,18 +330,18 @@ export default function UpdateDoctorVaccines({
                     name={`vaccines.${index}.name`}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className='font-semibold'>Vaccine Name</FormLabel>
+                        <FormLabel className='font-semibold'>{t('vaccineName')}</FormLabel>
                         <FormControl>
                           <Input {...field} />
                         </FormControl>
                       </FormItem>
                     )}
                   />
-                  <h2 className="text-sm font-medium mt-6">Doses</h2>
+                  <h2 className="text-sm font-medium mt-6">{t('doses')}</h2>
                   {field.doses.map((dose, doseIndex) => (
                     <div key={dose.id} className=" space-y-2 mt-4">
                       <div className="flex items-center justify-between">
-                        <h4 className="text-sm font-medium">Dose</h4>
+                        <h4 className="text-sm font-medium">{t('dose')}</h4>
                         <Button
                           type="button"
                           variant="ghost"
@@ -351,17 +357,17 @@ export default function UpdateDoctorVaccines({
                         name={`vaccines.${index}.doses.${doseIndex}.doseType`}
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className='font-semibold'>Dose Type <span className='text-muted-foreground text-sm font-normal'>(Regular, Booster, or Annual)</span></FormLabel>
+                            <FormLabel className='font-semibold'>{t('doseType')} <span className='text-muted-foreground text-sm font-normal'>{t('doseTypeHint')}</span></FormLabel>
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
                               <FormControl>
                                 <SelectTrigger>
-                                  <SelectValue placeholder="Select the dose type" />
+                                  <SelectValue placeholder={t('selectDoseType')} />
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent>
                                {DoseTypeValues.map((type) => (
                                 <SelectItem key={type} value={type}>
-                                  {type}
+                                  {typeInline(type)}
                                 </SelectItem>
                                ))}
                               </SelectContent>
@@ -374,7 +380,7 @@ export default function UpdateDoctorVaccines({
                         name={`vaccines.${index}.doses.${doseIndex}.doseCount`}
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className='font-semibold'>Dose Count <span className='text-muted-foreground text-sm font-normal'>(1 is the first dose or unique dose, 2 is the second dose, etc.)</span></FormLabel>
+                            <FormLabel className='font-semibold'>{t('doseCount')} <span className='text-muted-foreground text-sm font-normal'>{t('doseCountHint')}</span></FormLabel>
                             <FormControl>
                               <Input 
                                 type="number" 
@@ -391,7 +397,7 @@ export default function UpdateDoctorVaccines({
                         name={`vaccines.${index}.doses.${doseIndex}.maxAge`}
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className='font-semibold'>Max Age <span className='text-muted-foreground text-sm font-normal'>(Max age in months to receive the dose, 0 is at birth)</span></FormLabel>
+                            <FormLabel className='font-semibold'>{t('maxAge')} <span className='text-muted-foreground text-sm font-normal'>{t('maxAgeHint')}</span></FormLabel>
                             <FormControl>
                               {/* <Input type="number" {...field} onChange={(e) => field.onChange(parseInt(e.target.value))} /> */}
                               <Input 
@@ -414,14 +420,14 @@ export default function UpdateDoctorVaccines({
                     className="mt-4 rounded-full"
                   >
                     <PlusCircle className="mr-2 h-4 w-4" />
-                    Add New Dose
+                    {t('addDose')}
                   </Button>
                 </CardContent>
               )}
             </Card>
           ))}
           <Button type="submit" disabled={isLoading} className="w-fit">
-            {isLoading ? 'Saving...' : 'Save Changes'}
+            {isLoading ? tCommon('saving') : t('saveChanges')}
           </Button>
         </form>
       </Form>

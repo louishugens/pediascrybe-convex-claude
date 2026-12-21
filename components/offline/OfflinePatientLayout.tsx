@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from "next-intl"
 import { useEffect, useState, useMemo, type ReactNode } from 'react'
 import { WifiOff } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -27,6 +28,7 @@ export function OfflinePatientLayout({
   patientId,
   children,
 }: OfflinePatientLayoutProps) {
+  const t = useTranslations("offline")
   const [patient, setPatient] = useState<CachedPatient | null>(null)
   const [vaccines, setVaccines] = useState<CachedVaccin[]>([])
   const [records, setRecords] = useState<CachedVaccinationRecord[]>([])
@@ -83,7 +85,7 @@ export function OfflinePatientLayout({
               variant="outline"
               className="text-xs gap-1 text-amber-600 border-amber-300"
             >
-              <WifiOff className="h-3 w-3" /> Offline
+              <WifiOff className="h-3 w-3" /> {t("offline")}
             </Badge>
           </div>
 

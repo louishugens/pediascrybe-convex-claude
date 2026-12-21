@@ -3,6 +3,7 @@ import { differenceInDays } from 'date-fns'
 import { fetchAuthQuery } from '@/lib/auth-server'
 import { api } from '@/convex/_generated/api'
 import { Id } from '@/convex/_generated/dataModel'
+import { getTranslations } from 'next-intl/server'
 
 interface ChartData {
   p03?: number[];
@@ -16,6 +17,7 @@ type Params = Promise<{ patientId: string }>
 
 const HCFAChart = async ({ params }: { params: Params }) => {
   const { patientId } = await params;
+  const t = await getTranslations("charts");
 
   const patientData = await fetchAuthQuery(api.charts.getPatientChartData, { 
     patientId: patientId as Id<"patients">,
@@ -23,7 +25,7 @@ const HCFAChart = async ({ params }: { params: Params }) => {
   });
   
   if (!patientData) {
-    return <div>Patient not found</div>;
+    return <div>{t("patientNotFound")}</div>;
   }
   
   const { patient, appointments } = patientData;
@@ -80,7 +82,7 @@ const HCFAChart = async ({ params }: { params: Params }) => {
   const data = referenceData ? formatReferenceData(referenceData as ChartData, formatted) : null;
   
   return (
-    <Chart patient={patient} type="hcfa" title="Head Circumference for Age" ylabel="HC (in cm)" xlabel="Age (in days)" name={patient?.firstname} data={data} yUnit={'cm'} xUnit={'days'} showTitle={true} mesure={'age'}/>
+    <Chart patient={patient} type="hcfa" title={t("title.hcfa")} ylabel={t("axis.headAbbrIn")} xlabel={t("axis.ageInDays")} name={patient?.firstname} data={data} yUnit={'cm'} xUnit={t("unit.days")} showTitle={true} mesure={'age'}/>
   )
 }
 

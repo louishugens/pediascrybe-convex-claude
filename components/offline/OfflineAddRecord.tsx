@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from "next-intl"
 import { useEffect, useState } from 'react'
 import { offlineDb } from '@/lib/offline/db'
 import AddAppointment from '@/components/add-appointment'
@@ -12,6 +13,7 @@ interface OfflineAddRecordProps {
 }
 
 export function OfflineAddRecord({ patientId }: OfflineAddRecordProps) {
+  const t = useTranslations("offline")
   const [patient, setPatient] = useState<CachedPatient | null>(null)
   const [doctor, setDoctor] = useState<CachedDoctor | null>(null)
   const [services, setServices] = useState<CachedService[]>([])
@@ -39,7 +41,7 @@ export function OfflineAddRecord({ patientId }: OfflineAddRecordProps) {
   if (!patient || !doctor) {
     return (
       <div className="text-center py-12 text-muted-foreground">
-        <p>Required data not found in offline cache.</p>
+        <p>{t("notFound.requiredData")}</p>
       </div>
     )
   }

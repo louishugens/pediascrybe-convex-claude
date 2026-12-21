@@ -6,12 +6,15 @@ import * as yup from "yup";
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, Suspense } from "react";
+import { useTranslations } from "next-intl";
 import BeatLoader from 'react-spinners/BeatLoader';
 import { authClient } from '@/lib/auth-client';
+import { authErrorKey } from '../../auth-error';
 import { toast } from 'sonner';
 import { Lock, ArrowRight, CheckCircle, ShieldCheck, Eye, EyeOff } from 'lucide-react';
 
 function ResetPasswordForm() {
+  const t = useTranslations('auth')
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
   
@@ -24,10 +27,10 @@ function ResetPasswordForm() {
   const router = useRouter()
 
   const schema = yup.object({
-    password: yup.string().min(8, 'Password must be at least 8 characters').required('Please enter your password'),
+    password: yup.string().min(8, t('validation.passwordMin8')).required(t('validation.passwordRequired')),
     confirmPassword: yup.string()
-      .oneOf([yup.ref('password'), null], 'Passwords must match')
-      .required('Please confirm your password'),
+      .oneOf([yup.ref('password'), null], t('validation.passwordsMatch'))
+      .required(t('validation.confirmRequired')),
   }).required();
 
   const {
@@ -42,7 +45,7 @@ function ResetPasswordForm() {
 
   const handleReset = async (values) => {
     if (!token) {
-      setErrorMsg('Invalid reset link. Please request a new password reset.')
+      setErrorMsg(t('newPassword.invalidLinkError'))
       return
     }
 
@@ -55,15 +58,17 @@ function ResetPasswordForm() {
     })
 
     if (error) {
-      setErrorMsg(error.message || 'Failed to reset password')
-      toast.error(error.message || 'Failed to reset password')
+      const errorKey = authErrorKey(error)
+      const message = errorKey ? t(`errors.${errorKey}`) : error.message || t('newPassword.failed')
+      setErrorMsg(message)
+      toast.error(message)
       setLoading(false)
       return
     }
 
     setResetSuccess(true)
     setLoading(false)
-    toast.success('Password reset successfully!')
+    toast.success(t('newPassword.successToast'))
     
     setTimeout(() => {
       router.push('/')
@@ -76,15 +81,15 @@ function ResetPasswordForm() {
         <div className="w-16 h-16 rounded-2xl bg-destructive/10 flex items-center justify-center mx-auto mb-6">
           <ShieldCheck className="w-8 h-8 text-destructive" />
         </div>
-        <h3 className="text-xl font-bold text-foreground mb-2">Invalid Reset Link</h3>
+        <h3 className="text-xl font-bold text-foreground mb-2">{t('newPassword.invalidLinkTitle')}</h3>
         <p className="text-muted-foreground mb-6">
-          This password reset link is invalid or has expired.
+          {t('newPassword.invalidLinkBody')}
         </p>
         <Link 
           href="/reset" 
           className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all"
         >
-          Request New Link
+          {t('newPassword.requestNewLink')}
           <ArrowRight className="w-4 h-4" />
         </Link>
       </div>
@@ -97,12 +102,12 @@ function ResetPasswordForm() {
         <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-6">
           <CheckCircle className="w-8 h-8 text-primary" />
         </div>
-        <h3 className="text-xl font-bold text-foreground mb-2">Password Reset!</h3>
+        <h3 className="text-xl font-bold text-foreground mb-2">{t('newPassword.successTitle')}</h3>
         <p className="text-muted-foreground mb-2">
-          Your password has been reset successfully.
+          {t('newPassword.successBody')}
         </p>
         <p className="text-sm text-muted-foreground">
-          Redirecting to login...
+          {t('newPassword.redirecting')}
         </p>
       </div>
     )
@@ -111,11 +116,11 @@ function ResetPasswordForm() {
   return (
     <form className="flex flex-col gap-5" onSubmit={handleSubmit(onSubmit)}>
       <div className="space-y-2">
-        <label className="text-sm font-medium text-foreground">New Password</label>
+        <label className="text-sm font-medium text-foreground">{t('fields.newPassword')}</label>
         <div className="relative">
           <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
           <input 
-            placeholder="Min. 8 characters" 
+            placeholder={t('fields.newPasswordPlaceholder')} 
             className="w-full pl-12 pr-12 py-3 rounded-xl border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" 
             type={showPassword ? "text" : "password"} 
             {...register('password')}
@@ -132,11 +137,11 @@ function ResetPasswordForm() {
       </div>
 
       <div className="space-y-2">
-        <label className="text-sm font-medium text-foreground">Confirm Password</label>
+        <label className="text-sm font-medium text-foreground">{t('fields.confirmPassword')}</label>
         <div className="relative">
           <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
           <input 
-            placeholder="Confirm your password" 
+            placeholder={t('fields.confirmPasswordPlaceholder')} 
             className="w-full pl-12 pr-12 py-3 rounded-xl border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" 
             type={showConfirmPassword ? "text" : "password"} 
             {...register('confirmPassword')}
@@ -167,7 +172,7 @@ function ResetPasswordForm() {
           <BeatLoader color="#ffffff" size={10} />
         ) : (
           <>
-            Reset Password
+            {t('newPassword.submit')}
             <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
           </>
         )}
@@ -177,6 +182,7 @@ function ResetPasswordForm() {
 }
 
 export default function ResetPasswordPage() {
+  const t = useTranslations('auth')
   return (
     <div className="min-h-screen flex">
       {/* Left Side - Form */}
@@ -188,10 +194,10 @@ export default function ResetPasswordPage() {
               <Lock className="w-7 h-7 text-primary" />
             </div>
             <h1 className="text-3xl font-bold text-foreground mb-2">
-              Create new password
+              {t('newPassword.title')}
             </h1>
             <p className="text-muted-foreground">
-              Your new password must be at least 8 characters long.
+              {t('newPassword.subtitle')}
             </p>
           </div>
 
@@ -205,9 +211,9 @@ export default function ResetPasswordPage() {
 
           {/* Footer */}
           <p className="text-center mt-8 text-sm text-muted-foreground">
-            Remember your password?{' '}
+            {t('rememberPassword')}{' '}
             <Link href="/" className="text-primary font-semibold hover:underline">
-              Sign in
+              {t('signInLink')}
             </Link>
           </p>
         </div>
@@ -228,7 +234,7 @@ export default function ResetPasswordPage() {
             <div className="relative w-64 h-64 rounded-3xl overflow-hidden shadow-2xl border-4 border-white/50">
               <Image
                 src="https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=500&h=500&fit=crop&crop=face"
-                alt="Doctor"
+                alt={t('doctorAlt')}
                 fill
                 className="object-cover"
                 unoptimized
@@ -244,9 +250,9 @@ export default function ResetPasswordPage() {
 
           {/* Text */}
           <div className="text-center max-w-xs">
-            <h3 className="text-xl font-bold text-foreground mb-2">Almost There!</h3>
+            <h3 className="text-xl font-bold text-foreground mb-2">{t('newPassword.asideTitle')}</h3>
             <p className="text-muted-foreground text-sm">
-              Create a strong password to keep your account secure. We recommend using a mix of letters, numbers, and symbols.
+              {t('newPassword.asideBody')}
             </p>
           </div>
         </div>

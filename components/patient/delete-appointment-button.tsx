@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { motion } from 'motion/react';
 import { Trash2, Loader2 } from 'lucide-react';
 import {
@@ -27,6 +28,8 @@ export default function DeleteAppointmentButton({
   appointmentId, 
   patientId 
 }: DeleteAppointmentButtonProps) {
+  const t = useTranslations('appointments.delete');
+  const tCommon = useTranslations('common');
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -35,13 +38,13 @@ export default function DeleteAppointmentButton({
     try {
       const res = await deleteAppointment(appointmentId, patientId);
       if (res.success) {
-        toast.success('Appointment deleted successfully');
+        toast.success(t('success'));
         setOpen(false);
       } else {
-        toast.error(res.error || 'Failed to delete appointment');
+        toast.error(t('failed'));
       }
     } catch {
-      toast.error('An error occurred while deleting');
+      toast.error(t('failed'));
     } finally {
       setLoading(false);
     }
@@ -58,15 +61,15 @@ export default function DeleteAppointmentButton({
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Delete Record</DialogTitle>
+          <DialogTitle>{t('title')}</DialogTitle>
           <DialogDescription>
-            Are you sure you want to delete this record? This action cannot be undone.
+            {t('description')}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="gap-2 sm:gap-2">
           <DialogClose asChild>
             <Button variant="outline" disabled={loading}>
-              Cancel
+              {tCommon('cancel')}
             </Button>
           </DialogClose>
           <Button 
@@ -79,7 +82,7 @@ export default function DeleteAppointmentButton({
             ) : (
               <Trash2 className="h-4 w-4 mr-2" />
             )}
-            Delete
+            {tCommon('delete')}
           </Button>
         </DialogFooter>
       </DialogContent>

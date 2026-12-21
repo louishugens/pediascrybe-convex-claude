@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import Link from "next/link"
 import { useParams, usePathname } from "next/navigation"
 import { useQuery } from "convex/react"
@@ -23,16 +24,18 @@ interface LayoutProps {
 }
 
 const navItems = [
-  { label: "Overview", href: "", icon: User },
-  { label: "Appointments", href: "/appointments", icon: Calendar },
-  { label: "Medications", href: "/medications", icon: Pill },
-  { label: "Labs", href: "/labs", icon: FlaskConical },
-  { label: "Vaccines", href: "/vaccines", icon: Syringe },
-  { label: "Growth", href: "/growth", icon: TrendingUp },
-  { label: "Uploads", href: "/uploads", icon: Upload },
-]
+  { labelKey: "overview", href: "", icon: User },
+  { labelKey: "visits", href: "/appointments", icon: Calendar },
+  { labelKey: "medications", href: "/medications", icon: Pill },
+  { labelKey: "labs", href: "/labs", icon: FlaskConical },
+  { labelKey: "vaccines", href: "/vaccines", icon: Syringe },
+  { labelKey: "growth", href: "/growth", icon: TrendingUp },
+  { labelKey: "uploads", href: "/uploads", icon: Upload },
+] as const
 
 export default function ChildLayout({ children }: LayoutProps) {
+  const t = useTranslations("portal")
+  const tCommon = useTranslations("common")
   const params = useParams()
   const pathname = usePathname()
   const patientId = params.patientId as string
@@ -53,7 +56,7 @@ export default function ChildLayout({ children }: LayoutProps) {
             <Skeleton className="h-8 w-48" />
           ) : (
             <h1 className="text-2xl font-bold text-foreground">
-              {patient ? `${patient.firstname} ${patient.lastname}` : "Loading..."}
+              {patient ? `${patient.firstname} ${patient.lastname}` : tCommon("loading")}
             </h1>
           )}
         </div>
@@ -70,7 +73,7 @@ export default function ChildLayout({ children }: LayoutProps) {
 
           return (
             <Link
-              key={item.label}
+              key={item.labelKey}
               href={href as any}
               className={cn(
                 "flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-lg transition-colors whitespace-nowrap",
@@ -80,7 +83,7 @@ export default function ChildLayout({ children }: LayoutProps) {
               )}
             >
               <item.icon className="h-4 w-4" />
-              {item.label}
+              {t(`childNav.${item.labelKey}`)}
             </Link>
           )
         })}

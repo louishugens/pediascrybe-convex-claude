@@ -1,6 +1,7 @@
 'use client'
 import { Loader2Icon, TrashIcon } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { deletePatient } from '@/app/actions'
 import { toast } from 'sonner'
 import { Button } from '../ui/button'
@@ -15,6 +16,8 @@ export default function DeletePatientButton({ patientId }: { patientId: Id<"pati
 }
 
 function DeletePatientDialog({ patientId }: { patientId: Id<"patients"> }) {
+  const t = useTranslations('patients.delete')
+  const tCommon = useTranslations('common')
   const router = useRouter()
   const [isDeleting, setIsDeleting] = useState(false)
   const [open, setOpen] = useState(false)
@@ -24,14 +27,14 @@ function DeletePatientDialog({ patientId }: { patientId: Id<"patients"> }) {
       <DialogTrigger asChild>
         <Button variant="destructive" size={null} className="px-4 py-1 bg-red-500 text-white rounded-full text-sm" >
           {isDeleting ? <Loader2Icon className="w-4 h-4 animate-spin" /> : <TrashIcon className="w-4 h-4" />}
-          Delete Patient
+          {t('title')}
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Delete Patient</DialogTitle>
+          <DialogTitle>{t('title')}</DialogTitle>
           <DialogDescription>
-            Are you sure you want to delete this patient?
+            {t('description')}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -39,7 +42,7 @@ function DeletePatientDialog({ patientId }: { patientId: Id<"patients"> }) {
             <Button variant="outline" onClick={() => {
               setIsDeleting(false)
             }} disabled={isDeleting}>
-              Cancel
+              {tCommon('cancel')}
             </Button>
           </DialogClose>
           <Button variant="destructive" onClick={async () => {
@@ -48,16 +51,16 @@ function DeletePatientDialog({ patientId }: { patientId: Id<"patients"> }) {
 
             if (res?.success) {
               setOpen(false)
-              toast.success('Patient deleted successfully')
+              toast.success(t('success'))
               router.refresh()
               router.push('/user/patients')
             } else {
-              toast.error(res?.error || 'Failed to delete patient')
+              toast.error(t('failed'))
               setIsDeleting(false)
             }
           }} disabled={isDeleting}>
             {isDeleting ? <Loader2Icon className="w-4 h-4 animate-spin" /> : <TrashIcon className="w-4 h-4" />}
-            Delete
+            {tCommon('delete')}
           </Button>
         </DialogFooter>
       </DialogContent>

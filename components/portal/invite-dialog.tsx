@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { useMutation, useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
@@ -25,6 +26,8 @@ interface InviteDialogProps {
 }
 
 export function InviteDialog({ patientId, patientEmail, patientName }: InviteDialogProps) {
+  const t = useTranslations("portal")
+  const tCommon = useTranslations("common")
   const [open, setOpen] = useState(false)
   const [email, setEmail] = useState(patientEmail || "")
   const [loading, setLoading] = useState(false)
@@ -34,18 +37,18 @@ export function InviteDialog({ patientId, patientEmail, patientName }: InviteDia
 
   const handleInvite = async () => {
     if (!email.trim()) {
-      toast.error("Please enter an email address")
+      toast.error(t("invite.toast.emailRequired"))
       return
     }
 
     setLoading(true)
     try {
       await createInvitation({ patientId, email: email.trim() })
-      toast.success(`Invitation sent to ${email}`)
+      toast.success(t("invite.toast.sent", { email }))
       setOpen(false)
       setEmail("")
-    } catch (error: any) {
-      toast.error(error.message || "Failed to send invitation")
+    } catch {
+      toast.error(t("invite.toast.failed"))
     } finally {
       setLoading(false)
     }
@@ -58,23 +61,22 @@ export function InviteDialog({ patientId, patientEmail, patientName }: InviteDia
         <DialogTrigger asChild>
           <Button variant="outline" size="sm" className="gap-2">
             <UserPlus className="h-4 w-4" />
-            Invite to Portal
+            {t("invite.action")}
           </Button>
         </DialogTrigger>
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Crown className="h-5 w-5 text-amber-500" />
-              Upgrade Required
+              {t("invite.upgradeTitle")}
             </DialogTitle>
             <DialogDescription>
-              The Parent Portal is available on Pro and Premium plans.
-              Upgrade your subscription to invite parents to view their child&apos;s health records.
+              {t("invite.upgradeDescription")}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>
-              Close
+              {tCommon("close")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -87,26 +89,26 @@ export function InviteDialog({ patientId, patientEmail, patientName }: InviteDia
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="gap-2">
           <UserPlus className="h-4 w-4" />
-          Invite to Portal
+          {t("invite.action")}
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Invite Parent to Portal</DialogTitle>
+          <DialogTitle>{t("invite.title")}</DialogTitle>
           <DialogDescription>
-            Send an invitation to {patientName}&apos;s parent or guardian.
-            They&apos;ll be able to view medical records, print prescriptions, and track vaccinations.
+            {t("invite.description", { name: patientName })}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-4">
           <div className="space-y-2">
-            <label className="text-sm font-medium">Parent Email</label>
+            <label htmlFor="invite-parent-email" className="text-sm font-medium">{t("invite.emailLabel")}</label>
             <input
+              id="invite-parent-email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="parent@example.com"
+              placeholder={t("invite.emailPlaceholder")}
               className="w-full px-4 py-2 rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm"
               onKeyDown={(e) => {
                 if (e.key === "Enter") handleInvite()
@@ -114,18 +116,17 @@ export function InviteDialog({ patientId, patientEmail, patientName }: InviteDia
             />
           </div>
           <p className="text-xs text-muted-foreground">
-            An email will be sent with a link to create an account and access the Parent Portal.
-            The invitation expires in 7 days.
+            {t("invite.note")}
           </p>
         </div>
 
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>
-            Cancel
+            {tCommon("cancel")}
           </Button>
           <Button onClick={handleInvite} disabled={loading} className="gap-2">
-            {loading ? <Spinner /> : <Send className="h-4 w-4" />}
-            Send Invitation
+            {loading ? <Spinner aria-label={tCommon("loading")} /> : <Send className="h-4 w-4" />}
+            {t("invite.submit")}
           </Button>
         </DialogFooter>
       </DialogContent>

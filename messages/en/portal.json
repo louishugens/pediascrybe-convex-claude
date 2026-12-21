@@ -1,1 +1,357 @@
-{}
+{
+  "parentPortal": "Parent Portal",
+  "fallbackName": "User",
+  "viewVisit": "Visit",
+  "vaccineProgress": "Vaccine Compliance",
+  "percent": "{value}%",
+  "sex": {
+    "male": "Male",
+    "female": "Female"
+  },
+  "visits": {
+    "title": "Appointments",
+    "count": "{count, plural, one {# appointment recorded} other {# appointments recorded}}",
+    "empty": "No appointments recorded yet.",
+    "notFound": "Appointment not found",
+    "dataNotFound": "Data not found",
+    "generalVisit": "General Visit",
+    "vitals": "Vitals",
+    "findings": "Findings",
+    "recommendations": "Recommendations",
+    "otherRemarks": "Other Remarks",
+    "prescription": "Prescription",
+    "labExams": "Lab Exams",
+    "attachedFiles": "Attached Files"
+  },
+  "labs": {
+    "title": "Lab orders & results",
+    "description": "Lab tests ordered for your child, with results once available.",
+    "empty": "No lab orders yet.",
+    "pending": "Pending ({count})",
+    "results": "Results ({count})",
+    "orderedOn": "Ordered {date}",
+    "resultedOn": "Resulted {date}",
+    "reference": "(ref: {range})",
+    "status": {
+      "ordered": "Ordered",
+      "collected": "Collected",
+      "resulted": "Resulted",
+      "reviewed": "Reviewed",
+      "cancelled": "Cancelled"
+    },
+    "urgency": {
+      "routine": "Routine",
+      "urgent": "Urgent",
+      "stat": "Very urgent"
+    },
+    "flag": {
+      "low": "Low",
+      "high": "High",
+      "critical": "Critical"
+    }
+  },
+  "childNav": {
+    "overview": "Overview",
+    "visits": "Appointments",
+    "medications": "Medications",
+    "labs": "Labs",
+    "vaccines": "Vaccines",
+    "growth": "Growth",
+    "uploads": "Uploads"
+  },
+  "medications": {
+    "title": "Active medications",
+    "description": "Currently prescribed medications across all visits.",
+    "empty": "No active medications.",
+    "dose": "Dose: {dose}",
+    "prescribedBy": "Prescribed by {doctor}",
+    "ends": "Ends {date}"
+  },
+  "growth": {
+    "title": "Growth Charts",
+    "description": "Track your child’s growth over time",
+    "empty": "No growth data recorded yet.",
+    "emptyHint": "Growth data is recorded during appointments.",
+    "noReference": "No reference data available for this chart type.",
+    "measurements": "Measurements",
+    "date": "Date",
+    "age": "Age",
+    "head": "Head (cm)",
+    "unitDays": "days",
+    "ageYearsMonths": "{years}y {months}m",
+    "ageMonths": "{months}m",
+    "charts": {
+      "wfa": "Weight for Age",
+      "hfa": "Height for Age",
+      "wfl": "Weight for Length",
+      "bfa": "BMI for Age",
+      "hcfa": "Head Circumference"
+    },
+    "axis": {
+      "weight": "Weight (kg)",
+      "height": "Height (cm)",
+      "bmi": "BMI (kg/m²)",
+      "headShort": "Head Circ. (cm)",
+      "ageDays": "Age (days)",
+      "length": "Length (cm)"
+    }
+  },
+  "uploads": {
+    "title": "Uploads",
+    "description": "Upload documents and images for your doctor",
+    "newFile": "Upload New File",
+    "empty": "No files uploaded yet.",
+    "uploadedFiles": "Uploaded Files ({count})",
+    "descriptionLabel": "Description (optional)",
+    "descriptionPlaceholder": "e.g., Symptom photo, Lab results...",
+    "clickToUpload": "Click to upload",
+    "fileHint": "Images or PDF files, max 10MB",
+    "toast": {
+      "deleted": "File deleted",
+      "deleteFailed": "Failed to delete file",
+      "uploaded": "File uploaded successfully",
+      "uploadFailed": "Failed to upload file",
+      "unsupportedType": "Only images and PDF files are supported",
+      "tooLarge": "File size must be less than 10MB"
+    }
+  },
+  "overview": {
+    "notFound": "Patient not found",
+    "patientInfo": "Patient Info",
+    "age": "Age:",
+    "sex": "Sex:",
+    "notSpecified": "Not specified",
+    "mother": "Mother:",
+    "doctor": "Doctor",
+    "latestVitals": "Latest Vitals",
+    "upcomingVisits": "Upcoming Appointments",
+    "viewAll": "View All",
+    "viewDetails": "View Details",
+    "overallProgress": "Overall Progress"
+  },
+  "vaccines": {
+    "title": "Vaccination Records",
+    "description": "Track your child’s vaccination progress and compliance",
+    "empty": "No vaccines configured by the doctor yet.",
+    "administered": "Administered Vaccines ({count})",
+    "unknown": "Unknown Vaccine",
+    "manufacturer": "Manufacturer: {value}",
+    "lot": "Lot #: {value}",
+    "dosage": "Dosage: {value}",
+    "site": "Site: {value}",
+    "doseType": {
+      "regular": "Regular",
+      "annual": "Annual",
+      "booster": "Booster",
+      "unique": "Unique"
+    }
+  },
+  "children": {
+    "title": "My Children",
+    "description": "View and manage your children’s health records",
+    "emptyTitle": "No children linked yet",
+    "emptyDescription": "Ask your doctor to send you a portal invitation to get started.",
+    "select": "Select child"
+  },
+  "childCard": {
+    "age": "{age} old",
+    "next": "Next: {date}"
+  },
+  "home": {
+    "welcome": "Welcome, {name}",
+    "welcomeNoName": "Welcome",
+    "newNotifications": "{count, plural, one {# new notification} other {# new notifications}}"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "description": "Stay updated on your children’s health activity",
+    "empty": "All caught up! No notifications.",
+    "unread": "{count, plural, one {# unread notification} other {# unread notifications}}",
+    "markAllRead": "Mark all as read"
+  },
+  "settings": {
+    "title": "Settings",
+    "description": "Manage your account settings",
+    "profile": "Profile",
+    "account": "Account",
+    "signOut": "Sign Out",
+    "subscriptionActive": "Your Scrybe Assist Premium subscription is now active!"
+  },
+  "premium": {
+    "badge": "Premium",
+    "plan": "Premium Plan",
+    "price": "$4.99",
+    "pricePerMonth": "$4.99/month",
+    "perMonth": "/month",
+    "perMonthShort": "/mo",
+    "trial": "Trial",
+    "active": "Active",
+    "manage": "Manage Subscription",
+    "activeDescription": "You have unlimited AI-powered explanations for all your children’s medical records.",
+    "pitch": "Get AI-powered explanations of your children’s medications, diagnoses, lab exams, growth data, and vaccinations.",
+    "freeUsage": "Free Usage",
+    "usedThisMonth": "{used} of {limit} used this month",
+    "upgrade": "Upgrade to Premium",
+    "dialogTitle": "Upgrade to Scrybe Assist Premium",
+    "limitReached": "You’ve used all 5 free AI explanations this month",
+    "maybeLater": "Maybe Later",
+    "upgradeNow": "Upgrade Now",
+    "features": {
+      "unlimited": "Unlimited AI explanations",
+      "allTypes": "All 5 explanation types",
+      "allChildren": "Works for all your children",
+      "allExplanations": "All medication, diagnostic, and vaccine explanations",
+      "growthSummaries": "Growth chart summaries",
+      "labGuides": "Lab exam preparation guides"
+    }
+  },
+  "telehealth": {
+    "title": "Telehealth Appointments",
+    "description": "Your scheduled video consultations.",
+    "bookNew": "Book New",
+    "bookAppointment": "Book an Appointment",
+    "upcoming": "Upcoming",
+    "past": "Past",
+    "empty": "No upcoming telehealth appointments.",
+    "acceptNewTime": "Accept New Time",
+    "joinCall": "Join Call",
+    "cancelAppointment": "Cancel",
+    "notFoundTitle": "Appointment not found",
+    "notFoundDescription": "This appointment may have been cancelled or doesn’t exist.",
+    "toast": {
+      "rescheduleAccepted": "Reschedule accepted",
+      "cancelled": "Appointment cancelled",
+      "actionFailed": "Something went wrong. Please try again."
+    }
+  },
+  "book": {
+    "title": "Book Telehealth Appointment",
+    "description": "Schedule a video consultation with your doctor.",
+    "step1": "Step 1: Select Child",
+    "step2": "Step 2: Select Date",
+    "step3": "Step 3: Select Time",
+    "step4": "Step 4: Confirm Booking",
+    "reason": "Reason for Visit (optional)",
+    "reasonPlaceholder": "Describe the reason for the consultation...",
+    "child": "Child:",
+    "date": "Date:",
+    "time": "Time:",
+    "doctor": "Doctor:",
+    "booking": "Booking...",
+    "submit": "Request Appointment",
+    "requestedTitle": "Appointment Requested",
+    "requestedDescription": "Your telehealth appointment has been submitted. The doctor will confirm it shortly.",
+    "viewAppointments": "View Appointments",
+    "bookAnother": "Book Another",
+    "toast": {
+      "requested": "Appointment requested!",
+      "failed": "Failed to book appointment"
+    }
+  },
+  "signupSuccess": {
+    "title": "Account Created!",
+    "subtitle": "You’re almost ready to access the Parent Portal.",
+    "inboxTitle": "Check your inbox",
+    "inboxDescription": "We’ve sent a verification email to your inbox. Please click the link in the email to verify your account, then sign in to access your child’s health records.",
+    "goToSignIn": "Go to Sign In",
+    "help": "Didn’t receive the email? Check your spam folder or try signing up again.",
+    "tagline": "Stay connected to your child’s health journey.",
+    "benefits": {
+      "visits": "View appointment summaries",
+      "print": "Print prescriptions and lab exams",
+      "vaccines": "Track vaccination progress",
+      "growth": "View growth charts"
+    }
+  },
+  "join": {
+    "alreadyTitle": "Invitation Already Accepted",
+    "alreadyDescription": "This invitation has already been linked to your account. Sign in to access the Parent Portal.",
+    "signIn": "Sign In",
+    "invalidTitle": "Invalid Invitation",
+    "goHome": "Go to Home",
+    "invitedTitle": "You’re Invited!",
+    "invited": "<strong>{doctor}</strong> has invited you to view <strong>{child}</strong>’s health records.",
+    "invitedPortal": "<strong>{doctor}</strong> has invited you to view <strong>{child}</strong>’s health records on the Parent Portal.",
+    "needAccount": "To access the Parent Portal, you need to create an account or sign in.",
+    "createAccount": "Create Account",
+    "accept": "Accept Invitation",
+    "reason": {
+      "notFound": "Invitation not found",
+      "expired": "Invitation has expired",
+      "notValid": "This invitation is no longer valid"
+    },
+    "toast": {
+      "accepted": "Invitation accepted! Welcome to the Parent Portal.",
+      "failed": "Failed to accept invitation"
+    }
+  },
+  "explainer": {
+    "loading": "Explaining...",
+    "remaining": "({count} left)",
+    "type": {
+      "medication": "Explain Prescription",
+      "diagnostic": "Explain Findings",
+      "lab_exam": "Explain Lab Exams",
+      "growth": "Explain Growth Data",
+      "vaccination": "Explain Vaccine"
+    }
+  },
+  "invite": {
+    "action": "Invite to Portal",
+    "title": "Invite Parent to Portal",
+    "description": "Send an invitation to {name}’s parent or guardian. They’ll be able to view medical records, print prescriptions, and track vaccinations.",
+    "emailLabel": "Parent Email",
+    "emailPlaceholder": "parent@example.com",
+    "note": "An email will be sent with a link to create an account and access the Parent Portal. The invitation expires in 7 days.",
+    "submit": "Send Invitation",
+    "upgradeTitle": "Upgrade Required",
+    "upgradeDescription": "The Parent Portal is available on Pro and Premium plans. Upgrade your subscription to invite parents to view their child’s health records.",
+    "portalActive": "Portal Active",
+    "portalPending": "Portal Pending",
+    "toast": {
+      "emailRequired": "Please enter an email address",
+      "sent": "Invitation sent to {email}",
+      "failed": "Failed to send invitation"
+    }
+  },
+  "breadcrumb": {
+    "portal": "Portal",
+    "children": "Children",
+    "visits": "Appointments",
+    "appointments": "Appointments",
+    "medications": "Medications",
+    "labs": "Labs",
+    "vaccines": "Vaccines",
+    "growth": "Growth",
+    "uploads": "Uploads",
+    "notifications": "Notifications",
+    "settings": "Settings",
+    "telehealth": "Telehealth",
+    "book": "Book",
+    "call": "Call",
+    "print-exams": "Print Exams",
+    "print-prescription": "Print Prescription"
+  },
+  "sidebar": {
+    "navigation": "Navigation",
+    "telehealth": "Telehealth",
+    "aiBadge": "AI",
+    "logout": "Log out",
+    "dashboard": "Dashboard",
+    "children": "My Children",
+    "notifications": "Notifications",
+    "settings": "Settings",
+    "bookAppointment": "Book Appointment",
+    "myAppointments": "My Appointments"
+  },
+  "vitals": {
+    "height": "Height",
+    "weight": "Weight",
+    "head": "Head Circ.",
+    "temperature": "Temperature",
+    "pulse": "Pulse",
+    "respiratory": "Respiratory",
+    "sao2": "SpO2",
+    "bloodPressure": "Blood Pressure"
+  }
+}

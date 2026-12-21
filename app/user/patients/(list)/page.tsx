@@ -1,4 +1,4 @@
-import { PatientListClient } from '@/components/patientList'
+import { PatientListClient, PatientListTitle } from '@/components/patientList'
 import { Suspense } from "react";
 import Search from "@/components/search";
 import PatientListSkeleton from "@/components/skeletons/patient-list-skeleton"
@@ -61,7 +61,7 @@ export default async function Patients({ searchParams }: PatientsProps) {
   return (
     <div className='h-full mb-8 pb-4'>
       <div className="flex flex-row w-full justify-between">
-        <p className='font-bold text-foreground'><span className='text-primary'>Patient list</span></p>
+        <p className='font-bold text-foreground'><span className='text-primary'><PatientListTitle /></span></p>
         <AddPatientButton />
       </div>
       <ViewTransition>

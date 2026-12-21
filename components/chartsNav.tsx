@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { ArrowLeft, Scale, Ruler, Activity, Brain, Weight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { Route } from 'next';
@@ -19,15 +20,16 @@ interface ChartsNavProps {
 
 const ChartsNav = ({ patientId }: ChartsNavProps) => {
   const pathname = usePathname();
+  const t = useTranslations('charts.nav');
   
   const baseChartPath = `/user/patients/${patientId}/charts`;
   
   const navItems: ChartNavItem[] = [
-    { href: baseChartPath as Route, label: 'Weight for Age', shortLabel: 'Weight', icon: Scale },
-    { href: `${baseChartPath}/hfa` as Route, label: 'Height for Age', shortLabel: 'Height', icon: Ruler },
-    { href: `${baseChartPath}/wfl` as Route, label: 'Weight for Height', shortLabel: 'W/H', icon: Activity },
-    { href: `${baseChartPath}/bfa` as Route, label: 'BMI for Age', shortLabel: 'BMI', icon: Weight },
-    { href: `${baseChartPath}/hcfa` as Route, label: 'Head Circ. for Age', shortLabel: 'Head', icon: Brain },
+    { href: baseChartPath as Route, label: t('wfa'), shortLabel: t('wfaShort'), icon: Scale },
+    { href: `${baseChartPath}/hfa` as Route, label: t('hfa'), shortLabel: t('hfaShort'), icon: Ruler },
+    { href: `${baseChartPath}/wfl` as Route, label: t('wfl'), shortLabel: t('wflShort'), icon: Activity },
+    { href: `${baseChartPath}/bfa` as Route, label: t('bfa'), shortLabel: t('bfaShort'), icon: Weight },
+    { href: `${baseChartPath}/hcfa` as Route, label: t('hcfa'), shortLabel: t('hcfaShort'), icon: Brain },
   ];
 
   const isActive = (href: string) => pathname === href;
@@ -46,7 +48,7 @@ const ChartsNav = ({ patientId }: ChartsNavProps) => {
         )}
       >
         <ArrowLeft className="h-4 w-4 shrink-0" />
-        <span className="hidden sm:inline">Leave</span>
+        <span className="hidden sm:inline">{t('leave')}</span>
       </Link>
 
       {/* Divider */}

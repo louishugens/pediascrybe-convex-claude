@@ -1,5 +1,7 @@
 "use client"
 
+import { useTranslations } from "next-intl"
+import { useLocaleFormat } from "@/hooks/use-locale-format"
 import { useState } from "react"
 import { useQuery, useMutation } from "convex/react"
 import { api } from "@/convex/_generated/api"
@@ -13,9 +15,12 @@ import { SlotPicker } from "@/components/telehealth/SlotPicker"
 import { Video, CheckCircle } from "lucide-react"
 import { toast } from "sonner"
 import Link from "next/link"
+import { DATE_FNS_LOCALES } from "@/lib/i18n/format"
 
 import PortalTelehealthBookSkeleton from "@/components/skeletons/portal-telehealth-book-skeleton"
 export default function BookTelehealthPage() {
+  const t = useTranslations("portal")
+  const { locale } = useLocaleFormat()
   const patients = useQuery(api.portal.getMyPatients)
 
   const [selectedPatient, setSelectedPatient] = useState<string | null>(null)
@@ -57,9 +62,9 @@ export default function BookTelehealthPage() {
         motif: motif || undefined,
       })
       setBooked(true)
-      toast.success("Appointment requested!")
-    } catch (err: any) {
-      toast.error(err.message || "Failed to book appointment")
+      toast.success(t("book.toast.requested"))
+    } catch {
+      toast.error(t("book.toast.failed"))
     }
     setBooking(false)
   }
@@ -74,13 +79,13 @@ export default function BookTelehealthPage() {
         <div className="mx-auto w-16 h-16 rounded-full bg-green-100 flex items-center justify-center">
           <CheckCircle className="w-8 h-8 text-green-600" />
         </div>
-        <h1 className="text-2xl font-bold">Appointment Requested</h1>
+        <h1 className="text-2xl font-bold">{t("book.requestedTitle")}</h1>
         <p className="text-muted-foreground">
-          Your telehealth appointment has been submitted. The doctor will confirm it shortly.
+          {t("book.requestedDescription")}
         </p>
         <div className="flex justify-center gap-3 pt-4">
           <Button asChild>
-            <Link href={"/portal/telehealth/appointments" as any}>View Appointments</Link>
+            <Link href={"/portal/telehealth/appointments" as any}>{t("book.viewAppointments")}</Link>
           </Button>
           <Button variant="outline" onClick={() => {
             setBooked(false)
@@ -89,7 +94,7 @@ export default function BookTelehealthPage() {
             setSelectedSlot(null)
             setMotif("")
           }}>
-            Book Another
+            {t("book.bookAnother")}
           </Button>
         </div>
       </div>
@@ -103,15 +108,15 @@ export default function BookTelehealthPage() {
       <div className="flex items-center gap-3">
         <Video className="h-6 w-6 text-primary" />
         <div>
-          <h1 className="text-2xl font-bold">Book Telehealth Appointment</h1>
-          <p className="text-muted-foreground">Schedule a video consultation with your doctor.</p>
+          <h1 className="text-2xl font-bold">{t("book.title")}</h1>
+          <p className="text-muted-foreground">{t("book.description")}</p>
         </div>
       </div>
 
       {/* Step 1: Select Child */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Step 1: Select Child</CardTitle>
+          <CardTitle className="text-base">{t("book.step1")}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 gap-3">
@@ -143,10 +148,11 @@ export default function BookTelehealthPage() {
       {selectedPatient && doctorId && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Step 2: Select Date</CardTitle>
+            <CardTitle className="text-base">{t("book.step2")}</CardTitle>
           </CardHeader>
           <CardContent>
             <Calendar
+              locale={DATE_FNS_LOCALES[locale]}
               mode="single"
               selected={selectedDate}
               onSelect={(date) => {
@@ -179,7 +185,7 @@ export default function BookTelehealthPage() {
       {selectedPatient && doctorId && dateString && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Step 3: Select Time</CardTitle>
+            <CardTitle className="text-base">{t("book.step3")}</CardTitle>
           </CardHeader>
           <CardContent>
             <SlotPicker
@@ -196,24 +202,25 @@ export default function BookTelehealthPage() {
       {selectedSlot && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Step 4: Confirm Booking</CardTitle>
+            <CardTitle className="text-base">{t("book.step4")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
-              <Label>Reason for Visit (optional)</Label>
+              <Label htmlFor="booking-reason">{t("book.reason")}</Label>
               <Textarea
+                id="booking-reason"
                 value={motif}
                 onChange={(e) => setMotif(e.target.value)}
-                placeholder="Describe the reason for the consultation..."
+                placeholder={t("book.reasonPlaceholder")}
                 className="mt-1"
               />
             </div>
 
             <div className="rounded-md bg-muted p-4 text-sm space-y-1">
-              <p><strong>Child:</strong> {selectedPatientData?.firstname} {selectedPatientData?.lastname}</p>
-              <p><strong>Date:</strong> {dateString}</p>
-              <p><strong>Time:</strong> {selectedSlot.startTime} - {selectedSlot.endTime}</p>
-              <p><strong>Doctor:</strong> {selectedPatientData?.doctorName}</p>
+              <p><strong>{t("book.child")}</strong> {selectedPatientData?.firstname} {selectedPatientData?.lastname}</p>
+              <p><strong>{t("book.date")}</strong> {dateString}</p>
+              <p><strong>{t("book.time")}</strong> {selectedSlot.startTime} - {selectedSlot.endTime}</p>
+              <p><strong>{t("book.doctor")}</strong> {selectedPatientData?.doctorName}</p>
             </div>
 
             <Button
@@ -222,7 +229,7 @@ export default function BookTelehealthPage() {
               onClick={handleBook}
               disabled={booking}
             >
-              {booking ? "Booking..." : "Request Appointment"}
+              {booking ? t("book.booking") : t("book.submit")}
             </Button>
           </CardContent>
         </Card>

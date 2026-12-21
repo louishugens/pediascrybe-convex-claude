@@ -1,6 +1,7 @@
 'use client'
 import { EnvelopeIcon, PhoneIcon } from '@heroicons/react/24/solid'
 import {useRef} from 'react'
+import { useTranslations } from 'next-intl'
 // import { useReactToPrint } from 'react-to-print'
 import { format } from 'date-fns'
 import { useReactToPrint } from 'react-to-print';
@@ -12,7 +13,8 @@ import PrintHead from './printHeader';
 
 
 const Print = ({type, title, ylabel, xlabel, doctor, patient, data, yUnit, xUnit, mesure}) => {
-  const string = 'Chart'
+  const t = useTranslations('charts.print')
+  const string = t('fileName')
   const componentRef = useRef(null);
   const handlePrint = useReactToPrint({
     contentRef: componentRef,
@@ -35,10 +37,10 @@ ref={componentRef}>
         <PrintHead doctor={doctor} />
         <div className="py-4 grow">
           <div className="flex flex-col h-full ">
-            <p className='text-lg font-semibold text-center'>{`Growth Chart: ${title}`}</p>
+            <p className='text-lg font-semibold text-center'>{t('heading', { title })}</p>
             <div className="flex flex-row justify-between">
-            <p className="font-bold"><span className='font-light'>Patient: </span>{`${patient.firstname} ${patient.lastname}`}</p>
-              <p className="font-semibold"><span className='font-light'>Date: </span>{format(new Date(), 'yyy-MM-dd')}</p>
+            <p className="font-bold"><span className='font-light'>{t('patient')} </span>{`${patient.firstname} ${patient.lastname}`}</p>
+              <p className="font-semibold"><span className='font-light'>{t('date')} </span>{format(new Date(), 'yyy-MM-dd')}</p>
             </div>
             <div className="my-auto">
             {/* <p className="grow">Tests:</p> */}
@@ -68,9 +70,9 @@ ref={componentRef}>
         </div> */}
       </div>
       <div className="flex flex-row justify-between mt-6 pb-2 px-4">
-        <button onClick={ () => handlePrint()} className="shadow bg-primary rounded-full py-2 px-4 text-primary-foreground text-sm">Print this out!</button>
+        <button onClick={ () => handlePrint()} className="shadow bg-primary rounded-full py-2 px-4 text-primary-foreground text-sm">{t('printOut')}</button>
         <Link href={`/user/patients/${patient._id}/charts${leave}`} className="px-4 py-2 rounded-full bg-muted text-primary text-sm">
-          Leave
+          {t('leave')}
         </Link>
       </div>
     </div> 

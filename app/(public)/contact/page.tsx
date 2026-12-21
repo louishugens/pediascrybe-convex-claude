@@ -1,5 +1,6 @@
 'use client'
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation'; // Corrected import
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -12,20 +13,22 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner'
 
 
-const FormSchema = z.object({
-  senderEmail: z.email('Invalid email address'),
-  message: z.string({ error: (issue) => issue.input === undefined ? 
-    "Please enter your message" :
-    "Not a string" 
-    }),
-  name: z.string({ error: (issue) => issue.input === undefined ? 
-    "Please enter your name" :
-    "Not a string" 
-    }),
+type ValidationKey = 'invalidEmail' | 'messageRequired' | 'nameRequired'
+
+const makeFormSchema = (message: (key: ValidationKey) => string) => z.object({
+  senderEmail: z.email(message('invalidEmail')),
+  message: z.string(message('messageRequired')),
+  name: z.string(message('nameRequired')),
 })
 
 
 const Contact = () => {
+  const t = useTranslations('marketing.contact')
+  const tCommon = useTranslations('common')
+  const formSchema = useMemo(
+    () => makeFormSchema((key) => t(`validation.${key}`)),
+    [t]
+  )
 
   const [senderEmail, setSenderEmail] = useState('');
   const [message, setMessage] = useState('');
@@ -49,28 +52,28 @@ const Contact = () => {
 
       if (res.status === 200) {
           setLoading(false);
-          toast.success('Message sent successfully. We will get back to you soon.');
+          toast.success(t('sent'));
           form.reset({ senderEmail: '', message: ''});
       } else {
           setIsSubmitting(false);
-          toast.error('Failed to send email. Please try again.');
+          toast.error(t('failed'));
       }
   };
 
   const onSubmit = (data) => submitMessage(data);
 
   const form = useForm({
-    resolver: zodResolver(FormSchema),
+    resolver: zodResolver(formSchema),
   });
 
   return (
     <div className="min-h-screen bg-muted py-16">
       <div className="container px-8 md:px-16 flex flex-col items-center justify-center">
-        <h1 className="text-4xl font-bold mb-8">Contact Us</h1>
+        <h1 className="text-4xl font-bold mb-8">{t('title')}</h1>
 
         {/* Contact Form */}
         <div className="bg-white p-8 w-full md:w-2/3 rounded-lg shadow-md mb-12 ">
-          <h2 className="text-2xl font-semibold mb-4">Send Us a Message</h2>
+          <h2 className="text-2xl font-semibold mb-4">{t('formTitle')}</h2>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="w-full space-y-6">
               <FormField
@@ -78,9 +81,9 @@ const Contact = () => {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Name</FormLabel>
+                    <FormLabel>{t('name')}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Elon Musk" {...field} />
+                      <Input placeholder={t('namePlaceholder')} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -91,9 +94,9 @@ const Contact = () => {
                 name="senderEmail"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
+                    <FormLabel>{t('email')}</FormLabel>
                     <FormControl>
-                      <Input placeholder="elon@x.com" {...field} />
+                      <Input placeholder={t('emailPlaceholder')} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -104,9 +107,9 @@ const Contact = () => {
                 name="message"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Message</FormLabel>
+                    <FormLabel>{t('message')}</FormLabel>
                     <FormControl>
-                      <Textarea placeholder="Type your message here." {...field} />
+                      <Textarea placeholder={t('messagePlaceholder')} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -116,8 +119,8 @@ const Contact = () => {
                 <button className="py-2 px-4 rounded-full bg-primary  text-black text-lg font-semibold w-fit center mt-4 mx-auto" type='submit'>
                   {
                     loading
-                      ? <BeatLoader color={color} size={10} aria-label="Loading Spinner" data-testid="loader" />
-                      : "Send Message"
+                      ? <BeatLoader color={color} size={10} aria-label={tCommon('loading')} data-testid="loader" />
+                      : t('submit')
                   }
                 </button>
                 {error && <div className='text-red-600 text-xs pt-1 px-4'>{error}</div>}
@@ -142,8 +145,11 @@ const Contact = () => {
 
         {/* Additional Contact Info */}
         <div>
-          <h2 className="text-2xl font-semibold mb-4">Other Ways to Reach Us</h2>
-          <p className="mb-2">Email: <a href="mailto:support@pediascrybe.com" className="text-primary">support@pediascrybe.com</a></p>
+          <h2 className="text-2xl font-semibold mb-4">{t('otherWays')}</h2>
+          <p className="mb-2">{t.rich('emailLine', {
+            email: 'support@pediascrybe.com',
+            link: (chunks) => <a href="mailto:support@pediascrybe.com" className="text-primary">{chunks}</a>,
+          })}</p>
           {/* <p>Phone: <a href="tel:+11234567890" className="text-blue-500">+1 (123) 456-7890</a></p> */}
         </div>
       </div>

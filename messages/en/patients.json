@@ -1,1 +1,107 @@
-{}
+{
+  "list": {
+    "title": "Patient list",
+    "addPatient": "Add Patient",
+    "searchPlaceholder": "Search for patients",
+    "offlineNotice": "Showing cached patients (offline)",
+    "empty": "No patients found",
+    "searchTruncated": "Showing {shown} of {total} patients. Refine your search to see the others.",
+    "age": "<strong>{age}</strong> old",
+    "addRecord": "Add Record",
+    "loadMore": "Load more patients"
+  },
+  "form": {
+    "addTitle": "Add New Patient",
+    "editTitle": "Edit Patient Information",
+    "offlineBadge": "Offline",
+    "firstName": "First Name",
+    "firstNamePlaceholder": "John",
+    "lastName": "Last Name",
+    "lastNamePlaceholder": "Doe",
+    "motherName": "Mother’s Name",
+    "motherNamePlaceholder": "Jane Doe",
+    "phone": "Phone",
+    "email": "Email",
+    "sex": "Sex",
+    "sexPlaceholder": "Select the patient’s sex",
+    "religion": "Religion",
+    "religionPlaceholder": "Catholic",
+    "birthDate": "Birth Date",
+    "pickDate": "Pick a date",
+    "birthWeight": "Birth Weight (kg)",
+    "birthWeightPlaceholder": "e.g. 3.2",
+    "allergies": "Allergies",
+    "bloodType": "Blood Type",
+    "bloodTypePlaceholder": "Select the patient’s blood type",
+    "electrophoresis": "Electrophoresis",
+    "history": "History",
+    "historyPlaceholder": "Medical history",
+    "submitAdd": "Add Patient",
+    "submitOffline": "Save Patient Offline",
+    "submitEdit": "Save Changes",
+    "validation": {
+      "firstName": "Please enter patient’s first name",
+      "lastName": "Please enter patient’s last name",
+      "birthDate": "Please enter patient’s birth date",
+      "birthWeightPositive": "Birth weight must be positive",
+      "birthWeightMax": "Birth weight looks too high (enter kg, e.g. 3.2)",
+      "sex": "Please select patient’s sex",
+      "email": "Please enter a valid email address."
+    },
+    "toast": {
+      "doctorOffline": "Doctor profile not available offline. Please try again when connected.",
+      "savedOffline": "Patient saved offline. Will sync when back online.",
+      "offlineFailed": "Failed to save patient offline.",
+      "addFailed": "Failed to add patient. Please try again."
+    }
+  },
+  "sex": {
+    "male": "male",
+    "female": "female"
+  },
+  "delete": {
+    "title": "Delete Patient",
+    "description": "Are you sure you want to delete this patient?",
+    "success": "Patient deleted successfully",
+    "failed": "Failed to delete patient"
+  },
+  "demographics": {
+    "description": "Complete patient information",
+    "personal": "Personal Information",
+    "medical": "Medical Information",
+    "contact": "Contact Information",
+    "birthDate": "Birth Date",
+    "sex": "Sex",
+    "motherName": "Mother’s Name",
+    "religion": "Religion",
+    "birthWeight": "Birth Weight",
+    "bloodType": "Blood Type",
+    "electrophoresis": "Electrophoresis",
+    "allergies": "Allergies",
+    "medicalHistory": "Medical History",
+    "phone": "Phone",
+    "email": "Email",
+    "editPatient": "Edit Patient",
+    "ageAndSex": "{age} old · {sex}",
+    "ageUnknown": "Age unknown · {sex}",
+    "unknown": "Unknown",
+    "phoneLabel": "Phone:",
+    "emailLabel": "Email:",
+    "viewDetails": "View Full Details"
+  },
+  "quickActions": {
+    "title": "Quick Actions",
+    "reports": "Reports & Certificates",
+    "vaccines": "Vaccines",
+    "labs": "Labs",
+    "prescriptions": "Prescriptions",
+    "receipts": "Receipts",
+    "pendingCount": "{count} pending",
+    "activeCount": "{count} active",
+    "thisPatient": "this patient"
+  },
+  "errors": {
+    "doctorNotFound": "Doctor not found",
+    "patientNotFound": "Patient not found"
+  }
+}

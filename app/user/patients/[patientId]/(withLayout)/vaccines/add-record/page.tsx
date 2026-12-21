@@ -2,6 +2,7 @@ import AddVaccineForm from '@/components/addVaccineForm'
 import VaccineFormSkeleton from '@/components/skeletons/vaccine-form-skeleton'
 import Link from 'next/link'
 import { Suspense, ViewTransition } from 'react'
+import { getTranslations } from 'next-intl/server'
 import { ArrowUturnLeftIcon } from '@heroicons/react/24/outline'
 import { fetchAuthQuery } from '@/lib/auth-server'
 import { api } from '@/convex/_generated/api'
@@ -24,10 +25,11 @@ export default async function Page(props: { params: Promise<{ patientId: string 
 
 async function AddVaccineFormContainer(props: { params: Promise<{ patientId: string }> }) {
   const params = await props.params;
+  const t = await getTranslations('vaccines.form');
   const doctor = await getCurrentDoctor();
 
   if (!doctor) {
-    return <p className='text-sm text-muted-foreground'>Please log in to access this page.</p>;
+    return <p className='text-sm text-muted-foreground'>{t('loginRequired')}</p>;
   }
 
   const [trackedVaccines, complianceData] = await Promise.all([
@@ -42,7 +44,7 @@ async function AddVaccineFormContainer(props: { params: Promise<{ patientId: str
   return (
     <>
       <div className='flex flex-row justify-between items-center'>
-        <h1 className='font-bold'>Add Vaccine Record</h1>
+        <h1 className='font-bold'>{t('addTitle')}</h1>
         <Link href={`/user/patients/${params.patientId}/vaccines`} className='text-black bg-white p-2 rounded-full shadow-sm hover:bg-gray-100 transition-colors'>
           <ArrowUturnLeftIcon className='w-4 h-4' />
         </Link>
@@ -56,7 +58,9 @@ async function AddVaccineFormContainer(props: { params: Promise<{ patientId: str
             vaccinationRecords={complianceData?.records}
           />
         ) : (
-          <p className='text-sm text-muted-foreground'>No tracked vaccines found. Please click <Link href='/user/profile/add-vaccines' className='text-primary'>here</Link> to add tracked vaccines.</p>
+          <p className='text-sm text-muted-foreground'>{t.rich('noTracked', {
+            link: (chunks) => <Link href='/user/profile/add-vaccines' className='text-primary'>{chunks}</Link>,
+          })}</p>
         )
       }
     </>

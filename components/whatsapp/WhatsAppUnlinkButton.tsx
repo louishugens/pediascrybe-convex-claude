@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from "next-intl"
 import { Unlink, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -24,6 +25,8 @@ export function WhatsAppUnlinkButton({
   onUnlink,
   isLoading = false,
 }: WhatsAppUnlinkButtonProps) {
+  const t = useTranslations("settings")
+  const tCommon = useTranslations("common")
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
@@ -33,7 +36,7 @@ export function WhatsAppUnlinkButton({
           ) : (
             <Unlink className="w-4 h-4" />
           )}
-          Unlink WhatsApp
+          {t('whatsapp.unlink.action')}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent size="sm">
@@ -41,16 +44,15 @@ export function WhatsAppUnlinkButton({
           <AlertDialogMedia className="bg-red-100 text-red-600">
             <Unlink className="w-6 h-6" />
           </AlertDialogMedia>
-          <AlertDialogTitle>Unlink WhatsApp?</AlertDialogTitle>
+          <AlertDialogTitle>{t("whatsapp.unlink.title")}</AlertDialogTitle>
           <AlertDialogDescription>
-            This will disconnect WhatsApp from your account. You will no longer
-            be able to use ScrybeGPT via WhatsApp until you link again.
+            {t("whatsapp.unlink.description")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{tCommon('cancel')}</AlertDialogCancel>
           <AlertDialogAction variant="destructive" onClick={onUnlink}>
-            Yes, unlink
+            {t("whatsapp.unlink.confirm")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

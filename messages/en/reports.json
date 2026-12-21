@@ -1,1 +1,74 @@
-{}
+{
+  "doctorNotFound": "Doctor not found",
+  "patientNotFound": "Patient not found",
+  "reportNotFound": "Report not found",
+  "reportOrPatientNotFound": "Report or patient not found",
+  "type": {
+    "Report": "Report",
+    "Certificate": "Certificate",
+    "ReferenceNote": "Reference Note"
+  },
+  "list": {
+    "leave": "Leave",
+    "title": "Reports and Certificates list",
+    "create": "Create Report",
+    "date": "Date",
+    "reportType": "Report Type",
+    "actions": "Actions",
+    "confirmDelete": "Are you sure you want to delete this report?"
+  },
+  "form": {
+    "createTitle": "Create Report or Certificate or Reference Note",
+    "editTitle": "Edit Report or Certificate or Reference Note",
+    "type": "Type",
+    "typePlaceholder": "Select the report’s type",
+    "content": "Content",
+    "scrybeThinking": "ScrybeGPT thinking",
+    "generateWithScrybe": "Generate with ScrybeGPT?",
+    "regenerateWithScrybe": "Regenerate with ScrybeGPT?",
+    "saving": "Saving report",
+    "save": "Save report",
+    "aiFeatureName": "AI Report Generation"
+  },
+  "validation": {
+    "typeRequired": "Please select report type",
+    "contentRequired": "Please enter report’s content"
+  },
+  "toast": {
+    "generateFailed": "Failed to generate report",
+    "saveFailed": "Something went wrong. Please try again later"
+  },
+  "editor": {
+    "placeholder": "Start writing your report...",
+    "bold": "Bold",
+    "italic": "Italic",
+    "strike": "Strike",
+    "underline": "Underline",
+    "code": "Code",
+    "paragraph": "Paragraph",
+    "bulletList": "Bullet List",
+    "orderedList": "Ordered List",
+    "removeList": "Remove List",
+    "blockquote": "Blockquote",
+    "left": "Left",
+    "center": "Center",
+    "right": "Right",
+    "undo": "Undo",
+    "redo": "Redo"
+  },
+  "print": {
+    "title": {
+      "Report": "Medical Report",
+      "Certificate": "Medical Certificate",
+      "ReferenceNote": "Medical Reference Note"
+    },
+    "fileName": {
+      "Report": "Report",
+      "Certificate": "Certificate",
+      "ReferenceNote": "ReferenceNote"
+    },
+    "signature": "Signature:",
+    "printOut": "Print this out!",
+    "leave": "Leave"
+  }
+}

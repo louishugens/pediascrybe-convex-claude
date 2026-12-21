@@ -1,15 +1,18 @@
 "use client";
 
+import { useTranslations } from "next-intl"
+import { useLocaleFormat } from "@/hooks/use-locale-format"
 import { useParams } from "next/navigation";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { Pill, Calendar } from "lucide-react";
 import Link from "next/link";
-import { format } from "date-fns";
 
 import PortalMedicationsSkeleton from "@/components/skeletons/portal-medications-skeleton"
 export default function PortalMedicationsPage() {
+  const t = useTranslations("portal")
+  const { formatDate } = useLocaleFormat()
   const params = useParams();
   const patientId = params.patientId as Id<"patients">;
 
@@ -24,9 +27,9 @@ export default function PortalMedicationsPage() {
       <div className="flex items-center gap-3">
         <Pill className="h-5 w-5 text-primary" />
         <div>
-          <h2 className="text-xl font-bold">Active medications</h2>
+          <h2 className="text-xl font-bold">{t("medications.title")}</h2>
           <p className="text-sm text-muted-foreground">
-            Currently prescribed medications across all visits.
+            {t("medications.description")}
           </p>
         </div>
       </div>
@@ -34,7 +37,7 @@ export default function PortalMedicationsPage() {
       {medications.length === 0 ? (
         <div className="text-center py-16 rounded-xl border border-dashed">
           <Pill className="h-10 w-10 mx-auto mb-3 text-muted-foreground/50" />
-          <p className="text-sm text-muted-foreground">No active medications.</p>
+          <p className="text-sm text-muted-foreground">{t("medications.empty")}</p>
         </div>
       ) : (
         <ul className="space-y-3">
@@ -47,19 +50,19 @@ export default function PortalMedicationsPage() {
                     {rx.count ? `, ${rx.count} ${rx.unit ?? ""}` : ""}
                   </p>
                   {rx.dose && (
-                    <p className="text-sm text-muted-foreground">Dose: {rx.dose}</p>
+                    <p className="text-sm text-muted-foreground">{t("medications.dose", { dose: rx.dose })}</p>
                   )}
                   {rx.posology && (
                     <p className="text-sm text-muted-foreground mt-1">{rx.posology}</p>
                   )}
                   <div className="flex flex-wrap gap-3 mt-3 text-xs text-muted-foreground">
-                    <span>Prescribed by {rx.doctorName}</span>
+                    <span>{t("medications.prescribedBy", { doctor: rx.doctorName })}</span>
                     <span>·</span>
-                    <span>{format(rx.createdAt, "MMM d, yyyy")}</span>
+                    <span>{formatDate(rx.createdAt, "PP")}</span>
                     {rx.endDate && (
                       <>
                         <span>·</span>
-                        <span>Ends {format(rx.endDate, "MMM d, yyyy")}</span>
+                        <span>{t("medications.ends", { date: formatDate(rx.endDate, "PP") })}</span>
                       </>
                     )}
                   </div>
@@ -70,7 +73,7 @@ export default function PortalMedicationsPage() {
                     className="inline-flex items-center gap-1 text-xs text-primary shrink-0"
                   >
                     <Calendar className="h-3 w-3" />
-                    Visit
+                    {t("viewVisit")}
                   </Link>
                 )}
               </div>

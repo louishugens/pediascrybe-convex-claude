@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { UpgradeModal } from '@/components/upgrade-modal';
+import { useFeatureLabel } from '@/hooks/use-subscription-guard';
 
 interface SubscriptionLinkProps {
   /** Feature key to check access for */
@@ -31,6 +32,7 @@ export function SubscriptionLink({
   className,
 }: SubscriptionLinkProps) {
   const [showUpgrade, setShowUpgrade] = useState(false);
+  const featureLabel = useFeatureLabel();
   const hasAccess = useQuery(api.subscriptions.hasFeatureAccess, { feature });
 
   // While loading or if user has access, render a normal link
@@ -52,7 +54,7 @@ export function SubscriptionLink({
         open={showUpgrade}
         onOpenChange={setShowUpgrade}
         reason="feature_locked"
-        featureName={featureDisplayName || feature.replace(/_/g, ' ')}
+        featureName={featureDisplayName || featureLabel(feature)}
       />
     </>
   );

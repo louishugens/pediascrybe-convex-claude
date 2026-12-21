@@ -1,6 +1,6 @@
 import Print from "@/components/printReceipt";
 import ReceiptViewSkeleton from "@/components/skeletons/receipt-view-skeleton";
-import { headers } from "next/headers";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense, ViewTransition } from "react";
 import { getCurrentDoctor } from "@/lib/convex-data";
 import { fetchAuthQuery } from "@/lib/auth-server";
@@ -25,10 +25,11 @@ export default ReceiptPage;
 
 async function ReceiptContainer({ params }: { params: Params }) {
   const { patientId, receiptId } = await params;
+  const t = await getTranslations("billing.receipts");
   const doctor = await getCurrentDoctor();
 
   if (!doctor) {
-    return <div>Doctor not found</div>;
+    return <div>{t("doctorNotFound")}</div>;
   }
 
   const [receipt, patient] = await Promise.all([
@@ -41,12 +42,11 @@ async function ReceiptContainer({ params }: { params: Params }) {
   ]);
 
   if (!receipt || !patient) {
-    return <div>Receipt or patient not found</div>;
+    return <div>{t("receiptOrPatientNotFound")}</div>;
   }
 
-  const headersList = await headers();
-  const locale = headersList.get('accept-language');
-  const lang = locale?.split(',')[0] || 'en';
+  // Amounts follow the UI language, like the labels
+  const lang = await getLocale();
 
   return (
     <Print doctor={doctor} patient={patient} receipt={receipt} lang={lang} />

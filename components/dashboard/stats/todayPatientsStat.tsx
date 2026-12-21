@@ -2,6 +2,7 @@ import { fetchAuthQuery } from '@/lib/auth-server'
 import { api } from '@/convex/_generated/api'
 import { Card, CardContent, CardTitle, CardHeader, CardFooter } from '@/components/ui/card'
 import { Users } from 'lucide-react'
+import { DashboardText } from '@/components/dashboard/dashboard-text'
 import { Suspense } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ViewTransition } from 'react'
@@ -10,7 +11,7 @@ export default async function TodayPatientsStat() {
   return (
     <Card className="glass card-hover">
       <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-sm font-medium">Today&apos;s Patients</CardTitle>
+        <CardTitle className="text-sm font-medium"><DashboardText id="stats.todayPatients.title" /></CardTitle>
         <Users className="h-4 w-4 text-primary" />
       </CardHeader>
       <CardContent>
@@ -23,7 +24,7 @@ export default async function TodayPatientsStat() {
         </div>
       </CardContent>
       <CardFooter>
-        <p className="text-xs text-muted-foreground italic">Unique patients seen today</p>
+        <p className="text-xs text-muted-foreground italic"><DashboardText id="stats.todayPatients.description" /></p>
       </CardFooter>
     </Card>
   )

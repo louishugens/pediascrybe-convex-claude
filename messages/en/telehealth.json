@@ -1,1 +1,120 @@
-{}
+{
+  "appointments": {
+    "title": "Telehealth Appointments",
+    "description": "Manage your video consultations.",
+    "tabPending": "{count, plural, =0 {Pending} other {Pending (#)}}",
+    "tabUpcoming": "{count, plural, =0 {Upcoming} other {Upcoming (#)}}",
+    "tabPast": "Past",
+    "emptyPending": "No pending requests.",
+    "emptyUpcoming": "No upcoming appointments.",
+    "emptyPast": "No past appointments.",
+    "reschedule": "Reschedule",
+    "decline": "Decline",
+    "markPaid": "Mark Paid",
+    "waive": "Waive",
+    "joinCall": "Join Call",
+    "noShow": "No Show",
+    "cancelAppointment": "Cancel"
+  },
+  "availability": {
+    "title": "Telehealth Availability",
+    "description": "Set your weekly schedule for video consultations."
+  },
+  "call": {
+    "notFoundTitle": "Appointment not found",
+    "notFoundDescription": "This appointment may have been cancelled or doesn’t exist."
+  },
+  "blockedDates": {
+    "title": "Blocked Dates",
+    "date": "Date to block",
+    "reasonPlaceholder": "Reason (optional)",
+    "block": "Block",
+    "unblock": "Unblock {date}",
+    "empty": "No blocked dates."
+  },
+  "payment": {
+    "pending": "Payment Pending",
+    "paid": "Paid",
+    "waived": "Waived"
+  },
+  "status": {
+    "requested": "Requested",
+    "confirmed": "Confirmed",
+    "rescheduled": "Rescheduled",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "no_show": "No Show"
+  },
+  "reschedule": {
+    "title": "Propose New Time",
+    "newDate": "New Date",
+    "availableSlots": "Available Slots",
+    "sending": "Sending...",
+    "submit": "Propose Reschedule"
+  },
+  "slots": {
+    "empty": "No available slots for this date."
+  },
+  "card": {
+    "reason": "Reason:",
+    "notes": "Notes:",
+    "proposedTime": "Proposed new time:",
+    "proposedTimeValue": "{date} at {start} - {end}"
+  },
+  "waitingRoom": {
+    "title": "Waiting Room",
+    "startingNow": "Starting now",
+    "inHours": "In {hours}h {minutes}m",
+    "inMinutes": "In {minutes}m",
+    "connecting": "Connecting...",
+    "join": "Join Video Call",
+    "notYetAvailable": "Not yet available",
+    "mustBeConfirmed": "Appointment must be confirmed to join.",
+    "mustBePaid": "Payment must be completed before joining.",
+    "joinWindow": "You can join 10 minutes before the scheduled start time."
+  },
+  "days": {
+    "monday": "Monday",
+    "tuesday": "Tuesday",
+    "wednesday": "Wednesday",
+    "thursday": "Thursday",
+    "friday": "Friday",
+    "saturday": "Saturday",
+    "sunday": "Sunday"
+  },
+  "schedule": {
+    "title": "Weekly Schedule",
+    "addSlot": "Add slot",
+    "removeSlot": "Remove slot",
+    "notAvailable": "Not available",
+    "to": "to",
+    "minutes": "{count} min",
+    "startTime": "Start time",
+    "endTime": "End time",
+    "duration": "Slot duration"
+  },
+  "toast": {
+    "actionFailed": "Something went wrong. Please try again.",
+    "confirmed": "Appointment confirmed",
+    "cancelled": "Appointment cancelled",
+    "markedPaid": "Marked as paid",
+    "paymentWaived": "Payment waived",
+    "markedNoShow": "Marked as no-show",
+    "dateBlocked": "Date blocked",
+    "dateUnblocked": "Date unblocked",
+    "blockFailed": "Failed to block the date",
+    "unblockFailed": "Failed to unblock the date",
+    "rescheduleSent": "Reschedule proposal sent",
+    "rescheduleFailed": "Failed to propose reschedule",
+    "joinFailed": "Failed to join call",
+    "slotAdded": "Slot added",
+    "dayDisabled": "Day disabled",
+    "slotUpdated": "Slot updated",
+    "slotRemoved": "Slot removed",
+    "scheduleFailed": "Failed to update schedule",
+    "slotAddFailed": "Failed to add slot",
+    "slotUpdateFailed": "Failed to update slot",
+    "slotRemoveFailed": "Failed to remove slot",
+    "noRoom": "No more room to add a slot on this day"
+  }
+}

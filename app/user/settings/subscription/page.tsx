@@ -1,5 +1,7 @@
 'use client'
 
+import { useTranslations } from "next-intl"
+import { useLocaleFormat } from "@/hooks/use-locale-format"
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -24,10 +26,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import type { Messages } from 'next-intl';
 import { BuyCreditPacksDialog } from '@/components/billing/buy-credit-packs-dialog';
 
 import SubscriptionSettingsSkeleton from "@/components/skeletons/subscription-settings-skeleton"
+type FeatureName = keyof Messages['settings']['featureNames'];
+
 export default function SubscriptionSettingsPage() {
+  const t = useTranslations("settings")
+  const { formatDate: formatLocaleDate, number } = useLocaleFormat()
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isLoadingPortal, setIsLoadingPortal] = useState(false);
@@ -44,7 +51,7 @@ export default function SubscriptionSettingsPage() {
 
   const handleManageSubscription = async () => {
     if (!stripeCustomerId) {
-      toast.error('No subscription found');
+      toast.error(t('subscription.toast.notFound'));
       return;
     }
 
@@ -56,7 +63,7 @@ export default function SubscriptionSettingsPage() {
       }
     } catch (error) {
       console.error('Portal session error:', error);
-      toast.error('Failed to open subscription management');
+      toast.error(t('subscription.toast.portalFailed'));
     } finally {
       setIsLoadingPortal(false);
     }
@@ -95,25 +102,27 @@ export default function SubscriptionSettingsPage() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'active':
-        return <Badge className="bg-green-100 text-green-700 hover:bg-green-100">Active</Badge>;
+        return <Badge className="bg-green-100 text-green-700 hover:bg-green-100">{t('subscription.status.active')}</Badge>;
       case 'trialing':
-        return <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-100">Trial</Badge>;
+        return <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-100">{t('subscription.status.trialing')}</Badge>;
       case 'past_due':
-        return <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100">Past Due</Badge>;
+        return <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100">{t('subscription.status.pastDue')}</Badge>;
       case 'canceled':
-        return <Badge className="bg-red-100 text-red-700 hover:bg-red-100">Canceled</Badge>;
+        return <Badge className="bg-red-100 text-red-700 hover:bg-red-100">{t('subscription.status.canceled')}</Badge>;
       default:
         return <Badge variant="secondary">{status}</Badge>;
     }
   };
 
+  // Features are stored as snake_case identifiers; unknown ones show as plain text.
+  const featureLabel = (feature: string) => {
+    const key = `featureNames.${feature}` as `featureNames.${FeatureName}`;
+    return t.has(key) ? t(key) : feature.replace(/_/g, ' ');
+  };
+
   const formatDate = (timestamp: number | null | undefined) => {
-    if (!timestamp) return 'N/A';
-    return new Date(timestamp * 1000).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
+    if (!timestamp) return t('subscription.notAvailable');
+    return formatLocaleDate(timestamp * 1000, 'PPP');
   };
 
   if (!subscriptionDetails) {
@@ -129,9 +138,9 @@ export default function SubscriptionSettingsPage() {
         <div className="p-4 rounded-xl bg-green-50 border border-green-200 flex items-start gap-3">
           <CheckCircle className="w-5 h-5 text-green-600 mt-0.5" />
           <div>
-            <h3 className="font-semibold text-green-800">Subscription activated!</h3>
+            <h3 className="font-semibold text-green-800">{t("subscription.success.title")}</h3>
             <p className="text-sm text-green-700">
-              Your subscription is now active. Enjoy all the features of your new plan.
+              {t("subscription.success.description")}
             </p>
           </div>
         </div>
@@ -139,8 +148,8 @@ export default function SubscriptionSettingsPage() {
 
       {/* Page Header */}
       <div>
-        <h1 className="text-2xl font-bold text-foreground">Subscription & Billing</h1>
-        <p className="text-muted-foreground">Manage your subscription plan and view usage</p>
+        <h1 className="text-2xl font-bold text-foreground">{t("subscription.title")}</h1>
+        <p className="text-muted-foreground">{t("subscription.description")}</p>
       </div>
 
       {/* No Subscription - Prompt to Subscribe */}
@@ -152,9 +161,9 @@ export default function SubscriptionSettingsPage() {
                 <AlertCircle className="w-6 h-6" />
               </div>
               <div>
-                <CardTitle>No Active Subscription</CardTitle>
+                <CardTitle>{t("subscription.none.title")}</CardTitle>
                 <CardDescription>
-                  Subscribe to unlock all features including AI diagnostics, vaccination management, and more.
+                  {t("subscription.none.description")}
                 </CardDescription>
               </div>
             </div>
@@ -163,9 +172,9 @@ export default function SubscriptionSettingsPage() {
             <div className="p-4 rounded-lg bg-primary/5 border border-primary/20">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <h4 className="font-semibold text-foreground">Start your 7-day free trial</h4>
+                  <h4 className="font-semibold text-foreground">{t("subscription.none.trialTitle")}</h4>
                   <p className="text-sm text-muted-foreground">
-                    Choose a plan that fits your practice. All plans include a 7-day free trial.
+                    {t("subscription.none.trialDescription")}
                   </p>
                   {tiers && (
                     <div className="mt-3 flex gap-4 text-sm">
@@ -177,7 +186,7 @@ export default function SubscriptionSettingsPage() {
                         };
                         return (
                           <span key={tier._id} className={`${colors[tier.name] || 'text-foreground'} font-medium`}>
-                            {tier.displayName} ${Math.round(tier.priceAmountCents / 100)}/mo
+                            {t('subscription.none.tierPrice', { name: tier.displayName, price: Math.round(tier.priceAmountCents / 100) })}
                           </span>
                         );
                       })}
@@ -186,7 +195,7 @@ export default function SubscriptionSettingsPage() {
                 </div>
                 <Button asChild>
                   <Link href="/user/pricing">
-                    View Plans
+                    {t("subscription.viewPlans")}
                     <ArrowRight className="w-4 h-4 ml-2" />
                   </Link>
                 </Button>
@@ -205,13 +214,13 @@ export default function SubscriptionSettingsPage() {
                 </div>
                 <div>
                   <CardTitle className="flex items-center gap-2">
-                    {subscriptionDetails.tierDisplayName} Plan
+                    {t('subscription.planName', { name: subscriptionDetails.tierDisplayName })}
                     {getStatusBadge(subscriptionDetails.status)}
                   </CardTitle>
                   <CardDescription>
                     {subscriptionDetails.cancelAtPeriodEnd
-                      ? 'Your subscription will cancel at the end of the current period'
-                      : 'Your subscription renews automatically'
+                      ? t('subscription.willCancel')
+                      : t('subscription.renews')
                     }
                   </CardDescription>
                 </div>
@@ -226,7 +235,7 @@ export default function SubscriptionSettingsPage() {
                 ) : (
                   <CreditCard className="w-4 h-4 mr-2" />
                 )}
-                Manage Billing
+                {t("subscription.manageBilling")}
                 <ExternalLink className="w-3 h-3 ml-2" />
               </Button>
             </div>
@@ -235,14 +244,14 @@ export default function SubscriptionSettingsPage() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-2">
               {subscriptionDetails.status === 'trialing' && subscriptionDetails.trialEnd && (
                 <div className="text-sm">
-                  <p className="text-muted-foreground">Trial ends</p>
+                  <p className="text-muted-foreground">{t("subscription.trialEnds")}</p>
                   <p className="font-medium">{formatDate(subscriptionDetails.trialEnd)}</p>
                 </div>
               )}
               {subscriptionDetails.currentPeriodEnd && (
                 <div className="text-sm">
                   <p className="text-muted-foreground">
-                    {subscriptionDetails.cancelAtPeriodEnd ? 'Access until' : 'Next billing'}
+                    {subscriptionDetails.cancelAtPeriodEnd ? t('subscription.accessUntil') : t('subscription.nextBilling')}
                   </p>
                   <p className="font-medium">{formatDate(subscriptionDetails.currentPeriodEnd)}</p>
                 </div>
@@ -261,17 +270,17 @@ export default function SubscriptionSettingsPage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <TrendingUp className="w-5 h-5 text-muted-foreground" />
-                  Usage This Month
+                  {t("subscription.usage.title")}
                 </CardTitle>
                 <CardDescription>
-                  Your usage resets on the 1st of each month
+                  {t("subscription.usage.description")}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 {/* Patients */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-foreground font-medium">Patients</span>
+                    <span className="text-foreground font-medium">{t("subscription.patients")}</span>
                     <span className="text-muted-foreground">
                       {usageWithLimits.usage.patientCount} / {usageWithLimits.limits.patientCount}
                     </span>
@@ -287,15 +296,15 @@ export default function SubscriptionSettingsPage() {
                     <p className="text-xs text-amber-600 flex items-center gap-1">
                       <AlertCircle className="w-3 h-3" />
                       {usageWithLimits.percentUsed.patientCount >= 100
-                        ? 'Limit reached. Upgrade for more patients.'
-                        : 'Approaching limit. Consider upgrading.'}
+                        ? t('subscription.usage.patientLimitReached')
+                        : t('subscription.usage.approachingLimit')}
                     </p>
                   )}
                 </div>
                 {/* Records */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-foreground font-medium">Records</span>
+                    <span className="text-foreground font-medium">{t('subscription.records')}</span>
                     <span className="text-muted-foreground">
                       {usageWithLimits.usage.recordCount} / {usageWithLimits.limits.recordCount}
                     </span>
@@ -311,19 +320,19 @@ export default function SubscriptionSettingsPage() {
                     <p className="text-xs text-amber-600 flex items-center gap-1">
                       <AlertCircle className="w-3 h-3" />
                       {usageWithLimits.percentUsed.recordCount >= 100
-                        ? 'Limit reached. Upgrade for more records.'
-                        : 'Approaching limit. Consider upgrading.'}
+                        ? t('subscription.usage.recordLimitReached')
+                        : t('subscription.usage.approachingLimit')}
                     </p>
                   )}
                 </div>
                 {/* AI Credits */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-foreground font-medium">AI Credits</span>
+                    <span className="text-foreground font-medium">{t('subscription.usage.aiCredits')}</span>
                     <span className="text-muted-foreground">
                       {usageWithLimits.usage.aiCreditsUsed} / {usageWithLimits.limits.aiCredits}
                       {usageWithLimits.usage.packCreditsRemaining > 0 && (
-                        <span className="ml-1 text-primary">+{usageWithLimits.usage.packCreditsRemaining} pack</span>
+                        <span className="ml-1 text-primary">{t('subscription.usage.packCredits', { count: usageWithLimits.usage.packCreditsRemaining })}</span>
                       )}
                     </span>
                   </div>
@@ -338,8 +347,8 @@ export default function SubscriptionSettingsPage() {
                     <p className="text-xs text-amber-600 flex items-center gap-1">
                       <AlertCircle className="w-3 h-3" />
                       {usageWithLimits.percentUsed.aiCredits >= 100
-                        ? 'Credits exhausted. Buy a credit pack or upgrade.'
-                        : 'Low on credits. Consider buying a pack or upgrading.'}
+                        ? t('subscription.usage.creditsExhausted')
+                        : t('subscription.usage.creditsLow')}
                     </p>
                   )}
                   <Button
@@ -349,7 +358,7 @@ export default function SubscriptionSettingsPage() {
                     onClick={() => setBuyPacksOpen(true)}
                   >
                     <Sparkles className="w-3.5 h-3.5 mr-1.5" />
-                    Buy credit pack
+                    {t("subscription.usage.buyPack")}
                   </Button>
                 </div>
               </CardContent>
@@ -359,37 +368,37 @@ export default function SubscriptionSettingsPage() {
           {/* Plan Limits */}
           <Card>
             <CardHeader>
-              <CardTitle>Plan Limits</CardTitle>
+              <CardTitle>{t("subscription.limits.title")}</CardTitle>
               <CardDescription>
-                Your current plan's resource limits
+                {t("subscription.limits.description")}
               </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div className="p-4 rounded-lg bg-muted/50">
-                  <p className="text-sm text-muted-foreground">Patients</p>
+                  <p className="text-sm text-muted-foreground">{t("subscription.patients")}</p>
                   <p className="text-2xl font-bold text-foreground">
-                    {(subscriptionDetails.limits.patientCount ?? 0).toLocaleString()}
+                    {number(subscriptionDetails.limits.patientCount ?? 0)}
                   </p>
                 </div>
                 <div className="p-4 rounded-lg bg-muted/50">
-                  <p className="text-sm text-muted-foreground">Records/mo</p>
+                  <p className="text-sm text-muted-foreground">{t("subscription.limits.recordsPerMonth")}</p>
                   <p className="text-2xl font-bold text-foreground">
-                    {(subscriptionDetails.limits.recordCount ?? 0).toLocaleString()}
+                    {number(subscriptionDetails.limits.recordCount ?? 0)}
                   </p>
                 </div>
                 <div className="p-4 rounded-lg bg-muted/50">
-                  <p className="text-sm text-muted-foreground">AI Credits/mo</p>
+                  <p className="text-sm text-muted-foreground">{t("subscription.limits.aiCreditsPerMonth")}</p>
                   <p className="text-2xl font-bold text-foreground">
                     {(subscriptionDetails.limits as any).aiCredits ?? 0}
                   </p>
                 </div>
                 <div className="p-4 rounded-lg bg-muted/50">
-                  <p className="text-sm text-muted-foreground">Storage</p>
+                  <p className="text-sm text-muted-foreground">{t("subscription.limits.storage")}</p>
                   <p className="text-2xl font-bold text-foreground">
                     {(() => {
                       const mb = (subscriptionDetails.limits as any).fileStorageMB ?? 0;
-                      return mb >= 1024 ? `${(mb / 1024).toFixed(0)} GB` : `${mb} MB`;
+                      return mb >= 1024 ? t('subscription.limits.gigabytes', { count: (mb / 1024).toFixed(0) }) : t('subscription.limits.megabytes', { count: String(mb) });
                     })()}
                   </p>
                 </div>
@@ -400,9 +409,9 @@ export default function SubscriptionSettingsPage() {
           {/* Available Features */}
           <Card>
             <CardHeader>
-              <CardTitle>Available Features</CardTitle>
+              <CardTitle>{t("subscription.features.title")}</CardTitle>
               <CardDescription>
-                Features included in your {subscriptionDetails.tierDisplayName} plan
+                {t('subscription.features.description', { name: subscriptionDetails.tierDisplayName })}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -410,8 +419,8 @@ export default function SubscriptionSettingsPage() {
                 {subscriptionDetails.features.map((feature) => (
                   <div key={feature} className="flex items-center gap-2 text-sm">
                     <CheckCircle className="w-4 h-4 text-primary" />
-                    <span className="text-foreground capitalize">
-                      {feature.replace(/_/g, ' ')}
+                    <span className="text-foreground">
+                      {featureLabel(feature)}
                     </span>
                   </div>
                 ))}
@@ -430,18 +439,18 @@ export default function SubscriptionSettingsPage() {
                     </div>
                     <div>
                       <h3 className="font-semibold text-foreground">
-                        {subscriptionDetails.tier === 'essentials' ? 'Upgrade to Professional or Complete' : 'Upgrade to Complete'}
+                        {subscriptionDetails.tier === 'essentials' ? t('subscription.upgrade.titleEssentials') : t('subscription.upgrade.titleProfessional')}
                       </h3>
                       <p className="text-sm text-muted-foreground">
                         {subscriptionDetails.tier === 'essentials'
-                          ? 'Get more AI credits, patient portal, telehealth, and advanced analytics'
-                          : 'Get max credits, 1500 patients, 10GB storage, and priority support'}
+                          ? t('subscription.upgrade.descriptionEssentials')
+                          : t('subscription.upgrade.descriptionProfessional')}
                       </p>
                     </div>
                   </div>
                   <Button asChild>
                     <Link href="/user/pricing">
-                      View Plans
+                      {t("subscription.viewPlans")}
                       <ArrowRight className="w-4 h-4 ml-2" />
                     </Link>
                   </Button>

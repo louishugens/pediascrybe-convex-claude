@@ -1,47 +1,29 @@
 // components/HowItWorksSection.js
 
 import React from 'react';
+import { useTranslations } from 'next-intl';
 
 const steps = [
-  {
-    title: 'Sign Up',
-    description: 'Begin your journey with Pediascrybe by creating an account.',
-    icon: '📝' // Placeholder icon. Replace with your desired icon or image.
-  },
-  {
-    title: 'Add Patients',
-    description: 'Easily input and manage patient details.',
-    icon: '👶'
-  },
-  {
-    title: 'Create Records & Diagnose',
-    description: 'Use AI-powered diagnostic suggestions when creating records.',
-    icon: '🔍'
-  },
-  {
-    title: 'Generate Reports',
-    description: 'Print lab exams, drug prescriptions, and growth charts.',
-    icon: '📊'
-  },
-  {
-    title: 'Review & Analyze',
-    description: 'Harness AI recommendations for drugs and exams based on patient data.',
-    icon: '🧠'
-  }
-];
+  { key: 'signUp', icon: '📝' },
+  { key: 'addPatients', icon: '👶' },
+  { key: 'createRecords', icon: '🔍' },
+  { key: 'reports', icon: '📊' },
+  { key: 'review', icon: '🧠' },
+] as const;
 
 const HowItWorksSection = () => {
+  const t = useTranslations('marketing.howItWorks');
   return (
     <div className="bg-background py-12">
       <div className="container mx-auto px-4">
-        <h2 className="text-2xl font-bold mb-8 text-center">How It Works</h2>
+        <h2 className="text-2xl font-bold mb-8 text-center">{t('title')}</h2>
         <div className="space-y-8">
           {steps.map((step, index) => (
             <div key={index} className="flex items-start">
               <div className="text-4xl mr-6">{index + 1}.</div>
               <div>
-                <h3 className="text-xl font-semibold mb-2">{step.title}</h3>
-                <p>{step.description}</p>
+                <h3 className="text-xl font-semibold mb-2">{t(`items.${step.key}.title`)}</h3>
+                <p>{t(`items.${step.key}.description`)}</p>
               </div>
             </div>
           ))}

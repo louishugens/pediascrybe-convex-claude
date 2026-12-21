@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip } from "recharts"
 import { ChartConfig, ChartContainer } from "@/components/ui/chart"
 
@@ -12,14 +13,15 @@ interface CommonConditionsChartClientProps {
   conditions: Condition[]
 }
 
-const chartConfig = {
-  count: {
-    label: "Patients",
-    color: "hsl(var(--primary))",
-  },
-} satisfies ChartConfig
-
 export function CommonConditionsChartClient({ conditions }: CommonConditionsChartClientProps) {
+  const t = useTranslations("dashboard.charts")
+  const chartConfig = {
+    count: {
+      label: t("patients"),
+      color: "hsl(var(--primary))",
+    },
+  } satisfies ChartConfig
+
   return (
     <ChartContainer className="h-[300px] w-full" config={chartConfig}>
       <BarChart
@@ -38,6 +40,7 @@ export function CommonConditionsChartClient({ conditions }: CommonConditionsChar
         <Tooltip />
         <Bar 
           dataKey="count" 
+          name={t("conditionsCount")}
           fill="var(--primary)" 
           radius={[0, 4, 4, 0]}
         />

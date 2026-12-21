@@ -4,6 +4,7 @@ import type React from "react"
 
 import { useChat } from "@ai-sdk/react"
 import { useState, useRef, useEffect, useMemo, useCallback } from "react"
+import { useTranslations } from "next-intl"
 import { Send, Bot, User, ArrowLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -31,6 +32,7 @@ interface ChatProps {
 }
 
 export default function Chat({ patientId, firstname, lastname }: ChatProps) {
+  const t = useTranslations("scrybegpt")
   const [input, setInput] = useState("")
   const scrollAreaRef = useRef<HTMLDivElement>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
@@ -124,9 +126,12 @@ export default function Chat({ patientId, firstname, lastname }: ChatProps) {
           </div>
           <div>
             <h3 className="font-semibold text-foreground">ScrybeGPT</h3>
-            <p className="text-sm text-muted-foreground">AI Medical Assistant</p>
+            <p className="text-sm text-muted-foreground">{t("chat.subtitle")}</p>
             <p className="text-sm">
-              <span className="font-bold">Patient:</span> {firstname} {lastname}
+              {t.rich("chat.patient", {
+                name: `${firstname} ${lastname}`,
+                b: (chunks) => <span className="font-bold">{chunks}</span>,
+              })}
             </p>
           </div>
         </div>
@@ -149,8 +154,8 @@ export default function Chat({ patientId, firstname, lastname }: ChatProps) {
               <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
                 <Bot className="w-6 h-6 text-primary" />
               </div>
-              <h4 className="font-medium text-foreground mb-2">Welcome to ScrybeGPT</h4>
-              <p className="text-sm text-muted-foreground">Ask me anything about this patient's medical information.</p>
+              <h4 className="font-medium text-foreground mb-2">{t("welcome")}</h4>
+              <p className="text-sm text-muted-foreground">{t("chat.intro")}</p>
             </div>
           )}
 
@@ -263,7 +268,7 @@ export default function Chat({ patientId, firstname, lastname }: ChatProps) {
                       if (part.state === "input-streaming" || part.state === "input-available") {
                         return (
                           <div key={index} className="text-sm text-muted-foreground italic">
-                            Analyzing available growth charts...
+                            {t("chat.analyzingCharts")}
                           </div>
                         )
                       } else if (part.state === "output-available") {
@@ -295,14 +300,14 @@ export default function Chat({ patientId, firstname, lastname }: ChatProps) {
                         } else if (output?.error) {
                           return (
                             <div key={index} className="text-sm text-red-600 bg-red-50 p-2 rounded">
-                              Chart Selection Error: {output.error}
+                              {t("chat.chartSelectionError", { error: String(output.error) })}
                             </div>
                           )
                         }
                       } else if (part.state === "output-error") {
                         return (
                           <div key={index} className="text-sm text-red-600 bg-red-50 p-2 rounded">
-                            Error analyzing charts: {part.errorText}
+                            {t("chat.analyzeError", { error: String(part.errorText) })}
                           </div>
                         )
                       }
@@ -312,7 +317,9 @@ export default function Chat({ patientId, firstname, lastname }: ChatProps) {
                         const input = part.input as { chartType?: string } | undefined;
                         return (
                           <div key={index} className="text-sm text-muted-foreground italic">
-                            Generating {input?.chartType || 'growth'} chart...
+                            {input?.chartType
+                              ? t("chat.generatingChart", { chartType: input.chartType })
+                              : t("chat.generatingGrowthChart")}
                           </div>
                         )
                       } else if (part.state === "output-available") {
@@ -344,14 +351,14 @@ export default function Chat({ patientId, firstname, lastname }: ChatProps) {
                         } else if (output?.error) {
                           return (
                             <div key={index} className="text-sm text-red-600 bg-red-50 p-2 rounded">
-                              Chart Error: {output.error}
+                              {t("chat.chartError", { error: String(output.error) })}
                             </div>
                           )
                         }
                       } else if (part.state === "output-error") {
                         return (
                           <div key={index} className="text-sm text-red-600 bg-red-50 p-2 rounded">
-                            Error generating chart: {part.errorText}
+                            {t("chat.generateError", { error: String(part.errorText) })}
                           </div>
                         )
                       }
@@ -427,7 +434,7 @@ export default function Chat({ patientId, firstname, lastname }: ChatProps) {
           <Input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask about this patient..."
+            placeholder={t("askAboutPatient")}
             disabled={isLoading}
             className="flex-1 rounded-full border-input focus:border-primary focus:ring-primary"
           />
@@ -440,7 +447,7 @@ export default function Chat({ patientId, firstname, lastname }: ChatProps) {
           </Button>
         </form>
         <p className="text-xs text-muted-foreground mt-2 text-center">
-          ScrybeGPT can make mistakes. Please verify important medical information.
+          {t("chat.disclaimer")}
         </p>
       </div>
     </Card>

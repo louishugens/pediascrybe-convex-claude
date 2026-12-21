@@ -2,6 +2,8 @@
 
 import Link from "next/link"
 import { formatDistanceToNow } from "date-fns"
+import { useLocale, useTranslations } from "next-intl"
+import { DATE_FNS_LOCALES } from "@/lib/i18n/format"
 import { api } from "@/convex/_generated/api"
 import type { Preloaded } from "convex/react"
 import { useConvexAuth, usePaginatedQuery, useQuery } from "convex/react"
@@ -26,10 +28,19 @@ interface PatientListProps {
 
 type SearchResult = { patients: Doc<"patients">[]; totalMatches: number }
 
+// Client component so the page header stays in the prerendered App Shell.
+export function PatientListTitle() {
+  const t = useTranslations("patients.list")
+  return <>{t("title")}</>
+}
+
 // Client component: shows the server-fetched data, then takes over with a
 // live query. Without a search it pages (load more on scroll or click); with a
 // search it shows the first 50 matches and the total.
 export function PatientListClient({ preloadedFirstPage, preloadedSearch, search, pageSize }: PatientListProps) {
+  const t = useTranslations("patients.list")
+  const tCommon = useTranslations("common")
+  const locale = useLocale()
   const isSearch = search.trim().length > 0
   const initialPage = useMemo(
     () =>
@@ -107,17 +118,17 @@ export function PatientListClient({ preloadedFirstPage, preloadedSearch, search,
       {!isOnline && displayPatients.length > 0 && (
         <div className="flex items-center gap-2 mt-2 text-xs text-amber-600">
           <WifiOff className="h-3 w-3" />
-          <span>Showing cached patients (offline)</span>
+          <span>{t("offlineNotice")}</span>
         </div>
       )}
       {displayPatients.length === 0 && (
         <div className="flex flex-col items-start justify-center mt-4">
-          <p className="text-sm text-slate-500 italic">No patients found</p>
+          <p className="text-sm text-slate-500 italic">{t("empty")}</p>
         </div>
       )}
       {isOnline && isSearch && totalMatches > patients.length && (
         <p className="text-sm text-slate-500 italic mt-4">
-          Showing {patients.length} of {totalMatches} patients. Refine your search to see the others.
+          {t("searchTruncated", { shown: patients.length, total: totalMatches })}
         </p>
       )}
       <div className="grid gap-4 grid-cols-3 mt-4 pb-4">
@@ -130,22 +141,23 @@ export function PatientListClient({ preloadedFirstPage, preloadedSearch, search,
               {patient.firstname} {patient.lastname}
             </p>
             <p className="text-sm font-light text-slate-900 mt-2 mb-4">
-              <span className="font-medium">
-                {formatDistanceToNow(new Date(patient.birthdate))}
-              </span> old
+              {t.rich("age", {
+                age: formatDistanceToNow(new Date(patient.birthdate), { locale: DATE_FNS_LOCALES[locale] }),
+                strong: (chunks) => <span className="font-medium">{chunks}</span>,
+              })}
             </p>
             <div className="flex flex-row justify-between mt-6">
               <Link
                 href={`/user/patients/${patient._id}`}
                 className="py-2 px-4 rounded-full bg-muted text-primary text-xs font-medium"
               >
-                View
+                {tCommon("view")}
               </Link>
               <Link
                 href={`/user/patients/${patient._id}/add-record`}
                 className="py-2 px-4 rounded-full bg-primary text-xs text-white font-medium"
               >
-                Add Record
+                {t("addRecord")}
               </Link>
             </div>
           </div>
@@ -161,10 +173,10 @@ export function PatientListClient({ preloadedFirstPage, preloadedSearch, search,
             {status === "LoadingMore" ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Loading…
+                {tCommon("loading")}
               </>
             ) : (
-              "Load more patients"
+              t("loadMore")
             )}
           </Button>
         </div>

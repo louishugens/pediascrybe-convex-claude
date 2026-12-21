@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { useQuery, useAction } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { 
@@ -22,8 +23,14 @@ import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { useLocaleFormat } from '@/hooks/use-locale-format';
+import { useFeatureLabel } from '@/hooks/use-subscription-guard';
+import { DATE_MEDIUM } from '@/lib/i18n/format';
 
 export function SubscriptionSection() {
+  const t = useTranslations('billing.section');
+  const featureLabel = useFeatureLabel();
+  const { dateTime, number } = useLocaleFormat();
   const [isLoadingPortal, setIsLoadingPortal] = useState(false);
 
   const subscriptionDetails = useQuery(api.subscriptions.getCurrentSubscriptionDetails);
@@ -34,7 +41,7 @@ export function SubscriptionSection() {
 
   const handleManageSubscription = async () => {
     if (!stripeCustomerId) {
-      toast.error('No subscription found');
+      toast.error(t('noSubscriptionFound'));
       return;
     }
 
@@ -46,7 +53,7 @@ export function SubscriptionSection() {
       }
     } catch (error) {
       console.error('Portal session error:', error);
-      toast.error('Failed to open subscription management');
+      toast.error(t('portalFailed'));
     } finally {
       setIsLoadingPortal(false);
     }
@@ -85,25 +92,21 @@ export function SubscriptionSection() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'active':
-        return <Badge className="bg-green-100 text-green-700 hover:bg-green-100 text-xs">Active</Badge>;
+        return <Badge className="bg-green-100 text-green-700 hover:bg-green-100 text-xs">{t('status.active')}</Badge>;
       case 'trialing':
-        return <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-100 text-xs">Trial</Badge>;
+        return <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-100 text-xs">{t('status.trialing')}</Badge>;
       case 'past_due':
-        return <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100 text-xs">Past Due</Badge>;
+        return <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100 text-xs">{t('status.past_due')}</Badge>;
       case 'canceled':
-        return <Badge className="bg-red-100 text-red-700 hover:bg-red-100 text-xs">Canceled</Badge>;
+        return <Badge className="bg-red-100 text-red-700 hover:bg-red-100 text-xs">{t('status.canceled')}</Badge>;
       default:
         return <Badge variant="secondary" className="text-xs">{status}</Badge>;
     }
   };
 
   const formatDate = (timestamp: number | null | undefined) => {
-    if (!timestamp) return 'N/A';
-    return new Date(timestamp * 1000).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
+    if (!timestamp) return t('dateUnknown');
+    return dateTime(new Date(timestamp * 1000), DATE_MEDIUM);
   };
 
   // Loading state
@@ -122,13 +125,13 @@ export function SubscriptionSection() {
   return (
     <div className="w-full h-auto shadow-md rounded-lg p-4 bg-slate-50 mt-4">
       <div className="flex flex-row items-center justify-between mb-4">
-        <p className="text-sm font-semibold">Subscription Plan</p>
+        <p className="text-sm font-semibold">{t('title')}</p>
         <Link 
           href="/user/settings/subscription" 
           className="text-sm text-primary hover:text-primary/80 flex items-center gap-1"
         >
           <Settings className="w-3 h-3" />
-          Full Details
+          {t('fullDetails')}
         </Link>
       </div>
 
@@ -140,23 +143,23 @@ export function SubscriptionSection() {
               <AlertCircle className="w-5 h-5" />
             </div>
             <div className="flex-1">
-              <h3 className="font-semibold text-slate-900">No Active Subscription</h3>
+              <h3 className="font-semibold text-slate-900">{t('noneTitle')}</h3>
               <p className="text-sm text-slate-500 mt-1">
-                Subscribe to unlock all features including AI diagnostics, vaccination management, and more.
+                {t('noneBody')}
               </p>
               <div className="mt-4">
                 <Button asChild size="sm">
                   <Link href="/user/pricing">
-                    View Plans
+                    {t('viewPlans')}
                     <ArrowRight className="w-3 h-3 ml-1" />
                   </Link>
                 </Button>
               </div>
               {/* Plan highlights — pulled from subscriptionTiers */}
-              {tiers && tiers.filter(t => !t.isCustom).length > 0 && (
+              {tiers && tiers.filter((tier) => !tier.isCustom).length > 0 && (
                 <>
                   <div className="mt-4 pt-4 border-t grid grid-cols-3 gap-2 text-center">
-                    {tiers.filter(t => !t.isCustom).map((tier) => {
+                    {tiers.filter((tier) => !tier.isCustom).map((tier) => {
                       const colors: Record<string, { bg: string; text: string; ring?: string }> = {
                         essentials: { bg: 'bg-blue-50', text: 'text-blue-600' },
                         professional: { bg: 'bg-violet-50', text: 'text-violet-600', ring: 'ring-1 ring-violet-200' },
@@ -166,14 +169,14 @@ export function SubscriptionSection() {
                       return (
                         <div key={tier._id} className={`p-2 rounded ${color.bg} ${color.ring || ''}`}>
                           <p className={`text-sm font-bold ${color.text}`}>
-                            ${Math.round(tier.priceAmountCents / 100)}
+                            {number(Math.round(tier.priceAmountCents / 100), { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })}
                           </p>
                           <p className="text-xs text-slate-500">{tier.displayName}</p>
                         </div>
                       );
                     })}
                   </div>
-                  <p className="text-xs text-slate-400 mt-2 text-center">7-day free trial on all plans</p>
+                  <p className="text-xs text-slate-400 mt-2 text-center">{t('trialAllPlans')}</p>
                 </>
               )}
             </div>
@@ -193,16 +196,16 @@ export function SubscriptionSection() {
               <div>
                 <div className="flex items-center gap-2">
                   <h3 className="font-semibold text-slate-900">
-                    {subscriptionDetails.tierDisplayName} Plan
+                    {t('planName', { plan: subscriptionDetails.tierDisplayName })}
                   </h3>
                   {getStatusBadge(subscriptionDetails.status)}
                 </div>
                 <p className="text-xs text-slate-500">
                   {subscriptionDetails.cancelAtPeriodEnd
-                    ? `Cancels on ${formatDate(subscriptionDetails.currentPeriodEnd)}`
+                    ? t('cancelsOn', { date: formatDate(subscriptionDetails.currentPeriodEnd) })
                     : subscriptionDetails.status === 'trialing'
-                      ? `Trial ends ${formatDate(subscriptionDetails.trialEnd)}`
-                      : `Renews ${formatDate(subscriptionDetails.currentPeriodEnd)}`
+                      ? t('trialEnds', { date: formatDate(subscriptionDetails.trialEnd) })
+                      : t('renews', { date: formatDate(subscriptionDetails.currentPeriodEnd) })
                   }
                 </p>
               </div>
@@ -214,13 +217,13 @@ export function SubscriptionSection() {
             <div className="mt-4 pt-4 border-t space-y-3">
               <div className="flex items-center gap-2 text-xs text-slate-500 mb-2">
                 <TrendingUp className="w-3 h-3" />
-                <span>Usage This Month</span>
+                <span>{t('usage')}</span>
               </div>
               
               {/* Patients Progress */}
               <div className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-600">Patients</span>
+                  <span className="text-slate-600">{t('patients')}</span>
                   <span className="text-slate-500">
                     {usageWithLimits.usage.patientCount} / {usageWithLimits.limits.patientCount}
                   </span>
@@ -236,7 +239,7 @@ export function SubscriptionSection() {
               {/* Records Progress */}
               <div className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-600">Records</span>
+                  <span className="text-slate-600">{t('records')}</span>
                   <span className="text-slate-500">
                     {usageWithLimits.usage.recordCount} / {usageWithLimits.limits.recordCount}
                   </span>
@@ -253,7 +256,7 @@ export function SubscriptionSection() {
               {/* AI Credits Progress */}
               <div className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-600">AI Credits</span>
+                  <span className="text-slate-600">{t('aiCredits')}</span>
                   <span className="text-slate-500">
                     {usageWithLimits.usage.aiCreditsUsed} / {usageWithLimits.limits.aiCredits}
                     {usageWithLimits.usage.packCreditsRemaining > 0 && (
@@ -274,7 +277,7 @@ export function SubscriptionSection() {
               {(usageWithLimits.percentUsed.patientCount >= 80 || usageWithLimits.percentUsed.aiCredits >= 80) && (
                 <p className="text-xs text-amber-600 flex items-center gap-1 pt-1">
                   <AlertCircle className="w-3 h-3" />
-                  Approaching usage limits
+                  {t('approaching')}
                 </p>
               )}
             </div>
@@ -294,13 +297,13 @@ export function SubscriptionSection() {
               ) : (
                 <CreditCard className="w-3 h-3 mr-1" />
               )}
-              Manage Billing
+              {t('manageBilling')}
               <ExternalLink className="w-3 h-3 ml-1" />
             </Button>
             {subscriptionDetails.tier !== 'complete' && subscriptionDetails.tier !== 'institution' && (
               <Button asChild size="sm" variant="default" className="flex-1">
                 <Link href="/user/pricing">
-                  Upgrade
+                  {t('upgrade')}
                   <ArrowRight className="w-3 h-3 ml-1" />
                 </Link>
               </Button>
@@ -310,7 +313,7 @@ export function SubscriptionSection() {
           {/* Features Preview */}
           {subscriptionDetails.features && subscriptionDetails.features.length > 0 && (
             <div className="mt-4 pt-4 border-t">
-              <p className="text-xs text-slate-500 mb-2">Included Features</p>
+              <p className="text-xs text-slate-500 mb-2">{t('includedFeatures')}</p>
               <div className="flex flex-wrap gap-1">
                 {subscriptionDetails.features.slice(0, 6).map((feature) => (
                   <span 
@@ -318,12 +321,12 @@ export function SubscriptionSection() {
                     className="inline-flex items-center gap-1 text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded"
                   >
                     <CheckCircle className="w-3 h-3 text-green-500" />
-                    {feature.replace(/_/g, ' ')}
+                    {featureLabel(feature)}
                   </span>
                 ))}
                 {subscriptionDetails.features.length > 6 && (
                   <span className="text-xs text-slate-400">
-                    +{subscriptionDetails.features.length - 6} more
+                    {t('moreFeatures', { count: subscriptionDetails.features.length - 6 })}
                   </span>
                 )}
               </div>

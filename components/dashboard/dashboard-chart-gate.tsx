@@ -4,6 +4,7 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Lock, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
@@ -11,7 +12,7 @@ type Tier = "basic" | "standard" | "full";
 
 interface DashboardChartGateProps {
   required: Tier;
-  title: string;
+  title: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -22,6 +23,7 @@ export function DashboardChartGate({
   title,
   children,
 }: DashboardChartGateProps) {
+  const t = useTranslations("dashboard.gate");
   const data = useQuery(api.usage.getUsageWithLimits);
 
   if (!data) return null;
@@ -40,14 +42,16 @@ export function DashboardChartGate({
         <div>
           <p className="font-medium">{title}</p>
           <p className="text-sm text-muted-foreground">
-            Available on {required === "standard" ? "Professional" : "Complete"}{" "}
-            and above
+            {/* Plan names are product names: not translated. */}
+            {t("availableOn", {
+              plan: required === "standard" ? "Professional" : "Complete",
+            })}
           </p>
         </div>
         <Link href="/user/pricing">
           <Button size="sm" variant="outline">
             <Sparkles className="mr-2 h-3.5 w-3.5" />
-            Upgrade
+            {t("upgrade")}
           </Button>
         </Link>
       </CardContent>

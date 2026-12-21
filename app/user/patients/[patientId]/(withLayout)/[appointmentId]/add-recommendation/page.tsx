@@ -1,5 +1,6 @@
 import AddRecommendation from '@/components/addRecommendation';
 import { Suspense, ViewTransition } from 'react';
+import { getTranslations } from 'next-intl/server';
 import GenericFormSkeleton from '@/components/skeletons/generic-form-skeleton';
 import { fetchAuthQuery } from '@/lib/auth-server';
 import { api } from '@/convex/_generated/api';
@@ -30,7 +31,8 @@ async function AddRecommendationContainer({ params }: { params: Params }) {
   });
 
   if (!appointment || !patient) {
-    return <div>Appointment or patient not found.</div>
+    const t = await getTranslations('appointments.edit');
+    return <div>{t('recordNotFound')}</div>
   }
 
   return (

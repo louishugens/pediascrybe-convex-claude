@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useTranslations } from "next-intl"
 import { Printer, Maximize2 } from "lucide-react"
 import Link from "next/link"
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts"
@@ -83,6 +84,16 @@ function ChartContent({
   patientName: string;
   height?: string;
 }) {
+  const t = useTranslations("charts");
+  // Display only: the line dataKeys stay "3rd", "15th", ...
+  const legendLabels: Record<string, string> = {
+    "3rd": t("percentileShort.p3"),
+    "15th": t("percentileShort.p15"),
+    "50th": t("percentileShort.p50"),
+    "85th": t("percentileShort.p85"),
+    "97th": t("percentileShort.p97"),
+  };
+
   return (
     <ChartContainer config={chartConfig} className={`${height} w-full max-w-full`}>
       <LineChart
@@ -134,6 +145,7 @@ function ChartContent({
           align="center" 
           height={36}
           wrapperStyle={{ paddingBottom: '16px' }}
+          formatter={(value) => legendLabels[value] ?? value}
         />
         <ChartTooltip 
           cursor={true}
@@ -253,6 +265,8 @@ export function ChartShad({
   showTitle, 
   mesure 
 }: ChartShadProps) {
+  const t = useTranslations("charts");
+  const tCommon = useTranslations("common");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const chartData = useMemo(() => data ?? [], [data]);
   const patientName = name ?? 'patient';
@@ -265,23 +279,23 @@ export function ChartShad({
       label: mesure,
     },
     "3rd": {
-      label: "3rd percentile",
+      label: t("percentile.p3"),
       color: "#ef4444",
     },
     "15th": {
-      label: "15th percentile",
+      label: t("percentile.p15"),
       color: "#f97316",
     },
     "50th": {
-      label: "50th percentile",
+      label: t("percentile.p50"),
       color: "#22c55e",
     },
     "85th": {
-      label: "85th percentile",
+      label: t("percentile.p85"),
       color: "#ec4899",
     },
     "97th": {
-      label: "97th percentile",
+      label: t("percentile.p97"),
       color: "#a855f7",
     },
     [patientName]: {
@@ -300,7 +314,7 @@ export function ChartShad({
             </div>
             <h4 className="font-medium text-foreground mb-2">{title}</h4>
             <p className="text-sm text-muted-foreground">
-              No data available for this chart yet.
+              {t("chart.noData")}
             </p>
           </CardContent>
         </Card>
@@ -315,20 +329,23 @@ export function ChartShad({
           {showTitle && (
             <CardHeader className="flex flex-row justify-between items-center gap-4 pb-2">
               <CardTitle className="text-base font-normal">
-                {title} graph for{" "}
-                <span className="font-semibold text-foreground">
-                  {patient.firstname} {patient.lastname}
-                </span>
+                {t.rich("chart.graphFor", {
+                  title,
+                  name: `${patient.firstname} ${patient.lastname}`,
+                  b: (chunks) => (
+                    <span className="font-semibold text-foreground">{chunks}</span>
+                  ),
+                })}
               </CardTitle>
               <div className="flex items-center gap-2 shrink-0">
                 <Button 
                   variant="outline" 
                   size="sm"
                   onClick={() => setIsDialogOpen(true)}
-                  title="Expand chart"
+                  title={t("chart.expandTitle")}
                 >
                   <Maximize2 className="h-4 w-4 mr-2" />
-                  Expand
+                  {t("chart.expand")}
                 </Button>
                 <Button 
                   asChild 
@@ -337,7 +354,7 @@ export function ChartShad({
                 >
                   <Link href={`/user/patients/${patient._id}/charts/print-${type}`}>
                     <Printer className="h-4 w-4 mr-2" />
-                    Print
+                    {tCommon("print")}
                   </Link>
                 </Button>
               </div>
@@ -361,7 +378,7 @@ export function ChartShad({
           <CardFooter className="pt-0 pb-4">
             <div className="w-full text-center">
               <p className="text-xs text-muted-foreground">
-                WHO Growth Standards • Patient data shown in blue
+                {t("chart.footer")}
               </p>
             </div>
           </CardFooter>
@@ -375,7 +392,7 @@ export function ChartShad({
             <DialogTitle className="flex items-center gap-3">
               <span>{title}</span>
               <span className="text-sm font-normal text-muted-foreground">
-                for {patient.firstname} {patient.lastname}
+                {t("chart.forPatient", { name: `${patient.firstname} ${patient.lastname}` })}
               </span>
             </DialogTitle>
           </DialogHeader>
@@ -397,7 +414,7 @@ export function ChartShad({
           
           <div className="flex justify-between items-center pt-2">
             <p className="text-xs text-muted-foreground">
-              WHO Growth Standards • Patient data shown in blue
+              {t("chart.footer")}
             </p>
             <Button 
               asChild 
@@ -406,7 +423,7 @@ export function ChartShad({
             >
               <Link href={`/user/patients/${patient._id}/charts/print-${type}`}>
                 <Printer className="h-4 w-4 mr-2" />
-                Print Chart
+                {t("chart.printChart")}
               </Link>
             </Button>
           </div>

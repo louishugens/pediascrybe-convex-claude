@@ -1,5 +1,6 @@
 'use client'
 import React, { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Button } from './ui/button'
 import { deleteVaccine } from '@/app/actions'
 import { X, Loader2 } from 'lucide-react'
@@ -13,6 +14,7 @@ import { toast } from 'sonner'
 import { Id } from '@/convex/_generated/dataModel'
 
 export function DeleteVaccinComponent({ vaccineId }: { vaccineId: Id<"vaccins"> }) {
+  const t = useTranslations('vaccines.profile')
   const [isDeleting, setIsDeleting] = useState(false)
 
   const handleDelete = async () => {
@@ -20,12 +22,14 @@ export function DeleteVaccinComponent({ vaccineId }: { vaccineId: Id<"vaccins"> 
     try {
       const res = await deleteVaccine(vaccineId)
       if (res.success) {
-        toast.success('Vaccine deleted successfully')
+        toast.success(t('deleted'))
       } else {
-        toast.error(res.error)
+        // deleteVaccine (app/actions.ts) returns English text, not a code
+        toast.error(t(res.error?.includes('vaccination records') ? 'deleteHasRecords' : 'deleteFailed'))
       }
     } catch (error) {
       console.error('Failed to delete vaccine:', error)
+      toast.error(t('deleteFailed'))
     } finally {
       setIsDeleting(false)
     }
@@ -41,6 +45,7 @@ export function DeleteVaccinComponent({ vaccineId }: { vaccineId: Id<"vaccins"> 
             className="absolute -top-1.5 -right-1.5 h-4 w-4 rounded-full"
             onClick={handleDelete}
             disabled={isDeleting}
+            aria-label={t('delete')}
           >
             {isDeleting ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -50,7 +55,7 @@ export function DeleteVaccinComponent({ vaccineId }: { vaccineId: Id<"vaccins"> 
           </Button>
         </TooltipTrigger>
         <TooltipContent side="top">
-          <p>Delete Vaccine</p>
+          <p>{t('delete')}</p>
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>

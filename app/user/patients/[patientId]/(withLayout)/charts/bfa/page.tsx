@@ -3,6 +3,7 @@ import { differenceInDays } from 'date-fns'
 import { fetchAuthQuery } from '@/lib/auth-server'
 import { api } from '@/convex/_generated/api'
 import { Id } from '@/convex/_generated/dataModel'
+import { getTranslations } from 'next-intl/server'
 
 interface ChartData {
   p03?: number[];
@@ -16,6 +17,7 @@ type Params = Promise<{ patientId: string }>
 
 const BFAChart = async ({ params }: { params: Params }) => {
   const { patientId } = await params;
+  const t = await getTranslations("charts");
 
   const patientData = await fetchAuthQuery(api.charts.getPatientChartData, { 
     patientId: patientId as Id<"patients">,
@@ -23,7 +25,7 @@ const BFAChart = async ({ params }: { params: Params }) => {
   });
   
   if (!patientData) {
-    return <div>Patient not found</div>;
+    return <div>{t("patientNotFound")}</div>;
   }
   
   const { patient, appointments } = patientData;
@@ -130,8 +132,8 @@ const BFAChart = async ({ params }: { params: Params }) => {
 
   return (
     <>
-      <Chart patient={patient} title="BMI for Age (0-5 years)" type="bfa" ylabel="BMI (in kg/m^2)" xlabel="Age (in days)" name={patient?.firstname} data={data} yUnit={'kg/m^2'} xUnit={'days'} showTitle={true} mesure={'age'} />
-      <Chart patient={patient} title="BMI for Age (5-19 years)" type="bfa5To19" ylabel="BMI (in kg/m^2)" xlabel="Age (in months)" name={patient?.firstname} data={data5To19} yUnit={'kg/m^2'} xUnit={'months'} showTitle={true} mesure={'age'} />
+      <Chart patient={patient} title={t("title.bfa0To5")} type="bfa" ylabel={t("axis.bmiIn")} xlabel={t("axis.ageInDays")} name={patient?.firstname} data={data} yUnit={'kg/m^2'} xUnit={t("unit.days")} showTitle={true} mesure={'age'} />
+      <Chart patient={patient} title={t("title.bfa5To19")} type="bfa5To19" ylabel={t("axis.bmiIn")} xlabel={t("axis.ageInMonths")} name={patient?.firstname} data={data5To19} yUnit={'kg/m^2'} xUnit={t("unit.months")} showTitle={true} mesure={'age'} />
     </>
   )
 }

@@ -2,7 +2,8 @@
 
 import { motion } from 'motion/react';
 import Link from 'next/link';
-import { format } from 'date-fns';
+import { useTranslations } from 'next-intl';
+import { useLocaleFormat } from '@/hooks/use-locale-format';
 import { Eye, Pencil, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Id } from '@/convex/_generated/dataModel';
@@ -31,6 +32,8 @@ const itemVariants = {
 };
 
 export default function RecordListWrapper({ patientId }: RecordListWrapperProps) {
+  const t = useTranslations('appointments.list');
+  const { formatDate, number } = useLocaleFormat();
   const appointments = useOfflineQuery(
     api.appointments.getPatientAppointments,
     { patientId: patientId as Id<"patients"> },
@@ -50,11 +53,11 @@ export default function RecordListWrapper({ patientId }: RecordListWrapperProps)
     >
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-border/50">
-        <h3 className="font-semibold text-foreground">Records</h3>
+        <h3 className="font-semibold text-foreground">{t('title')}</h3>
         <Button asChild size="sm">
           <Link href={`/user/patients/${patientId}/add-record`}>
             <Plus className="h-4 w-4 mr-2" />
-            Add Record
+            {t('addRecord')}
           </Link>
         </Button>
       </div>
@@ -64,11 +67,11 @@ export default function RecordListWrapper({ patientId }: RecordListWrapperProps)
         <table className="w-full">
           <thead>
             <tr className="bg-muted/30">
-              <th className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Date</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Height</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Weight</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Head Circ.</th>
-              <th className="text-right px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Actions</th>
+              <th className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('date')}</th>
+              <th className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('height')}</th>
+              <th className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('weight')}</th>
+              <th className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('head')}</th>
+              <th className="text-right px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('actions')}</th>
             </tr>
           </thead>
           <motion.tbody
@@ -93,10 +96,10 @@ export default function RecordListWrapper({ patientId }: RecordListWrapperProps)
                     <div className="w-12 h-12 rounded-full bg-muted/50 flex items-center justify-center">
                       <span className="text-xl">📋</span>
                     </div>
-                    <p className="text-sm text-muted-foreground">No records yet</p>
+                    <p className="text-sm text-muted-foreground">{t('empty')}</p>
                     <Button asChild variant="outline" size="sm">
                       <Link href={`/user/patients/${patientId}/add-record`}>
-                        Add First Record
+                        {t('addFirst')}
                       </Link>
                     </Button>
                   </div>
@@ -111,16 +114,16 @@ export default function RecordListWrapper({ patientId }: RecordListWrapperProps)
                   className="border-b border-border/30 transition-colors"
                 >
                   <td className="px-4 py-3 text-sm font-medium">
-                    {format(appointment.startDate, 'MMM d, yyyy')}
+                    {formatDate(appointment.startDate, 'PP')}
                   </td>
                   <td className="px-4 py-3 text-sm text-muted-foreground">
-                    {appointment.height ? `${appointment.height} cm` : '—'}
+                    {appointment.height ? `${number(appointment.height)} cm` : '-'}
                   </td>
                   <td className="px-4 py-3 text-sm text-muted-foreground">
-                    {appointment.weight ? `${appointment.weight} kg` : '—'}
+                    {appointment.weight ? `${number(appointment.weight)} kg` : '-'}
                   </td>
                   <td className="px-4 py-3 text-sm text-muted-foreground">
-                    {appointment.head ? `${appointment.head} cm` : '—'}
+                    {appointment.head ? `${number(appointment.head)} cm` : '-'}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex items-center justify-end gap-1">

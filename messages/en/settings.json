@@ -1,1 +1,169 @@
-{}
+{
+  "subscription": {
+    "title": "Subscription & Billing",
+    "description": "Manage your subscription plan and view usage",
+    "notAvailable": "N/A",
+    "viewPlans": "View Plans",
+    "planName": "{name} Plan",
+    "willCancel": "Your subscription will cancel at the end of the current period",
+    "renews": "Your subscription renews automatically",
+    "manageBilling": "Manage Billing",
+    "trialEnds": "Trial ends",
+    "accessUntil": "Access until",
+    "nextBilling": "Next billing",
+    "patients": "Patients",
+    "records": "Records",
+    "toast": {
+      "notFound": "No subscription found",
+      "portalFailed": "Failed to open subscription management"
+    },
+    "status": {
+      "active": "Active",
+      "trialing": "Trial",
+      "pastDue": "Past Due",
+      "canceled": "Canceled"
+    },
+    "success": {
+      "title": "Subscription activated!",
+      "description": "Your subscription is now active. Enjoy all the features of your new plan."
+    },
+    "none": {
+      "title": "No Active Subscription",
+      "description": "Subscribe to unlock all features including AI diagnostics, vaccination management, and more.",
+      "trialTitle": "Start your 7-day free trial",
+      "trialDescription": "Choose a plan that fits your practice. All plans include a 7-day free trial.",
+      "tierPrice": "{name} ${price}/mo"
+    },
+    "usage": {
+      "title": "Usage This Month",
+      "description": "Your usage resets on the 1st of each month",
+      "aiCredits": "AI Credits",
+      "packCredits": "+{count} pack",
+      "patientLimitReached": "Limit reached. Upgrade for more patients.",
+      "recordLimitReached": "Limit reached. Upgrade for more records.",
+      "approachingLimit": "Approaching limit. Consider upgrading.",
+      "creditsExhausted": "Credits exhausted. Buy a credit pack or upgrade.",
+      "creditsLow": "Low on credits. Consider buying a pack or upgrading.",
+      "buyPack": "Buy credit pack"
+    },
+    "limits": {
+      "title": "Plan Limits",
+      "description": "Your current plan’s resource limits",
+      "recordsPerMonth": "Records/mo",
+      "aiCreditsPerMonth": "AI Credits/mo",
+      "storage": "Storage",
+      "gigabytes": "{count} GB",
+      "megabytes": "{count} MB"
+    },
+    "features": {
+      "title": "Available Features",
+      "description": "Features included in your {name} plan"
+    },
+    "upgrade": {
+      "titleEssentials": "Upgrade to Professional or Complete",
+      "titleProfessional": "Upgrade to Complete",
+      "descriptionEssentials": "Get more AI credits, patient portal, telehealth, and advanced analytics",
+      "descriptionProfessional": "Get max credits, 1500 patients, 10GB storage, and priority support"
+    }
+  },
+  "featureNames": {
+    "emr": "EMR",
+    "all_growth_charts": "All Growth Charts",
+    "vaccination_management": "Vaccination Management",
+    "billing_receipts": "Billing Receipts",
+    "multi_currency": "Multi Currency",
+    "scrybegpt": "ScrybeGPT",
+    "patient_specific_ai": "Patient Specific AI",
+    "ai_diagnostic": "AI Diagnostic",
+    "ai_prescription": "AI Prescription",
+    "ai_lab_exam": "AI Lab Exam",
+    "ai_report": "AI Report",
+    "basic_analytics": "Basic Analytics",
+    "advanced_analytics": "Advanced Analytics",
+    "pdf_export": "PDF Export",
+    "email_support": "Email Support",
+    "email_chat_support": "Email Chat Support",
+    "priority_support": "Priority Support",
+    "staff_accounts": "Staff Accounts",
+    "patient_portal": "Patient Portal",
+    "telehealth": "Telehealth",
+    "whatsapp_scrybegpt": "WhatsApp ScrybeGPT"
+  },
+  "whatsapp": {
+    "title": "WhatsApp ScrybeGPT",
+    "description": "Link your WhatsApp number to use ScrybeGPT as an AI assistant directly in your chat",
+    "regenerate": "Regenerate QR code",
+    "toast": {
+      "qrGenerated": "QR code generated. Scan it with your phone.",
+      "qrFailed": "Failed to generate QR code. Please try again.",
+      "qrExpired": "QR code expired. Generate a new one to continue.",
+      "unlinked": "WhatsApp has been unlinked from your account",
+      "unlinkFailed": "Failed to unlink WhatsApp. Please try again."
+    },
+    "trial": {
+      "title": "WhatsApp Trial: Essentials plan",
+      "description": "You have {trialLimit} free WhatsApp messages per month. Upgrade to Professional for {messageLimit}+ messages/month.",
+      "used": "Trial messages used",
+      "exhausted": "You’ve used all your trial messages this month.",
+      "upgrade": "Upgrade"
+    },
+    "usage": {
+      "title": "WhatsApp Usage This Month",
+      "sent": "Messages sent",
+      "creditNote": "Each WhatsApp reply also deducts 1 AI credit from your monthly pool."
+    },
+    "connection": {
+      "title": "Connection Status",
+      "active": "Your WhatsApp is connected and ScrybeGPT is ready to use",
+      "pending": "Scan the QR code below with your phone camera to link WhatsApp",
+      "unlinked": "Connect your WhatsApp to start using ScrybeGPT"
+    },
+    "linked": {
+      "title": "WhatsApp linked successfully",
+      "description": "Send a message to ScrybeGPT on WhatsApp to get AI-powered medical assistance anytime, from your phone.",
+      "number": "Linked number",
+      "date": "Linked on"
+    },
+    "howTo": {
+      "title": "How to link",
+      "step1": "Open your <strong>phone camera</strong> (not WhatsApp)",
+      "step2": "Point it at the QR code above",
+      "step3": "Tap the notification that appears. It will open WhatsApp with a pre-filled message",
+      "step4": "Tap <strong>Send</strong> to confirm the link",
+      "note": "The QR code opens a WhatsApp chat with ScrybeGPT and sends a one-time link code automatically."
+    },
+    "unlinked": {
+      "title": "No WhatsApp linked",
+      "description": "Generate a QR code and scan it with your phone camera to connect your number to ScrybeGPT.",
+      "action": "Link WhatsApp"
+    },
+    "about": {
+      "title": "About WhatsApp ScrybeGPT",
+      "description": "Once linked, you can message ScrybeGPT on WhatsApp to get instant answers about your patients, look up medical guidelines, or get help drafting notes, all without opening the app.",
+      "tags": {
+        "patientLookup": "Patient lookup",
+        "drugReferences": "Drug references",
+        "clinicalGuidelines": "Clinical guidelines",
+        "appointmentInfo": "Appointment info"
+      }
+    },
+    "status": {
+      "linked": "Linked",
+      "linkedOn": "Linked on {date}",
+      "pending": "Waiting for scan...",
+      "unlinked": "Not linked"
+    },
+    "qr": {
+      "expired": "QR code expired",
+      "generateNew": "Generate new code",
+      "scan": "Scan with your phone camera",
+      "expiresIn": "Expires in {time}"
+    },
+    "unlink": {
+      "action": "Unlink WhatsApp",
+      "title": "Unlink WhatsApp?",
+      "description": "This will disconnect WhatsApp from your account. You will no longer be able to use ScrybeGPT via WhatsApp until you link again.",
+      "confirm": "Yes, unlink"
+    }
+  }
+}

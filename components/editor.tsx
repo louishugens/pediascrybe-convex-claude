@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 import { LexicalComposer } from '@lexical/react/LexicalComposer';
 import { RichTextPlugin } from '@lexical/react/LexicalRichTextPlugin';
 import { ContentEditable } from '@lexical/react/LexicalContentEditable';
@@ -65,6 +66,7 @@ const theme = {
 };
 
 function ToolbarPlugin() {
+  const t = useTranslations('reports.editor');
   const [editor] = useLexicalComposerContext();
 
   const buttonStyle = 'rounded-sm px-3 py-1 text-sm font-medium ring-offset-background transition-colors hover:bg-primary/90 hover:text-white focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-muted text-muted-foreground';
@@ -105,35 +107,35 @@ function ToolbarPlugin() {
           onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'bold')}
           className={buttonStyle}
         >
-          Bold
+          {t('bold')}
         </button>
         <button
           type="button"
           onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'italic')}
           className={buttonStyle}
         >
-          Italic
+          {t('italic')}
         </button>
         <button
           type="button"
           onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'strikethrough')}
           className={buttonStyle}
         >
-          Strike
+          {t('strike')}
         </button>
         <button
           type="button"
           onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'underline')}
           className={buttonStyle}
         >
-          Underline
+          {t('underline')}
         </button>
         <button
           type="button"
           onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'code')}
           className={buttonStyle}
         >
-          Code
+          {t('code')}
         </button>
 
         {/* Paragraph & Headings */}
@@ -142,7 +144,7 @@ function ToolbarPlugin() {
           onClick={formatParagraph}
           className={buttonStyle}
         >
-          Paragraph
+          {t('paragraph')}
         </button>
         {(['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as const).map((heading) => (
           <button
@@ -161,21 +163,21 @@ function ToolbarPlugin() {
           onClick={() => editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined)}
           className={buttonStyle}
         >
-          Bullet List
+          {t('bulletList')}
         </button>
         <button
           type="button"
           onClick={() => editor.dispatchCommand(INSERT_ORDERED_LIST_COMMAND, undefined)}
           className={buttonStyle}
         >
-          Ordered List
+          {t('orderedList')}
         </button>
         <button
           type="button"
           onClick={() => editor.dispatchCommand(REMOVE_LIST_COMMAND, undefined)}
           className={buttonStyle}
         >
-          Remove List
+          {t('removeList')}
         </button>
 
         {/* Quote */}
@@ -184,7 +186,7 @@ function ToolbarPlugin() {
           onClick={formatQuote}
           className={buttonStyle}
         >
-          Blockquote
+          {t('blockquote')}
         </button>
 
         {/* Alignment */}
@@ -193,21 +195,21 @@ function ToolbarPlugin() {
           onClick={() => editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, 'left')}
           className={buttonStyle}
         >
-          Left
+          {t('left')}
         </button>
         <button
           type="button"
           onClick={() => editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, 'center')}
           className={buttonStyle}
         >
-          Center
+          {t('center')}
         </button>
         <button
           type="button"
           onClick={() => editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, 'right')}
           className={buttonStyle}
         >
-          Right
+          {t('right')}
         </button>
 
         {/* Undo/Redo */}
@@ -216,14 +218,14 @@ function ToolbarPlugin() {
           onClick={() => editor.dispatchCommand(UNDO_COMMAND, undefined)}
           className={buttonStyle}
         >
-          Undo
+          {t('undo')}
         </button>
         <button
           type="button"
           onClick={() => editor.dispatchCommand(REDO_COMMAND, undefined)}
           className={buttonStyle}
         >
-          Redo
+          {t('redo')}
         </button>
       </div>
       <div className="border-b border-muted-foreground mb-4" />
@@ -261,6 +263,7 @@ function onError(error: Error) {
 }
 
 export const Editor = ({ onChange, value }: EditorProps) => {
+  const t = useTranslations('reports.editor');
   const initialConfig = {
     namespace: 'ReportEditor',
     theme,
@@ -288,7 +291,7 @@ export const Editor = ({ onChange, value }: EditorProps) => {
             }
             placeholder={
               <div className="absolute top-0 left-0 text-gray-400 pointer-events-none">
-                Start writing your report...
+                {t('placeholder')}
               </div>
             }
             ErrorBoundary={LexicalErrorBoundary}

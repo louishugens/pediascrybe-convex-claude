@@ -123,7 +123,7 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
 
   const fetchDiagnosticSuggestions = async (patient: any, appointment: any) => {
     // Check subscription before AI generation
-    if (!requireSubscription("generate AI diagnostics")) return;
+    if (!requireSubscription("generateDiagnostics")) return;
     
     if (symptoms) {
       setGenerating(true)
@@ -148,7 +148,7 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
 
   const onSubmit = async (values: FormValues) => {
     // Check subscription before proceeding
-    if (!requireSubscription("add records")) return;
+    if (!requireSubscription("addRecords")) return;
     
     setLoading(true)
     try {

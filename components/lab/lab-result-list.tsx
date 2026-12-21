@@ -4,7 +4,8 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { Badge } from "@/components/ui/badge";
-import { format } from "date-fns";
+import { useTranslations } from "next-intl";
+import { useLocaleFormat } from "@/hooks/use-locale-format";
 import { AlertCircle } from "lucide-react";
 
 const FLAG_VARIANT: Record<string, "default" | "secondary" | "destructive"> = {
@@ -15,13 +16,15 @@ const FLAG_VARIANT: Record<string, "default" | "secondary" | "destructive"> = {
 };
 
 export function LabResultList({ labOrderId }: { labOrderId: Id<"labOrders"> }) {
+  const t = useTranslations("labs");
+  const { formatDate } = useLocaleFormat();
   const results = useQuery(api.appointments.listLabResultsByOrder, { labOrderId });
 
   if (results === undefined) {
-    return <p className="text-xs text-muted-foreground">Loading results…</p>;
+    return <p className="text-xs text-muted-foreground">{t("result.loading")}</p>;
   }
   if (results.length === 0) {
-    return <p className="text-xs text-muted-foreground italic">No results entered yet.</p>;
+    return <p className="text-xs text-muted-foreground italic">{t("result.empty")}</p>;
   }
 
   return (
@@ -36,16 +39,16 @@ export function LabResultList({ labOrderId }: { labOrderId: Id<"labOrders"> }) {
               <span className="font-medium">{r.value}</span>
               {r.unit && <span className="text-sm text-muted-foreground">{r.unit}</span>}
               {r.referenceRange && (
-                <span className="text-xs text-muted-foreground">(ref: {r.referenceRange})</span>
+                <span className="text-xs text-muted-foreground">{t("result.referenceInline", { range: r.referenceRange })}</span>
               )}
               {r.abnormalFlag && r.abnormalFlag !== "normal" && (
                 <Badge variant={FLAG_VARIANT[r.abnormalFlag] ?? "default"} className="text-[10px]">
                   <AlertCircle className="h-2.5 w-2.5 mr-1" />
-                  {r.abnormalFlag}
+                  {t(`flagBadge.${r.abnormalFlag}`)}
                 </Badge>
               )}
               {r.abnormalFlag === "normal" && (
-                <Badge variant="secondary" className="text-[10px]">normal</Badge>
+                <Badge variant="secondary" className="text-[10px]">{t("flagBadge.normal")}</Badge>
               )}
             </div>
             {r.notes && (
@@ -53,7 +56,7 @@ export function LabResultList({ labOrderId }: { labOrderId: Id<"labOrders"> }) {
             )}
           </div>
           <span className="text-xs text-muted-foreground shrink-0">
-            {format(r.enteredAt, "MMM d, yyyy")}
+            {formatDate(r.enteredAt, "PP")}
           </span>
         </li>
       ))}

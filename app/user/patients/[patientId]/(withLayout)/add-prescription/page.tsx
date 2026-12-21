@@ -4,6 +4,7 @@ import GenericFormSkeleton from '@/components/skeletons/generic-form-skeleton';
 import { fetchAuthQuery } from '@/lib/auth-server';
 import { api } from '@/convex/_generated/api';
 import { Id } from '@/convex/_generated/dataModel';
+import { getTranslations } from 'next-intl/server';
 
 type Params = Promise<{ patientId: string }>
 
@@ -27,7 +28,8 @@ async function Container({ params }: { params: Params }) {
   });
 
   if (!patient) {
-    return <div>Patient not found.</div>
+    const t = await getTranslations('prescriptions');
+    return <div>{t('patientNotFound')}</div>
   }
 
   return (

@@ -1,7 +1,8 @@
 'use client'
 
+import { useTranslations } from "next-intl"
+import { useLocaleFormat } from "@/hooks/use-locale-format"
 import { useEffect, useState } from 'react'
-import { format } from 'date-fns'
 import {
   Users,
   Stethoscope,
@@ -13,7 +14,6 @@ import {
 import { Card, CardContent, CardTitle, CardHeader, CardFooter, CardDescription } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { offlineDb } from '@/lib/offline/db'
-import { formatCurrency } from '@/utils/currency'
 import { AgeDistributionChart } from '@/components/dashboard/charts/AgeDistributionChart'
 import { GenderDistributionChart } from '@/components/GenderDistributionChart'
 import { DailyRevenueChart } from '@/components/dashboard/charts/DailyRevenueChart'
@@ -30,6 +30,8 @@ interface DashboardData {
 }
 
 export function OfflineDashboard() {
+  const t = useTranslations("offline")
+  const { formatDate, number } = useLocaleFormat()
   const [data, setData] = useState<DashboardData | null>(null)
 
   useEffect(() => {
@@ -74,6 +76,13 @@ export function OfflineDashboard() {
   const todayPatientIds = new Set(todayAppts.map((a) => a.patientId))
 
   const currency = doctor?.cost != null ? 'XAF' : 'USD'
+  const formatMoney = (value: number) =>
+    number(value, {
+      style: 'currency',
+      currency,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })
 
   // Daily revenue data for chart
   const revenueByDay = new Map<string, { revenue: number; currency: string }>()
@@ -101,39 +110,39 @@ export function OfflineDashboard() {
       <div className="flex items-center justify-between mb-4">
         <div>
           <h1 className="text-xl font-bold mb-2">
-            Hello{' '}
-            {doctor && (
-              <span className="text-primary">
-                Dr. {doctor.firstname} {doctor.lastname}
-              </span>
-            )}
+            {doctor
+              ? t.rich('dashboard.greetingDoctor', {
+                  name: `${doctor.firstname} ${doctor.lastname}`,
+                  strong: (chunks) => <span className="text-primary">{chunks}</span>,
+                })
+              : t('dashboard.greeting')}
           </h1>
-          <p className="text-sm text-muted-foreground mt-2">Welcome to your dashboard</p>
+          <p className="text-sm text-muted-foreground mt-2">{t("dashboard.welcome")}</p>
         </div>
         <div className="flex items-center gap-2 text-xs text-amber-600 bg-amber-50 dark:bg-amber-950/30 px-3 py-1.5 rounded-full">
           <WifiOff className="h-3 w-3" />
-          <span>Offline — cached data</span>
+          <span>{t("offlineCached")}</span>
         </div>
       </div>
 
       {/* Row 1: Revenue + Today's patients */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <StatCard
-          title="Today's Revenue"
-          value={formatCurrency(todayRevenue, currency)}
-          footer="Revenue from today's appointments"
+          title={t("dashboard.todayRevenue")}
+          value={formatMoney(todayRevenue)}
+          footer={t("dashboard.todayRevenueFooter")}
           icon={<DollarSign className="h-4 w-4 text-primary" />}
         />
         <StatCard
-          title="This Month's Revenue"
-          value={formatCurrency(monthlyRevenue, currency)}
-          footer="Revenue from this month's appointments"
+          title={t("dashboard.monthRevenue")}
+          value={formatMoney(monthlyRevenue)}
+          footer={t("dashboard.monthRevenueFooter")}
           icon={<TrendingUp className="h-4 w-4 text-primary" />}
         />
         <StatCard
-          title="Today's Patients"
+          title={t("dashboard.todayPatients")}
           value={todayPatientIds.size}
-          footer="Unique patients seen today"
+          footer={t("dashboard.todayPatientsFooter")}
           icon={<Users className="h-4 w-4 text-primary" />}
         />
       </div>
@@ -141,21 +150,21 @@ export function OfflineDashboard() {
       {/* Row 2: Totals + Recent */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mt-4">
         <StatCard
-          title="Total Patients"
+          title={t("dashboard.totalPatients")}
           value={patients.length}
-          footer="Patients registered from start of service"
+          footer={t("dashboard.totalPatientsFooter")}
           icon={<Users className="h-4 w-4 text-primary" />}
         />
         <StatCard
-          title="Total Records"
+          title={t("dashboard.totalRecords")}
           value={appointments.length}
-          footer="Records from start of service"
+          footer={t("dashboard.totalRecordsFooter")}
           icon={<Stethoscope className="h-4 w-4 text-primary" />}
         />
         <StatCard
-          title="Recent Records"
+          title={t("dashboard.recentRecords")}
           value={recentAppts.length}
-          footer="Records in the last 30 days"
+          footer={t("dashboard.recentRecordsFooter")}
           icon={<Stethoscope className="h-4 w-4 text-primary" />}
         />
       </div>
@@ -164,8 +173,8 @@ export function OfflineDashboard() {
       <div className="mt-4">
         <Card className="glass card-hover">
           <CardHeader>
-            <CardTitle className="text-sm font-bold">Daily Revenue</CardTitle>
-            <CardDescription>Revenue per day from cached records</CardDescription>
+            <CardTitle className="text-sm font-bold">{t("dashboard.dailyRevenue")}</CardTitle>
+            <CardDescription>{t("dashboard.dailyRevenueDescription")}</CardDescription>
           </CardHeader>
           <CardContent>
             <DailyRevenueChart data={dailyRevenueData} />
@@ -177,26 +186,26 @@ export function OfflineDashboard() {
       <div className="grid gap-4 grid-cols-1 lg:grid-cols-2 mt-4">
         <Card className="glass card-hover">
           <CardHeader>
-            <CardTitle className="text-sm font-bold">Age Distribution</CardTitle>
-            <CardDescription>Distribution of patients by age groups</CardDescription>
+            <CardTitle className="text-sm font-bold">{t("dashboard.ageDistribution")}</CardTitle>
+            <CardDescription>{t("dashboard.ageDistributionDescription")}</CardDescription>
           </CardHeader>
           <CardContent>
             <AgeDistributionChart patients={patients} />
           </CardContent>
           <CardFooter>
-            <p className="text-xs text-muted-foreground italic">Age distribution among all the patients</p>
+            <p className="text-xs text-muted-foreground italic">{t("dashboard.ageDistributionFooter")}</p>
           </CardFooter>
         </Card>
         <Card className="glass card-hover">
           <CardHeader>
-            <CardTitle className="text-sm font-bold">Gender Distribution</CardTitle>
-            <CardDescription>Distribution of patients by gender</CardDescription>
+            <CardTitle className="text-sm font-bold">{t("dashboard.genderDistribution")}</CardTitle>
+            <CardDescription>{t("dashboard.genderDistributionDescription")}</CardDescription>
           </CardHeader>
           <CardContent>
             <GenderDistributionChart patients={patients as any} />
           </CardContent>
           <CardFooter>
-            <p className="text-xs text-muted-foreground italic">Gender distribution among all the patients</p>
+            <p className="text-xs text-muted-foreground italic">{t("dashboard.genderDistributionFooter")}</p>
           </CardFooter>
         </Card>
       </div>
@@ -205,11 +214,11 @@ export function OfflineDashboard() {
       <div className="grid gap-4 grid-cols-1 lg:grid-cols-2 mt-4">
         <Card className="glass">
           <CardHeader>
-            <CardTitle className="text-sm font-medium">Recent Appointments</CardTitle>
+            <CardTitle className="text-sm font-medium">{t("dashboard.recentAppointments")}</CardTitle>
           </CardHeader>
           <CardContent>
             {recentList.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No cached appointments.</p>
+              <p className="text-sm text-muted-foreground">{t("dashboard.noAppointments")}</p>
             ) : (
               <div className="space-y-3">
                 {recentList.map((apt) => {
@@ -223,11 +232,11 @@ export function OfflineDashboard() {
                         <p className="text-sm font-medium truncate">
                           {patient
                             ? `${patient.firstname} ${patient.lastname}`
-                            : 'Unknown patient'}
+                            : t('dashboard.unknownPatient')}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {format(apt.startDate, 'MMM d, yyyy')}
-                          {apt.motif && ` — ${apt.motif}`}
+                          {formatDate(apt.startDate, 'PP')}
+                          {apt.motif && ` · ${apt.motif}`}
                         </p>
                       </div>
                     </div>
@@ -240,11 +249,11 @@ export function OfflineDashboard() {
 
         <Card className="glass">
           <CardHeader>
-            <CardTitle className="text-sm font-medium">Recent Patients</CardTitle>
+            <CardTitle className="text-sm font-medium">{t("dashboard.recentPatients")}</CardTitle>
           </CardHeader>
           <CardContent>
             {recentPatients.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No recent patients cached.</p>
+              <p className="text-sm text-muted-foreground">{t("dashboard.noPatients")}</p>
             ) : (
               <div className="space-y-3">
                 {recentPatients
@@ -260,8 +269,8 @@ export function OfflineDashboard() {
                           {p.firstname} {p.lastname}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {p.sex && `${p.sex} · `}
-                          Registered {format(p.createdAt, 'MMM d, yyyy')}
+                          {p.sex && `${t(`sex.${p.sex}`)} · `}
+                          {t('dashboard.registeredOn', { date: formatDate(p.createdAt, 'PP') })}
                         </p>
                       </div>
                     </div>

@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { authClient } from "@/lib/auth-client"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useQuery, useAction } from "convex/react"
@@ -11,6 +12,7 @@ import { LogOut, User, Mail, Settings, Sparkles, Check, Loader2, CreditCard } fr
 import { useState, useEffect } from "react"
 
 export default function SettingsPage() {
+  const t = useTranslations("portal")
   const { data: session } = authClient.useSession()
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -23,11 +25,11 @@ export default function SettingsPage() {
 
   const [checkoutLoading, setCheckoutLoading] = useState(false)
   const [portalLoading, setPortalLoading] = useState(false)
-  const [successMessage, setSuccessMessage] = useState<string | null>(null)
+  const [showSuccess, setShowSuccess] = useState(false)
 
   useEffect(() => {
     if (searchParams.get("subscription") === "success") {
-      setSuccessMessage("Your Scrybe Assist Premium subscription is now active!")
+      setShowSuccess(true)
       // Clean up the URL
       window.history.replaceState({}, "", "/portal/settings")
     }
@@ -64,7 +66,7 @@ export default function SettingsPage() {
     }
   }
 
-  const displayName = user?.name || "User"
+  const displayName = user?.name || t("fallbackName")
   const email = user?.email || ""
   const initials = displayName
     .split(" ")
@@ -80,15 +82,15 @@ export default function SettingsPage() {
   return (
     <div className="max-w-2xl mx-auto space-y-8">
       <div>
-        <h1 className="text-2xl font-bold">Settings</h1>
-        <p className="text-muted-foreground mt-1">Manage your account settings</p>
+        <h1 className="text-2xl font-bold">{t("settings.title")}</h1>
+        <p className="text-muted-foreground mt-1">{t("settings.description")}</p>
       </div>
 
       {/* Success Message */}
-      {successMessage && (
+      {showSuccess && (
         <div className="rounded-xl border border-green-500/20 bg-green-500/5 p-4 flex items-center gap-3">
           <Check className="h-5 w-5 text-green-500 shrink-0" />
-          <p className="text-sm text-green-700 dark:text-green-400">{successMessage}</p>
+          <p className="text-sm text-green-700 dark:text-green-400">{t("settings.subscriptionActive")}</p>
         </div>
       )}
 
@@ -96,7 +98,7 @@ export default function SettingsPage() {
       <div className="rounded-xl border border-border/50 bg-card/50 p-6 space-y-4">
         <h3 className="font-semibold flex items-center gap-2">
           <User className="h-4 w-4" />
-          Profile
+          {t("settings.profile")}
         </h3>
         <div className="flex items-center gap-4">
           <Avatar className="h-16 w-16">
@@ -120,7 +122,7 @@ export default function SettingsPage() {
           Scrybe Assist
           {isPremium && (
             <Badge className="bg-primary/10 text-primary border-primary/20 text-xs">
-              Premium
+              {t("premium.badge")}
             </Badge>
           )}
         </h3>
@@ -128,15 +130,15 @@ export default function SettingsPage() {
         {isPremium ? (
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              You have unlimited AI-powered explanations for all your children&apos;s medical records.
+              {t("premium.activeDescription")}
             </p>
             <div className="flex items-center justify-between rounded-lg bg-muted/50 p-3">
               <div>
-                <p className="text-sm font-medium">Premium Plan</p>
-                <p className="text-xs text-muted-foreground">$4.99/month</p>
+                <p className="text-sm font-medium">{t("premium.plan")}</p>
+                <p className="text-xs text-muted-foreground">{t("premium.pricePerMonth")}</p>
               </div>
               <Badge variant="outline" className="text-green-600 border-green-600/20">
-                {subscription?.status === "trialing" ? "Trial" : "Active"}
+                {subscription?.status === "trialing" ? t("premium.trial") : t("premium.active")}
               </Badge>
             </div>
             <Button
@@ -150,23 +152,22 @@ export default function SettingsPage() {
               ) : (
                 <CreditCard className="h-4 w-4" />
               )}
-              Manage Subscription
+              {t("premium.manage")}
             </Button>
           </div>
         ) : (
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Get AI-powered explanations of your children&apos;s medications, diagnoses, lab exams,
-              growth data, and vaccinations.
+              {t("premium.pitch")}
             </p>
 
             {/* Usage Counter */}
             {aiStatus && (
               <div className="rounded-lg bg-muted/50 p-3">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-sm font-medium">Free Usage</p>
+                  <p className="text-sm font-medium">{t("premium.freeUsage")}</p>
                   <p className="text-sm text-muted-foreground">
-                    {aiStatus.used ?? 0} of {aiStatus.limit} used this month
+                    {t("premium.usedThisMonth", { used: aiStatus.used ?? 0, limit: aiStatus.limit })}
                   </p>
                 </div>
                 <div className="h-2 rounded-full bg-muted overflow-hidden">
@@ -182,21 +183,17 @@ export default function SettingsPage() {
 
             <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 space-y-3">
               <div className="flex items-baseline justify-between">
-                <span className="font-semibold">Upgrade to Premium</span>
+                <span className="font-semibold">{t("premium.upgrade")}</span>
                 <div>
-                  <span className="text-xl font-bold">$4.99</span>
-                  <span className="text-muted-foreground text-sm">/mo</span>
+                  <span className="text-xl font-bold">{t("premium.price")}</span>
+                  <span className="text-muted-foreground text-sm">{t("premium.perMonthShort")}</span>
                 </div>
               </div>
               <ul className="space-y-1.5 text-sm text-muted-foreground">
-                {[
-                  "Unlimited AI explanations",
-                  "All 5 explanation types",
-                  "Works for all your children",
-                ].map((f) => (
+                {(["unlimited", "allTypes", "allChildren"] as const).map((f) => (
                   <li key={f} className="flex items-center gap-2">
                     <Check className="h-3.5 w-3.5 text-primary shrink-0" />
-                    {f}
+                    {t(`premium.features.${f}`)}
                   </li>
                 ))}
               </ul>
@@ -212,7 +209,7 @@ export default function SettingsPage() {
               ) : (
                 <Sparkles className="h-4 w-4" />
               )}
-              Upgrade to Premium
+              {t("premium.upgrade")}
             </Button>
           </div>
         )}
@@ -222,7 +219,7 @@ export default function SettingsPage() {
       <div className="rounded-xl border border-border/50 bg-card/50 p-6 space-y-4">
         <h3 className="font-semibold flex items-center gap-2">
           <Settings className="h-4 w-4" />
-          Account
+          {t("settings.account")}
         </h3>
         <div className="space-y-3">
           <Button
@@ -231,7 +228,7 @@ export default function SettingsPage() {
             onClick={handleLogout}
           >
             <LogOut className="h-4 w-4" />
-            Sign Out
+            {t("settings.signOut")}
           </Button>
         </div>
       </div>

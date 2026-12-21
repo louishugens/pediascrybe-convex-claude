@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { useAction } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import { useState } from "react"
@@ -19,6 +20,7 @@ interface UpgradeDialogProps {
 }
 
 export function UpgradeDialog({ open, onOpenChange }: UpgradeDialogProps) {
+  const t = useTranslations("portal")
   const createCheckout = useAction(api.patientSubscriptions.createCheckout)
   const [loading, setLoading] = useState(false)
 
@@ -45,9 +47,9 @@ export function UpgradeDialog({ open, onOpenChange }: UpgradeDialogProps) {
               <Sparkles className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <DialogTitle>Upgrade to Scrybe Assist Premium</DialogTitle>
+              <DialogTitle>{t("premium.dialogTitle")}</DialogTitle>
               <DialogDescription>
-                You&apos;ve used all 5 free AI explanations this month
+                {t("premium.limitReached")}
               </DialogDescription>
             </div>
           </div>
@@ -56,24 +58,20 @@ export function UpgradeDialog({ open, onOpenChange }: UpgradeDialogProps) {
         <div className="space-y-4 py-4">
           <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 space-y-3">
             <div className="flex items-baseline justify-between">
-              <span className="font-semibold text-lg">Premium</span>
+              <span className="font-semibold text-lg">{t("premium.badge")}</span>
               <div className="text-right">
-                <span className="text-2xl font-bold">$4.99</span>
-                <span className="text-muted-foreground text-sm">/month</span>
+                <span className="text-2xl font-bold">{t("premium.price")}</span>
+                <span className="text-muted-foreground text-sm">{t("premium.perMonth")}</span>
               </div>
             </div>
 
             <ul className="space-y-2 text-sm">
-              {[
-                "Unlimited AI explanations",
-                "All medication, diagnostic, and vaccine explanations",
-                "Growth chart summaries",
-                "Lab exam preparation guides",
-                "Works for all your children",
-              ].map((feature) => (
+              {(
+                ["unlimited", "allExplanations", "growthSummaries", "labGuides", "allChildren"] as const
+              ).map((feature) => (
                 <li key={feature} className="flex items-center gap-2">
                   <Check className="h-4 w-4 text-primary shrink-0" />
-                  <span>{feature}</span>
+                  <span>{t(`premium.features.${feature}`)}</span>
                 </li>
               ))}
             </ul>
@@ -85,7 +83,7 @@ export function UpgradeDialog({ open, onOpenChange }: UpgradeDialogProps) {
               className="flex-1"
               onClick={() => onOpenChange(false)}
             >
-              Maybe Later
+              {t("premium.maybeLater")}
             </Button>
             <Button
               className="flex-1 gap-2"
@@ -97,7 +95,7 @@ export function UpgradeDialog({ open, onOpenChange }: UpgradeDialogProps) {
               ) : (
                 <Sparkles className="h-4 w-4" />
               )}
-              Upgrade Now
+              {t("premium.upgradeNow")}
             </Button>
           </div>
         </div>

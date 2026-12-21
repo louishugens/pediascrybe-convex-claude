@@ -1,7 +1,9 @@
 'use client';
 
 import { motion } from 'motion/react';
-import { formatDistanceToNow, format } from 'date-fns';
+import { formatDistanceToNow } from 'date-fns';
+import { useLocale, useTranslations } from 'next-intl';
+import { DATE_FNS_LOCALES } from '@/lib/i18n/format';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -33,12 +35,18 @@ interface DemographicsPreviewProps {
 }
 
 export default function DemographicsPreview({ patient, patientId }: DemographicsPreviewProps) {
+  const t = useTranslations('patients.demographics');
+  const tSex = useTranslations('patients.sex');
+  const locale = useLocale();
   const [dialogOpen, setDialogOpen] = useState(false);
   
   const initials = `${patient.firstname?.[0] || ''}${patient.lastname?.[0] || ''}`.toUpperCase();
   const age = patient.birthdate 
-    ? formatDistanceToNow(new Date(patient.birthdate), { addSuffix: false })
-    : 'Unknown';
+    ? formatDistanceToNow(new Date(patient.birthdate), { addSuffix: false, locale: DATE_FNS_LOCALES[locale] })
+    : null;
+  const sex = patient.sex === 'male' || patient.sex === 'female'
+    ? tSex(patient.sex)
+    : patient.sex || t('unknown');
 
   return (
     <>
@@ -60,7 +68,7 @@ export default function DemographicsPreview({ patient, patientId }: Demographics
               {patient.firstname} {patient.lastname}
             </h3>
             <p className="text-sm text-muted-foreground">
-              {age} old · {patient.sex || 'Unknown'}
+              {age ? t('ageAndSex', { age, sex }) : t('ageUnknown', { sex })}
             </p>
           </div>
         </div>
@@ -74,7 +82,7 @@ export default function DemographicsPreview({ patient, patientId }: Demographics
           )}
           {patient.allergies && (
             <Badge variant="destructive" className="text-xs">
-              ⚠️ Allergies
+              ⚠️ {t('allergies')}
             </Badge>
           )}
           <InvitationStatusBadge patientId={patientId as any} />
@@ -84,13 +92,13 @@ export default function DemographicsPreview({ patient, patientId }: Demographics
         <div className="space-y-2 text-sm">
           {patient.phone && (
             <div className="flex items-center gap-2 text-muted-foreground">
-              <span className="font-medium text-foreground">Phone:</span>
+              <span className="font-medium text-foreground">{t('phoneLabel')}</span>
               <span className="truncate">{patient.phone}</span>
             </div>
           )}
           {patient.email && (
             <div className="flex items-center gap-2 text-muted-foreground">
-              <span className="font-medium text-foreground">Email:</span>
+              <span className="font-medium text-foreground">{t('emailLabel')}</span>
               <span className="truncate">{patient.email}</span>
             </div>
           )}
@@ -107,7 +115,7 @@ export default function DemographicsPreview({ patient, patientId }: Demographics
             className="w-full gap-2"
             onClick={() => setDialogOpen(true)}
           >
-            View Full Details
+            {t('viewDetails')}
             <ExternalLink className="h-4 w-4" />
           </Button>
         </motion.div>

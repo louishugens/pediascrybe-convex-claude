@@ -30,7 +30,7 @@ export function SiteHeader() {
               Contact
             </Link> */}
             <Link href="/" className="text-sm text-white bg-primary px-4 py-1 rounded-full">
-              {t("login")}
+              {t("signIn")}
             </Link>
             <LocaleSwitcher />
             {/* Sign Up removed — standalone deployment blocks new registrations */}

@@ -4,15 +4,17 @@ import { fetchAuthQuery } from "@/lib/auth-server";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { buildWflPrintData } from "@/lib/wfl-print-data";
+import { getTranslations } from "next-intl/server";
 
 type Params = Promise<{ patientId: string }>
 
 const PrintPage = async (props: { params: Params }) => {
   const { patientId } = await props.params;
+  const t = await getTranslations("charts");
   const doctor = await getCurrentDoctor();
 
   if (!doctor) {
-    return <div>Doctor not found</div>;
+    return <div>{t("doctorNotFound")}</div>;
   }
 
   const patient = await fetchAuthQuery(api.patients.getPatientWithAppointments, {
@@ -20,7 +22,7 @@ const PrintPage = async (props: { params: Params }) => {
   });
 
   if (!patient) {
-    return <div>Patient not found</div>;
+    return <div>{t("patientNotFound")}</div>;
   }
 
   const appointments = patient.appointments;
@@ -53,9 +55,9 @@ const PrintPage = async (props: { params: Params }) => {
     <>
       <Print 
         type="wfl0To2" 
-        title="Weight for Length (0-2 years)" 
-        ylabel="Weight (in kg)" 
-        xlabel="Length (in cm)" 
+        title={t("title.wfl0To2")} 
+        ylabel={t("axis.weightIn")} 
+        xlabel={t("axis.lengthIn")} 
         patient={patient} 
         doctor={doctor} 
         data={data} 

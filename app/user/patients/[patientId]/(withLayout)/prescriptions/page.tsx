@@ -6,7 +6,8 @@ import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { format } from "date-fns";
+import { useTranslations } from "next-intl";
+import { useLocaleFormat } from "@/hooks/use-locale-format";
 import Link from "next/link";
 import {
   Pill,
@@ -53,6 +54,8 @@ type Params = Promise<{ patientId: string }>;
 export default function PatientPrescriptionsPage({ params }: { params: Params }) {
   const { patientId } = use(params);
   const pid = patientId as Id<"patients">;
+  const t = useTranslations("prescriptions");
+  const { formatDate } = useLocaleFormat();
 
   const patient = useQuery(api.patients.getPatient, { patientId: pid });
   const data = useQuery(api.appointments.getPatientPrescriptions, { patientId: pid });
@@ -67,9 +70,9 @@ export default function PatientPrescriptionsPage({ params }: { params: Params })
     setBusyId(prescriptionId);
     try {
       await discontinue({ prescriptionId });
-      toast.success("Discontinued");
+      toast.success(t("toast.discontinued"));
     } catch (err) {
-      toast.error("Failed to discontinue");
+      toast.error(t("toast.discontinueFailed"));
       console.error(err);
     } finally {
       setBusyId(null);
@@ -107,7 +110,7 @@ export default function PatientPrescriptionsPage({ params }: { params: Params })
   }
 
   if (!patient) {
-    return <div className="p-6 text-sm text-muted-foreground">Patient not found.</div>;
+    return <div className="p-6 text-sm text-muted-foreground">{t("patientNotFound")}</div>;
   }
 
   const patientName = `${patient.firstname} ${patient.lastname}`;
@@ -123,25 +126,25 @@ export default function PatientPrescriptionsPage({ params }: { params: Params })
           </Button>
           <Pill className="h-6 w-6 text-primary" />
           <div>
-            <h1 className="text-2xl font-bold">Prescriptions</h1>
+            <h1 className="text-2xl font-bold">{t("list.title")}</h1>
             <p className="text-sm text-muted-foreground">{patientName}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           {data.activeCount > 0 && (
-            <Badge variant="default">{data.activeCount} active</Badge>
+            <Badge variant="default">{t("list.activeCount", { count: data.activeCount })}</Badge>
           )}
           <Button
             size="sm"
             variant="outline"
             onClick={() => setActiveOnly((s) => !s)}
           >
-            {activeOnly ? "Show all" : "Active only"}
+            {activeOnly ? t("list.showAll") : t("list.activeOnly")}
           </Button>
           <Button asChild size="sm">
             <Link href={`/user/patients/${patientId}/add-prescription` as any}>
               <Plus className="h-4 w-4 mr-1" />
-              New prescription
+              {t("list.new")}
             </Link>
           </Button>
         </div>
@@ -152,16 +155,16 @@ export default function PatientPrescriptionsPage({ params }: { params: Params })
           <Pill className="h-10 w-10 mx-auto mb-3 text-muted-foreground/50" />
           <p className="text-sm text-muted-foreground">
             {data.visits.length === 0
-              ? "No prescriptions for this patient yet."
-              : "No active prescriptions. Toggle 'Show all' to see history."}
+              ? t("list.empty")
+              : t("list.emptyActive")}
           </p>
         </div>
       ) : (
         <div className="rounded-xl border bg-card overflow-hidden divide-y">
           {visibleVisits.map((visit) => {
             const visitLabel = visit.visitDate
-              ? format(visit.visitDate, "MMM d, yyyy")
-              : "Standalone";
+              ? formatDate(visit.visitDate, "PP")
+              : t("list.standalone");
             const isOpen = openVisitKey === visit.key;
             return (
               <Collapsible
@@ -192,7 +195,7 @@ export default function PatientPrescriptionsPage({ params }: { params: Params })
                       href={`/user/patients/${patientId}/${visit.appointmentId}` as any}
                       className="inline-flex items-center gap-1 text-xs text-primary hover:underline px-2"
                     >
-                      Open visit
+                      {t("list.openVisit")}
                       <ExternalLink className="h-3 w-3" />
                     </Link>
                   )}
@@ -226,7 +229,7 @@ export default function PatientPrescriptionsPage({ params }: { params: Params })
                                   disabled={isBusy}
                                   onClick={() => handleDiscontinue(s._id)}
                                 >
-                                  {isBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : "Discontinue"}
+                                  {isBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : t("list.discontinue")}
                                 </Button>
                               )}
                             </div>
@@ -246,16 +249,17 @@ export default function PatientPrescriptionsPage({ params }: { params: Params })
 }
 
 function StatusBadge({ status }: { status: Status }) {
-  const map: Record<Status, { variant: "default" | "secondary" | "destructive"; label: string }> = {
-    active: { variant: "default", label: "active" },
-    completed: { variant: "secondary", label: "completed" },
-    discontinued: { variant: "secondary", label: "discontinued" },
-    cancelled: { variant: "secondary", label: "cancelled" },
+  const t = useTranslations("prescriptions.status");
+  const map: Record<Status, { variant: "default" | "secondary" | "destructive" }> = {
+    active: { variant: "default" },
+    completed: { variant: "secondary" },
+    discontinued: { variant: "secondary" },
+    cancelled: { variant: "secondary" },
   };
   const c = map[status];
   return (
     <Badge variant={c.variant} className="text-[10px]">
-      {c.label}
+      {t(status)}
     </Badge>
   );
 }

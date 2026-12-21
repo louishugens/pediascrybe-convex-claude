@@ -3,13 +3,14 @@ import Link from 'next/link'
 import { useForm } from 'react-hook-form';
 import { useRouter } from 'next/navigation';
 import useDoctor from '@/utils/hooks/useDoctor';
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
+import { useLocaleFormat } from "@/hooks/use-locale-format";
 import BeatLoader from 'react-spinners/BeatLoader';
 import * as z from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Button } from "@/components/ui/button"
 import { CalendarIcon, ArrowLeft, WifiOff } from "lucide-react"
-import { format } from "date-fns"
 import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 import {
@@ -44,33 +45,26 @@ import type { CachedDoctor } from "@/lib/offline/types"
 
 const AddPatient = () => {
 
-  const schema = z.object({
-    firstname: z.string().min(1, { error: (issue) => issue.input === undefined ? 
-      "Please enter patient's first name" :
-      "Not a string" 
-      }),
-    lastname:  z.string().min(1, { error: (issue) => issue.input === undefined ? 
-      "Please enter patient's last name" :
-      "Not a string" 
-      }),
+  const t = useTranslations("patients.form")
+  const tSex = useTranslations("patients.sex")
+  const tCommon = useTranslations("common")
+  const { formatDate } = useLocaleFormat()
+
+  const schema = useMemo(() => z.object({
+    firstname: z.string().min(1, { error: t("validation.firstName") }),
+    lastname:  z.string().min(1, { error: t("validation.lastName") }),
     email: z.string().optional(),
-    birthdate: z.date({error: (issue) => issue.input === undefined ?
-      "Please enter patient's birth date" :
-      "Not a date"
-      }),
-    birthWeight: z.number().positive("Birth weight must be positive").max(10, "Birth weight looks too high (enter kg, e.g. 3.2)").optional(),
+    birthdate: z.date({ error: t("validation.birthDate") }),
+    birthWeight: z.number().positive(t("validation.birthWeightPositive")).max(10, t("validation.birthWeightMax")).optional(),
     mothername: z.string().optional(),
-    sex: z.enum(["male", "female"], {error: (issue) => issue.input === undefined ? 
-      "Please enter patient's sex" :
-      "Not a valid sex" 
-      }),
+    sex: z.enum(["male", "female"], { error: t("validation.sex") }),
     religion: z.string().optional(),
     phone: z.string().optional(),
     allergies: z.string().optional(),
     history: z.string().optional(),
     bloodtype: z.string().optional(),
     electrophoresis: z.string().optional(),
-  })
+  }), [t])
 
   const [loading, setLoading] = useState(false)
   const [cachedDoctor, setCachedDoctor] = useState<CachedDoctor | null>(null)
@@ -116,7 +110,7 @@ const AddPatient = () => {
     // birthWeight is entered in kg but stored in grams
     const birthWeightGrams = typeof birthWeight === "number" ? Math.round(birthWeight * 1000) : undefined
     if (!effectiveDoctor) {
-      toast.error("Doctor profile not available offline. Please try again when connected.")
+      toast.error(t("toast.doctorOffline"))
       return
     }
 
@@ -164,7 +158,7 @@ const AddPatient = () => {
       createdAt: now,
     })
 
-    toast.info("Patient saved offline. Will sync when back online.")
+    toast.info(t("toast.savedOffline"))
 
     if (offlineCtx) {
       offlineCtx.navigate(`/user/patients/${tempId}`)
@@ -179,7 +173,7 @@ const AddPatient = () => {
         await savePatientOffline(values)
       } catch (err) {
         console.error(err)
-        toast.error("Failed to save patient offline.")
+        toast.error(t("toast.offlineFailed"))
       } finally {
         setLoading(false)
       }
@@ -211,7 +205,7 @@ const AddPatient = () => {
         await savePatientOffline(values)
       } catch (offlineErr) {
         console.error(offlineErr)
-        toast.error("Failed to add patient. Please try again.")
+        toast.error(t("toast.addFailed"))
       }
     } finally {
       setLoading(false)
@@ -224,10 +218,10 @@ const AddPatient = () => {
         <CardHeader>
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-3">
-              <CardTitle className="text-xl text-primary font-bold">Add New Patient</CardTitle>
+              <CardTitle className="text-xl text-primary font-bold">{t("addTitle")}</CardTitle>
               {!isOnline && (
                 <Badge variant="outline" className="text-xs gap-1 text-amber-600 border-amber-300">
-                  <WifiOff className="h-3 w-3" /> Offline
+                  <WifiOff className="h-3 w-3" /> {t("offlineBadge")}
                 </Badge>
               )}
             </div>
@@ -247,9 +241,9 @@ const AddPatient = () => {
                   name="firstname"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>First Name</FormLabel>
+                      <FormLabel>{t("firstName")}</FormLabel>
                       <FormControl>
-                        <Input placeholder="John" {...field} />
+                        <Input placeholder={t("firstNamePlaceholder")} {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -260,9 +254,9 @@ const AddPatient = () => {
                   name="lastname"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Last Name</FormLabel>
+                      <FormLabel>{t("lastName")}</FormLabel>
                       <FormControl>
-                        <Input placeholder="Doe" {...field} />
+                        <Input placeholder={t("lastNamePlaceholder")} {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -273,9 +267,9 @@ const AddPatient = () => {
                   name="mothername"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Mother&apos;s Name</FormLabel>
+                      <FormLabel>{t("motherName")}</FormLabel>
                       <FormControl>
-                        <Input placeholder="Jane Doe" {...field} />
+                        <Input placeholder={t("motherNamePlaceholder")} {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -286,7 +280,7 @@ const AddPatient = () => {
                   name="phone"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Phone</FormLabel>
+                      <FormLabel>{t("phone")}</FormLabel>
                       <FormControl>
                         <Input placeholder="+50937000000" {...field} />
                       </FormControl>
@@ -299,7 +293,7 @@ const AddPatient = () => {
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Email</FormLabel>
+                      <FormLabel>{t("email")}</FormLabel>
                       <FormControl>
                         <Input placeholder="jdoe@gmail.com" {...field} />
                       </FormControl>
@@ -312,16 +306,16 @@ const AddPatient = () => {
                   name='sex'
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Sex</FormLabel>
+                      <FormLabel>{t("sex")}</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select the patient's sex" />
+                            <SelectValue placeholder={t("sexPlaceholder")} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="male">male</SelectItem>
-                          <SelectItem value="female">female</SelectItem>
+                          <SelectItem value="male">{tSex("male")}</SelectItem>
+                          <SelectItem value="female">{tSex("female")}</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -333,9 +327,9 @@ const AddPatient = () => {
                   name="religion"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Religion</FormLabel>
+                      <FormLabel>{t("religion")}</FormLabel>
                       <FormControl>
-                        <Input placeholder="Catholic" {...field} />
+                        <Input placeholder={t("religionPlaceholder")} {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -346,7 +340,7 @@ const AddPatient = () => {
                   name="birthdate"
                   render={({ field }) => (
                     <FormItem className='flex flex-col gap-y-1'>
-                      <FormLabel>Birth Date</FormLabel>
+                      <FormLabel>{t("birthDate")}</FormLabel>
                       <Popover>
                         <PopoverTrigger asChild>
                           <FormControl>
@@ -358,9 +352,9 @@ const AddPatient = () => {
                               )}
                             >
                               {field.value ? (
-                                format(field.value, "PPP")
+                                formatDate(field.value, "PPP")
                               ) : (
-                                <span>Pick a date</span>
+                                <span>{t("pickDate")}</span>
                               )}
                               <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                             </Button>
@@ -390,14 +384,14 @@ const AddPatient = () => {
                   name="birthWeight"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Birth Weight (kg)</FormLabel>
+                      <FormLabel>{t("birthWeight")}</FormLabel>
                       <FormControl>
                         <Input
                           type="number"
                           inputMode="decimal"
                           min={0}
                           step="any"
-                          placeholder="e.g. 3.2"
+                          placeholder={t("birthWeightPlaceholder")}
                           value={field.value ?? ""}
                           onChange={(e) => {
                             const n = e.target.valueAsNumber;
@@ -417,9 +411,9 @@ const AddPatient = () => {
                   name="allergies"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Allergies</FormLabel>
+                      <FormLabel>{t("allergies")}</FormLabel>
                       <FormControl>
-                        <Input placeholder="Allergies" {...field} />
+                        <Input placeholder={t("allergies")} {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -430,11 +424,11 @@ const AddPatient = () => {
                   name="bloodtype"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Blood Type</FormLabel>
+                      <FormLabel>{t("bloodType")}</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select the patient's blood type" />
+                            <SelectValue placeholder={t("bloodTypePlaceholder")} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
@@ -456,9 +450,9 @@ const AddPatient = () => {
                   name="electrophoresis"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Electrophoresis</FormLabel>
+                      <FormLabel>{t("electrophoresis")}</FormLabel>
                       <FormControl>
-                        <Input placeholder="Electrophoresis" {...field} />
+                        <Input placeholder={t("electrophoresis")} {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -470,10 +464,10 @@ const AddPatient = () => {
                   name="history"
                   render={({ field }) => (
                     <FormItem className="md:col-span-2">
-                      <FormLabel>History</FormLabel>
+                      <FormLabel>{t("history")}</FormLabel>
                       <FormControl>
                         <Textarea 
-                          placeholder="Medical history" 
+                          placeholder={t("historyPlaceholder")} 
                           className="min-h-[120px] resize-none"
                           {...field} 
                         />
@@ -490,11 +484,11 @@ const AddPatient = () => {
                     className="w-full max-w-md bg-primary hover:bg-primary/80 text-lg font-semibold py-3 rounded-full"
                   >
                     {loading ? (
-                      <BeatLoader color="#ffffff" size={10} aria-label="Loading Spinner" />
+                      <BeatLoader color="#ffffff" size={10} aria-label={tCommon("loading")} />
                     ) : !isOnline ? (
-                      "Save Patient Offline"
+                      t("submitOffline")
                     ) : (
-                      "Add Patient"
+                      t("submitAdd")
                     )}
                   </Button>
                 </div>

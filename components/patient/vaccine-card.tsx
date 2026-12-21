@@ -3,6 +3,9 @@
 import { motion } from 'motion/react';
 import { CheckCircle2, Circle, AlertTriangle, Clock, ChevronDown, Plus } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { useLocaleFormat } from '@/hooks/use-locale-format';
+import { useDoseLabels } from './use-dose-labels';
 import { cn } from '@/lib/utils';
 import VaccineStatusBadge from './vaccine-status-badge';
 import type { VaccineCompliance, DoseStatus } from '@/lib/vaccination-compliance';
@@ -36,48 +39,10 @@ function DoseStatusIcon({ status }: { status: DoseStatus }) {
   }
 }
 
-function formatDoseLabel(dose: DoseStatus['dose']): string {
-  const parts: string[] = [];
-  if (dose.doseCount) {
-    const ordinal = dose.doseCount === 1 ? '1st' : dose.doseCount === 2 ? '2nd' : dose.doseCount === 3 ? '3rd' : `${dose.doseCount}th`;
-    parts.push(`${ordinal} dose`);
-  }
-  if (dose.doseType !== 'regular') {
-    parts.push(`(${dose.doseType})`);
-  }
-  if (parts.length === 0) parts.push('Dose');
-  return parts.join(' ');
-}
-
-function formatAgeLabel(maxAge?: number): string {
-  if (maxAge === undefined || maxAge === null) return '';
-  if (maxAge === 0) return 'At birth';
-  if (maxAge < 12) return `${maxAge} mo`;
-  const years = Math.floor(maxAge / 12);
-  const months = maxAge % 12;
-  if (months === 0) return `${years} yr${years > 1 ? 's' : ''}`;
-  return `${years} yr${years > 1 ? 's' : ''} ${months} mo`;
-}
-
-function formatDelta(ds: DoseStatus): string {
-  if (!ds.monthsDelta) return '';
-  const absMonths = Math.abs(ds.monthsDelta);
-  if (ds.status === 'overdue') {
-    if (absMonths < 1) return `${Math.round(absMonths * 30)} days overdue`;
-    return `${Math.round(absMonths)} mo overdue`;
-  }
-  if (ds.status === 'due') {
-    if (absMonths < 1) return `Due in ${Math.round(absMonths * 30)} days`;
-    return `Due in ${Math.round(absMonths)} mo`;
-  }
-  if (ds.status === 'upcoming') {
-    if (absMonths < 1) return `In ${Math.round(absMonths * 30)} days`;
-    return `In ${Math.round(absMonths)} mo`;
-  }
-  return '';
-}
-
 export default function VaccineCard({ compliance, patientId, index }: VaccineCardProps) {
+  const t = useTranslations('vaccines.card');
+  const { formatDate } = useLocaleFormat();
+  const { doseLabel, ageLabel, deltaLabel } = useDoseLabels();
   const [expanded, setExpanded] = useState(
     compliance.overallStatus === 'overdue' || compliance.overallStatus === 'due'
   );
@@ -163,17 +128,17 @@ export default function VaccineCard({ compliance, patientId, index }: VaccineCar
                       'text-sm',
                       ds.status === 'completed' ? 'text-foreground line-through opacity-70' : 'text-foreground font-medium',
                     )}>
-                      {formatDoseLabel(ds.dose)}
+                      {doseLabel(ds.dose)}
                     </span>
                     {ds.dose.maxAge !== undefined && (
                       <span className="text-xs text-muted-foreground">
-                        {formatAgeLabel(ds.dose.maxAge)}
+                        {ageLabel(ds.dose.maxAge)}
                       </span>
                     )}
                   </div>
                   {ds.status === 'completed' && ds.recordDate && (
                     <p className="text-xs text-muted-foreground">
-                      Given {new Date(ds.recordDate).toLocaleDateString()}
+                      {t('given', { date: formatDate(ds.recordDate, 'P') })}
                     </p>
                   )}
                   {(ds.status === 'due' || ds.status === 'overdue' || ds.status === 'upcoming') && (
@@ -183,7 +148,7 @@ export default function VaccineCard({ compliance, patientId, index }: VaccineCar
                       ds.status === 'due' ? 'text-amber-600 dark:text-amber-400' :
                       'text-muted-foreground',
                     )}>
-                      {formatDelta(ds)}
+                      {ds.monthsDelta ? deltaLabel(ds.status, ds.monthsDelta) : ''}
                     </p>
                   )}
                 </div>
@@ -193,9 +158,9 @@ export default function VaccineCard({ compliance, patientId, index }: VaccineCar
           {/* Add record CTA */}
           {(overallStatus === 'due' || overallStatus === 'overdue') && (
             <div className="pt-2">
-              <SubscriptionLink feature="vaccination_management" featureDisplayName="Vaccination Management" href={`/user/patients/${patientId}/vaccines/add-record`} className="flex items-center justify-center gap-1.5 rounded-lg border border-dashed border-border/80 py-2 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors">
+              <SubscriptionLink feature="vaccination_management" href={`/user/patients/${patientId}/vaccines/add-record`} className="flex items-center justify-center gap-1.5 rounded-lg border border-dashed border-border/80 py-2 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors">
                 <Plus className="h-3.5 w-3.5" />
-                Add Record
+                {t('addRecord')}
               </SubscriptionLink>
             </div>
           )}

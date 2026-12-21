@@ -7,6 +7,7 @@ import {
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
 import { BrainIcon, ChevronDownIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import type { ComponentProps } from 'react';
 import { createContext, memo, useContext, useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
@@ -121,6 +122,7 @@ export const ReasoningTrigger = memo(
     children,
     ...props
   }: ReasoningTriggerProps) => {
+    const t = useTranslations('scrybegpt.reasoning');
     const { isStreaming, isOpen, duration } = useReasoning();
 
     return (
@@ -135,9 +137,9 @@ export const ReasoningTrigger = memo(
           <>
             <BrainIcon className="size-4" />
             {isStreaming || duration === 0 ? (
-              <p>Thinking...</p>
+              <p>{t('thinking')}</p>
             ) : (
-              <p>Thought for {duration} seconds</p>
+              <p>{t('thoughtFor', { seconds: duration })}</p>
             )}
             <ChevronDownIcon
               className={cn(

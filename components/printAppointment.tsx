@@ -1,6 +1,7 @@
 'use client'
 import { EnvelopeIcon, PhoneIcon } from '@heroicons/react/24/solid'
 import { useRef } from 'react'
+import { useTranslations } from 'next-intl'
 import { useReactToPrint } from 'react-to-print'
 import { format } from 'date-fns'
 import Link from 'next/link'
@@ -19,10 +20,14 @@ interface PrintProps {
 }
 
 const Print = ({appointment, doctor, patient}: PrintProps) => {
+  const t = useTranslations('appointments.print')
+  const tDetail = useTranslations('appointments.detail')
+  const tSex = useTranslations('patients.sex')
+  const tCommon = useTranslations('common')
   const componentRef = useRef<HTMLDivElement>(null)
   const handlePrint = useReactToPrint({
     contentRef: componentRef,
-    documentTitle: `appointment_${patient?.firstname}_${patient?.lastname}_${appointment?.startDate ? format(appointment.startDate, 'yyy-MM-dd') : ''}`
+    documentTitle: `${t('title')}_${patient?.firstname}_${patient?.lastname}_${appointment?.startDate ? format(appointment.startDate, 'yyy-MM-dd') : ''}`
   })
 
   const medication = appointment?.prescriptions ?? []
@@ -37,55 +42,55 @@ ref={componentRef}>
         <div className="py-4 grow">
           <div className="flex flex-col h-full ">
             <div className="flex flex-row justify-between pt-4 pb-8">
-              <p className='text-lg font-semibold'>Appointment</p>
-              <p className="font-semibold"><span className='font-light'>Date: </span>{appointment?.startDate && format(new Date(appointment.startDate), 'yyy-MM-dd')}</p>
+              <p className='text-lg font-semibold'>{t('title')}</p>
+              <p className="font-semibold"><span className='font-light'>{t('date')} </span>{appointment?.startDate && format(new Date(appointment.startDate), 'yyy-MM-dd')}</p>
             </div>
           
             <div className="flex flex-col mb-8">
-              <p className='text-xl font-light italic text-center'>Patient&apos;s info</p>
+              <p className='text-xl font-light italic text-center'>{t('patientInfo')}</p>
               <div className="grid grid-cols-3 gap-4 mt-4">
-                <p className="text-base font-semibold">Name: <span className="font-bold">{`${patient?.firstname} ${patient?.lastname}`}</span></p>
-                <p className="text-base font-semibold">Birth date: <span className="font-normal ">{patient?.birthdate && format(new Date(patient.birthdate), 'dd-MM-yyyy')}</span></p>
-                <p className="text-base font-semibold">Sex: <span className="font-normal">{patient?.sex}</span></p>
-                <p className="text-base font-semibold">Phone: <span className="font-normal">{patient?.phone}</span></p>
-                <p className="text-base font-semibold">Email: <span className="font-normal">{patient?.email}</span></p>
-                <p className="text-base font-semibold">Mother&apos;s name: <span className="font-normal">{patient?.mothername}</span></p>
-                <p className="text-base font-semibold">Religion: <span className="font-normal">{patient?.religion}</span></p>
-                <p className="text-base font-semibold">Allergies: <span className="font-normal">{patient?.allergies}</span></p>
-                <p className="text-base font-semibold">Blood type: <span className="font-normal">{patient?.bloodtype}</span></p>
-                <p className="text-base font-semibold">Electrophoresis: <span className="font-normal">{patient?.electrophoresis}</span></p>
+                <p className="text-base font-semibold">{t('name')} <span className="font-bold">{`${patient?.firstname} ${patient?.lastname}`}</span></p>
+                <p className="text-base font-semibold">{t('birthDate')} <span className="font-normal ">{patient?.birthdate && format(new Date(patient.birthdate), 'dd-MM-yyyy')}</span></p>
+                <p className="text-base font-semibold">{t('sex')} <span className="font-normal">{patient?.sex === 'male' || patient?.sex === 'female' ? tSex(patient.sex) : patient?.sex}</span></p>
+                <p className="text-base font-semibold">{t('phone')} <span className="font-normal">{patient?.phone}</span></p>
+                <p className="text-base font-semibold">{t('email')} <span className="font-normal">{patient?.email}</span></p>
+                <p className="text-base font-semibold">{t('motherName')} <span className="font-normal">{patient?.mothername}</span></p>
+                <p className="text-base font-semibold">{t('religion')} <span className="font-normal">{patient?.religion}</span></p>
+                <p className="text-base font-semibold">{t('allergies')} <span className="font-normal">{patient?.allergies}</span></p>
+                <p className="text-base font-semibold">{t('bloodType')} <span className="font-normal">{patient?.bloodtype}</span></p>
+                <p className="text-base font-semibold">{t('electrophoresis')} <span className="font-normal">{patient?.electrophoresis}</span></p>
               </div>
-              <p className="text-base font-semibold mt-4">History: <span className="font-normal">{patient?.history}</span></p>
+              <p className="text-base font-semibold mt-4">{t('history')} <span className="font-normal">{patient?.history}</span></p>
             </div>
-            <p className='text-xl font-light italic text-center mb-4'>Appointment&apos;s info</p>
+            <p className='text-xl font-light italic text-center mb-4'>{t('appointmentInfo')}</p>
             <div className="grid gap-x-4 gap-y-4 grid-cols-3 mt-4 mb-4">
-              <p className="font-semibold">Height: <span className='font-normal'>{appointment?.height} cm</span></p>
-              <p className="font-semibold">Weight: <span className='font-normal'>{appointment?.weight} kg</span></p>
-              <p className="font-semibold">Head Circumference: <span className='font-normal'>{appointment?.head} cm</span></p>
-              <p className="font-semibold">Arm Circumference: <span className='font-normal'>{appointment?.arm} cm</span></p>
-              <p className="font-semibold">Thoracic Circumference: <span className='font-normal'>{appointment?.thorax} cm</span></p>
-              <p className="font-semibold">SaO2: <span className='font-normal'>{appointment?.sao2} %</span></p>
-              <p className="font-semibold">Temperature: <span className='font-normal'>{appointment?.temperature} °C</span></p>
-              <p className="font-semibold">Pulse: <span className='font-normal'>{appointment?.pulse} bpm</span></p>
-              <p className="font-semibold">Respiratory Rate: <span className="font-normal">{appointment?.respiratory} rpm</span></p>
-              <p className="font-semibold">Systolic Blood Pressure: <span className='font-normal'>{appointment?.systolic} mmHg</span></p>
-              <p className="font-semibold">Diastolic Blood Pressure: <span className='font-normal'>{appointment?.diastolic} mmHg</span></p>
+              <p className="font-semibold">{tDetail('height')} <span className='font-normal'>{appointment?.height} cm</span></p>
+              <p className="font-semibold">{tDetail('weight')} <span className='font-normal'>{appointment?.weight} kg</span></p>
+              <p className="font-semibold">{tDetail('head')} <span className='font-normal'>{appointment?.head} cm</span></p>
+              <p className="font-semibold">{tDetail('arm')} <span className='font-normal'>{appointment?.arm} cm</span></p>
+              <p className="font-semibold">{tDetail('thorax')} <span className='font-normal'>{appointment?.thorax} cm</span></p>
+              <p className="font-semibold">{tDetail('sao2')} <span className='font-normal'>{appointment?.sao2} %</span></p>
+              <p className="font-semibold">{tDetail('temperature')} <span className='font-normal'>{appointment?.temperature} °C</span></p>
+              <p className="font-semibold">{tDetail('pulse')} <span className='font-normal'>{appointment?.pulse} bpm</span></p>
+              <p className="font-semibold">{tDetail('respiratory')} <span className="font-normal">{appointment?.respiratory} rpm</span></p>
+              <p className="font-semibold">{tDetail('systolic')} <span className='font-normal'>{appointment?.systolic} mmHg</span></p>
+              <p className="font-semibold">{tDetail('diastolic')} <span className='font-normal'>{appointment?.diastolic} mmHg</span></p>
             </div>
             <div className="grid gap-x-8 gap-y-2 grid-cols-1 mt-4">
               <div className="flex flex-col">
-                <p className="font-semibold">Signs and Symptoms</p>
+                <p className="font-semibold">{tDetail('motif')}</p>
                 <p className="w-full h-auto px-2 pt-0 pb-2 mt-1">{appointment?.motif}</p>
               </div>
               <div className="flex flex-col">
-                <p className="font-semibold">Diagnostic</p>
+                <p className="font-semibold">{tDetail('findings')}</p>
                 <p className="w-full h-auto px-2 pt-0 pb-2 mt-1">{appointment?.findings}</p>
               </div>
               <div className="flex flex-col">
-                <p className="font-semibold">Other remarks</p>
+                <p className="font-semibold">{tDetail('otherRemarks')}</p>
                 <p className="w-full h-auto px-2 pt-0 pb-2 mt-1">{appointment?.otherRemarks}</p>
               </div>
               <div className="flex flex-col">
-                <p className="font-semibold">Prescription</p>
+                <p className="font-semibold">{tDetail('prescription')}</p>
                 <div className="w-full h-auto px-2 pt-0 pb-2 mt-1">
                   {medication?.map((medication, index) =>(
                     <div key={index}>
@@ -96,7 +101,7 @@ ref={componentRef}>
                 </div>
               </div>
               <div className="flex flex-col">
-                <p className="font-semibold">Lab exams</p>
+                <p className="font-semibold">{tDetail('labExams')}</p>
                 <ul className="w-full h-auto px-2 pt-0 pb-2 mt-1 overflow-scroll">
                   {exams?.map((exam, index) =>(
                     <li key={index}>-{exam.examName}</li>
@@ -104,7 +109,7 @@ ref={componentRef}>
                 </ul>
               </div>
               <div className="flex flex-col">
-                <p className="font-semibold">Recommendations</p>
+                <p className="font-semibold">{tDetail('recommendations')}</p>
                 <p className="w-full h-auto px-2 pt-0 pb-2 mt-1">{appointment?.recommendation}</p>
               </div>
               
@@ -114,7 +119,7 @@ ref={componentRef}>
         </div>
         <div className="flex flex-row-reverse py-4">
           <div className="flex flex-row w-2/5">
-            <p>Signature:</p>
+            <p>{t('signature')}</p>
             <div className=" flex-1 h-px ml-1 mt-4 bg-black"></div>
           </div>
         </div>
@@ -128,10 +133,10 @@ ref={componentRef}>
           className="print:hidden shadow bg-primary rounded-full py-2 px-4 text-primary-foreground text-sm"
         >
           <PrinterIcon className="mr-2 h-4 w-4" />
-          Print
+          {tCommon('print')}
         </Button>
         <Link href={`/user/patients/${patient?._id}/${appointment?._id}`} className="px-4 py-2 rounded-full bg-muted text-primary text-sm">
-          Leave
+          {t('leave')}
         </Link>
       </div>
     </div>

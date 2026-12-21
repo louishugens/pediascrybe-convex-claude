@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useAction, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
@@ -11,6 +12,7 @@ import { AlertTriangle, RefreshCw, Loader2 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
 export function SubscriptionSync() {
+  const t = useTranslations("billing.sync");
   const searchParams = useSearchParams();
   const router = useRouter();
   const { data: session, isPending: isAuthPending } = authClient.useSession();
@@ -42,8 +44,8 @@ export function SubscriptionSync() {
         try {
           const result = await syncMySubscription();
           if (result.success) {
-            toast.success("Subscription activated!", {
-              description: `You're now on the ${result.message?.replace("Synced as ", "")} plan.`,
+            toast.success(t("activated"), {
+              description: t("nowOnPlan", { plan: result.message?.replace("Synced as ", "") ?? "" }),
             });
             hasShownSuccess.current = true;
             setSyncFailed(false);
@@ -60,7 +62,7 @@ export function SubscriptionSync() {
       
       sync();
     }
-  }, [subscriptionStatus, isAuthenticated, syncMySubscription]);
+  }, [subscriptionStatus, isAuthenticated, syncMySubscription, t]);
 
   // If subscription loaded and is active, hide any error and show success
   useEffect(() => {
@@ -71,28 +73,28 @@ export function SubscriptionSync() {
       // Only show toast if we were trying to sync (subscription=success was in URL)
       if (subscriptionStatus === "success" || hasSynced.current) {
         hasShownSuccess.current = true;
-        toast.success("Subscription activated!", {
-          description: `You're now on the ${subscription.tierDisplayName} plan.`,
+        toast.success(t("activated"), {
+          description: t("nowOnPlan", { plan: subscription.tierDisplayName }),
         });
       }
     }
-  }, [subscription, syncFailed, subscriptionStatus]);
+  }, [subscription, syncFailed, subscriptionStatus, t]);
 
   const handleRetry = async () => {
     setIsRetrying(true);
     try {
       const result = await syncMySubscription();
       if (result.success) {
-        toast.success("Subscription synced successfully!", {
-          description: `You're now on the ${result.message?.replace("Synced as ", "")} plan.`,
+        toast.success(t("synced"), {
+          description: t("nowOnPlan", { plan: result.message?.replace("Synced as ", "") ?? "" }),
         });
         setSyncFailed(false);
       } else {
-        toast.error("Sync failed. Please try again or contact support.");
+        toast.error(t("failed"));
       }
     } catch (error) {
       console.error("Retry sync failed:", error);
-      toast.error("Sync failed. Please try again or contact support.");
+      toast.error(t("failed"));
     } finally {
       setIsRetrying(false);
     }
@@ -104,10 +106,10 @@ export function SubscriptionSync() {
     <div className="px-4 pt-4">
       <Alert className="border-amber-500/50 bg-amber-500/10">
         <AlertTriangle className="h-4 w-4 text-amber-500" />
-        <AlertTitle>Subscription Sync Issue</AlertTitle>
+        <AlertTitle>{t("title")}</AlertTitle>
         <AlertDescription className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <span>
-            We couldn't sync your subscription automatically. This usually resolves in a few seconds.
+            {t("body")}
           </span>
           <Button
             size="sm"
@@ -121,7 +123,7 @@ export function SubscriptionSync() {
             ) : (
               <RefreshCw className="w-4 h-4 mr-1" />
             )}
-            Retry Sync
+            {t("retry")}
           </Button>
         </AlertDescription>
       </Alert>

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { ArrowUturnLeftIcon } from '@heroicons/react/24/outline'
 import { redirect } from 'next/navigation'
 import { Suspense, ViewTransition } from 'react'
+import { getTranslations } from 'next-intl/server'
 import { fetchAuthQuery } from '@/lib/auth-server'
 import { api } from '@/convex/_generated/api'
 import { Id } from '@/convex/_generated/dataModel'
@@ -33,10 +34,12 @@ async function VaccinationRecordContainer(props: { params: Promise<{ patientId: 
     redirect(('/user/patients/' + params.patientId + '/vaccines') as any)
   }
 
+  const t = await getTranslations('vaccines.form')
+
   return (
     <div>
       <div className='flex flex-row justify-between items-center'>
-        <h1 className='font-bold'>Editing a record of {vaccinationRecord.vaccin?.name}</h1>
+        <h1 className='font-bold'>{t('editTitle', { vaccine: vaccinationRecord.vaccin?.name ?? '' })}</h1>
         <Link href={`/user/patients/${params.patientId}/vaccines`} className='text-black bg-white p-2 rounded-full shadow-sm hover:bg-gray-100 transition-colors'>
           <ArrowUturnLeftIcon className='w-4 h-4' />
         </Link>

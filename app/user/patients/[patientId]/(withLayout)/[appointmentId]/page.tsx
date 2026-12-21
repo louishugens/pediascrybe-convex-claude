@@ -1,4 +1,5 @@
 import React, { Suspense, ViewTransition } from 'react'
+import { getTranslations } from 'next-intl/server'
 import AppointmentPageComponent from '@/components/appointmentPageComponent'
 import AppointmentPageSkeleton from '@/components/appointment-page-skeleton'
 import { fetchAuthQuery } from '@/lib/auth-server'
@@ -27,7 +28,8 @@ async function AppointmentPageContainer({ params }: { params: Params }) {
   })
 
   if (!appointment) {
-    return <div>Appointment not found</div>
+    const t = await getTranslations('appointments.detail')
+    return <div>{t('notFound')}</div>
   }
 
   return (

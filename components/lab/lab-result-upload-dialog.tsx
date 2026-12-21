@@ -35,6 +35,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { useUploadThing } from "@/lib/uploadthing";
 
 type AbnormalFlag = "normal" | "low" | "high" | "critical";
@@ -95,6 +96,8 @@ export function LabResultUploadDialog({
   visitLabel: string;
   availableOrders: AvailableOrder[];
 }) {
+  const t = useTranslations("labs");
+  const tCommon = useTranslations("common");
   const [phase, setPhase] = useState<"pick" | "extracting" | "review" | "saving">(
     "pick",
   );
@@ -146,13 +149,22 @@ export function LabResultUploadDialog({
       });
 
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data?.error?.message ?? `Extraction failed (${res.status})`);
+        // The API returns English text, so map the status to a translated message.
+        console.error("Lab extraction failed", res.status);
+        toast.error(
+          res.status === 402
+            ? t("extractError.noCredits")
+            : res.status === 429
+              ? t("extractError.tooManyRequests")
+              : t("extractError.failed"),
+        );
+        setPhase("pick");
+        return;
       }
 
       const json = (await res.json()) as { results: Extracted[] };
       if (!json.results || json.results.length === 0) {
-        toast.error("No lab values could be extracted from this file.");
+        toast.error(t("extractError.noValues"));
         setPhase("pick");
         return;
       }
@@ -165,7 +177,7 @@ export function LabResultUploadDialog({
       setPhase("review");
     } catch (err: any) {
       console.error(err);
-      toast.error(err?.message ?? "Failed to extract results.");
+      toast.error(t("extractError.failed"));
       setPhase("pick");
     }
   };
@@ -225,16 +237,16 @@ export function LabResultUploadDialog({
         enteredBy: "lab_import",
       });
       toast.success(
-        `Saved ${summary.resultsCreated} result${summary.resultsCreated > 1 ? "s" : ""}` +
-          (summary.ordersCreated > 0
-            ? ` · ${summary.ordersCreated} new order${summary.ordersCreated > 1 ? "s" : ""}`
-            : ""),
+        t("upload.saved", {
+          results: summary.resultsCreated,
+          orders: summary.ordersCreated,
+        }),
       );
       reset();
       onOpenChange(false);
     } catch (err: any) {
       console.error(err);
-      toast.error(err?.message ?? "Failed to save results.");
+      toast.error(t("upload.saveFailed"));
       setPhase("review");
     }
   };
@@ -245,7 +257,7 @@ export function LabResultUploadDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-primary" />
-            Upload result — {patientName}
+            {t("upload.title", { name: patientName })}
           </DialogTitle>
           <DialogDescription>{visitLabel}</DialogDescription>
         </DialogHeader>
@@ -258,12 +270,12 @@ export function LabResultUploadDialog({
             >
               <Upload className="h-10 w-10 mx-auto mb-3 text-muted-foreground" />
               <p className="font-medium">
-                {file ? file.name : "Click to select a PDF or image"}
+                {file ? file.name : t("upload.pickFile")}
               </p>
               <p className="text-xs text-muted-foreground mt-1">
                 {file
                   ? `${(file.size / 1024).toFixed(0)} KB`
-                  : "We'll send it to AI to extract every value, then you review before saving."}
+                  : t("upload.pickHint")}
               </p>
               <input
                 ref={fileInputRef}
@@ -276,7 +288,7 @@ export function LabResultUploadDialog({
 
             {availableOrders.length > 0 && (
               <div className="rounded-lg bg-muted/30 p-3 text-xs">
-                <p className="font-medium mb-1">Ordered for this visit (used for matching):</p>
+                <p className="font-medium mb-1">{t("upload.orderedForVisit")}</p>
                 <p className="text-muted-foreground">
                   {availableOrders.map((o) => o.examName).join(" · ")}
                 </p>
@@ -288,9 +300,9 @@ export function LabResultUploadDialog({
         {phase === "extracting" && (
           <div className="py-12 text-center space-y-3">
             <Loader2 className="h-8 w-8 mx-auto animate-spin text-primary" />
-            <p className="font-medium">Reading the document…</p>
+            <p className="font-medium">{t("upload.reading")}</p>
             <p className="text-xs text-muted-foreground">
-              AI is extracting values, units, reference ranges, and flags.
+              {t("upload.readingHint")}
             </p>
           </div>
         )}
@@ -303,20 +315,19 @@ export function LabResultUploadDialog({
               <span className="text-muted-foreground">·</span>
               <Badge variant="default" className="gap-1">
                 <CheckCircle2 className="h-3 w-3" />
-                {matchedCount} matched
+                {t("upload.matchedCount", { count: matchedCount })}
               </Badge>
               {newOrderCount > 0 && (
                 <Badge variant="secondary" className="gap-1">
                   <PlusCircle className="h-3 w-3" />
-                  {newOrderCount} new order{newOrderCount > 1 ? "s" : ""}
+                  {t("upload.newOrderCount", { count: newOrderCount })}
                 </Badge>
               )}
             </div>
 
             <p className="text-xs text-muted-foreground flex items-start gap-1.5">
               <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
-              Review every value before saving. AI extraction is fast but not infallible — you are
-              accountable for what gets recorded in the chart.
+              {t("upload.reviewWarning")}
             </p>
 
             <div className="space-y-2">
@@ -330,12 +341,12 @@ export function LabResultUploadDialog({
                     {row.matchedOrderId ? (
                       <Badge variant="default" className="gap-1 text-[10px]">
                         <CheckCircle2 className="h-3 w-3" />
-                        matches order
+                        {t("upload.matchesOrder")}
                       </Badge>
                     ) : (
                       <Badge variant="secondary" className="gap-1 text-[10px]">
                         <PlusCircle className="h-3 w-3" />
-                        new order
+                        {t("upload.newOrder")}
                       </Badge>
                     )}
                     <div className="ml-auto flex items-center gap-1.5">
@@ -352,10 +363,10 @@ export function LabResultUploadDialog({
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="new">— Create new order —</SelectItem>
+                            <SelectItem value="new">{t("upload.createNewOrder")}</SelectItem>
                             {availableOrders.map((o) => (
                               <SelectItem key={o.labOrderId} value={String(o.labOrderId)}>
-                                Match: {o.examName}
+                                {t("upload.matchOption", { name: o.examName })}
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -367,7 +378,7 @@ export function LabResultUploadDialog({
                         variant="ghost"
                         className="h-7 w-7 p-0 text-destructive hover:text-destructive"
                         onClick={() => removeRow(i)}
-                        aria-label="Remove this value"
+                        aria-label={t("upload.removeThisValue")}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
@@ -376,7 +387,7 @@ export function LabResultUploadDialog({
 
                   <div className="grid grid-cols-12 gap-2">
                     <div className="col-span-3">
-                      <Label className="text-[11px] text-muted-foreground">Value</Label>
+                      <Label className="text-[11px] text-muted-foreground">{t("result.value")}</Label>
                       <Input
                         value={row.value}
                         onChange={(e) => updateRow(i, { value: e.target.value })}
@@ -384,7 +395,7 @@ export function LabResultUploadDialog({
                       />
                     </div>
                     <div className="col-span-2">
-                      <Label className="text-[11px] text-muted-foreground">Unit</Label>
+                      <Label className="text-[11px] text-muted-foreground">{t("result.unit")}</Label>
                       <Input
                         value={row.unit ?? ""}
                         onChange={(e) => updateRow(i, { unit: e.target.value })}
@@ -392,7 +403,7 @@ export function LabResultUploadDialog({
                       />
                     </div>
                     <div className="col-span-3">
-                      <Label className="text-[11px] text-muted-foreground">Ref range</Label>
+                      <Label className="text-[11px] text-muted-foreground">{t("result.referenceRangeShort")}</Label>
                       <Input
                         value={row.referenceRange ?? ""}
                         onChange={(e) => updateRow(i, { referenceRange: e.target.value })}
@@ -400,7 +411,7 @@ export function LabResultUploadDialog({
                       />
                     </div>
                     <div className="col-span-2">
-                      <Label className="text-[11px] text-muted-foreground">Flag</Label>
+                      <Label className="text-[11px] text-muted-foreground">{t("flag.label")}</Label>
                       <Select
                         value={row.abnormalFlag ?? "unset"}
                         onValueChange={(v) =>
@@ -410,19 +421,19 @@ export function LabResultUploadDialog({
                         }
                       >
                         <SelectTrigger className="h-8">
-                          <SelectValue placeholder="—" />
+                          <SelectValue placeholder={tCommon("none")} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="unset">—</SelectItem>
-                          <SelectItem value="normal">Normal</SelectItem>
-                          <SelectItem value="low">Low</SelectItem>
-                          <SelectItem value="high">High</SelectItem>
-                          <SelectItem value="critical">Critical</SelectItem>
+                          <SelectItem value="unset">{tCommon("none")}</SelectItem>
+                          <SelectItem value="normal">{t("flag.normal")}</SelectItem>
+                          <SelectItem value="low">{t("flag.low")}</SelectItem>
+                          <SelectItem value="high">{t("flag.high")}</SelectItem>
+                          <SelectItem value="critical">{t("flag.critical")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="col-span-2">
-                      <Label className="text-[11px] text-muted-foreground">Notes</Label>
+                      <Label className="text-[11px] text-muted-foreground">{t("result.notes")}</Label>
                       <Textarea
                         rows={1}
                         value={row.notes ?? ""}
@@ -435,7 +446,7 @@ export function LabResultUploadDialog({
                   {!row.matchedOrderId && (
                     <div>
                       <Label className="text-[11px] text-muted-foreground">
-                        Exam name (for new order)
+                        {t("upload.examNameForOrder")}
                       </Label>
                       <Input
                         value={row.examName}
@@ -453,9 +464,9 @@ export function LabResultUploadDialog({
         {phase === "saving" && (
           <div className="py-12 text-center space-y-3">
             <Loader2 className="h-8 w-8 mx-auto animate-spin text-primary" />
-            <p className="font-medium">Saving results…</p>
+            <p className="font-medium">{t("upload.savingResults")}</p>
             <p className="text-xs text-muted-foreground">
-              {isUtUploading ? "Uploading the original file" : "Recording values"}
+              {isUtUploading ? t("upload.uploadingFile") : t("upload.recordingValues")}
             </p>
           </div>
         )}
@@ -464,24 +475,24 @@ export function LabResultUploadDialog({
           {phase === "pick" && (
             <>
               <Button variant="ghost" onClick={() => handleClose(false)}>
-                Cancel
+                {tCommon("cancel")}
               </Button>
               <Button onClick={runExtraction} disabled={!file}>
                 <Sparkles className="h-3.5 w-3.5 mr-1.5" />
-                Extract with AI
+                {t("upload.extract")}
               </Button>
             </>
           )}
           {phase === "review" && (
             <>
               <Button variant="ghost" onClick={() => handleClose(false)}>
-                Cancel
+                {tCommon("cancel")}
               </Button>
               <Button
                 onClick={handleConfirm}
                 disabled={rows.length === 0}
               >
-                Confirm · {rows.length} result{rows.length > 1 ? "s" : ""}
+                {t("upload.confirmCount", { count: rows.length })}
               </Button>
             </>
           )}

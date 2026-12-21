@@ -1,5 +1,6 @@
 import { ImmunizationStatusChart } from '@/components/dashboard/charts/ImmunizationStatusChart'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card'
+import { DashboardText } from '@/components/dashboard/dashboard-text'
 import { Suspense } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ViewTransition } from 'react'
@@ -23,14 +24,14 @@ async function ImmunizationStatusContent() {
   return (
     <Card className="glass card-hover">
       <CardHeader>
-        <CardTitle className="text-sm font-bold">Immunization Status</CardTitle>
-        <CardDescription>Immunization completion status</CardDescription>
+        <CardTitle className="text-sm font-bold"><DashboardText id="charts.immunizationTitle" /></CardTitle>
+        <CardDescription><DashboardText id="charts.immunizationDescription" /></CardDescription>
       </CardHeader>
       <CardContent>
         <ImmunizationStatusChart counts={counts} />
       </CardContent>
       <CardFooter>
-        <p className="text-xs text-muted-foreground italic">Immunization completion status among all the patients</p>
+        <p className="text-xs text-muted-foreground italic"><DashboardText id="charts.immunizationFooter" /></p>
       </CardFooter>
     </Card>
   )
@@ -40,8 +41,8 @@ function ImmunizationStatusSkeleton() {
   return (
     <Card className="glass card-hover">
       <CardHeader>
-        <CardTitle className="text-sm font-bold">Immunization Status</CardTitle>
-        <CardDescription>Immunization completion status</CardDescription>
+        <CardTitle className="text-sm font-bold"><DashboardText id="charts.immunizationTitle" /></CardTitle>
+        <CardDescription><DashboardText id="charts.immunizationDescription" /></CardDescription>
       </CardHeader>
       <CardContent>
         <div className="flex-1 flex items-center justify-center py-8">
@@ -54,7 +55,7 @@ function ImmunizationStatusSkeleton() {
         </div>
       </CardContent>
       <CardFooter>
-        <p className="text-xs text-muted-foreground italic">Immunization completion status among all the patients</p>
+        <p className="text-xs text-muted-foreground italic"><DashboardText id="charts.immunizationFooter" /></p>
       </CardFooter>
     </Card>
   )

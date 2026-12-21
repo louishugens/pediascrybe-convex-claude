@@ -1,1 +1,60 @@
-{}
+{
+  "welcome": "Welcome to ScrybeGPT",
+  "askAboutPatient": "Ask about this patient...",
+  "page": {
+    "subtitle": "Ask about patients, schedule, revenue, or anything clinical",
+    "intro": "Your AI medical assistant. Ask about patients, check your schedule, get clinical support, or track revenue.",
+    "placeholder": "Ask ScrybeGPT anything..."
+  },
+  "suggestions": {
+    "today": "Who do I have today?",
+    "patientCount": "How many patients do I have?",
+    "weekSchedule": "Show me this week’s schedule",
+    "todayRevenue": "How much did I make today?"
+  },
+  "chat": {
+    "subtitle": "AI Medical Assistant",
+    "patient": "<b>Patient:</b> {name}",
+    "intro": "Ask me anything about this patient’s medical information.",
+    "analyzingCharts": "Analyzing available growth charts...",
+    "chartSelectionError": "Chart Selection Error: {error}",
+    "analyzeError": "Error analyzing charts: {error}",
+    "generatingChart": "Generating {chartType} chart...",
+    "generatingGrowthChart": "Generating growth chart...",
+    "chartError": "Chart Error: {error}",
+    "generateError": "Error generating chart: {error}",
+    "disclaimer": "ScrybeGPT can make mistakes. Please verify important medical information."
+  },
+  "sidebar": {
+    "title": "AI Assistant",
+    "hint": "Click to chat with ScrybeGPT"
+  },
+  "reasoning": {
+    "thinking": "Thinking...",
+    "thoughtFor": "Thought for {seconds, plural, one {# second} other {# seconds}}"
+  },
+  "growthChart": {
+    "loading": "Loading growth chart...",
+    "loadError": "Error loading chart: {error}",
+    "unknownType": "Unknown chart type: {chartType}",
+    "referenceFailed": "Failed to fetch reference data",
+    "unknownError": "Unknown error",
+    "dataPoints": "{count, plural, one {# data point} other {# data points}} available",
+    "length": "Length",
+    "age": "Age",
+    "ageYearsMonths": "{years}y {months}m",
+    "ageMonths": "{months}m",
+    "units": {
+      "days": "days",
+      "months": "months",
+      "cm": "cm"
+    },
+    "percentiles": {
+      "p3": "3rd percentile",
+      "p15": "15th percentile",
+      "p50": "50th percentile",
+      "p85": "85th percentile",
+      "p97": "97th percentile"
+    }
+  }
+}

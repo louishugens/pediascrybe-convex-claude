@@ -1,9 +1,12 @@
 "use client"
 
+import { useTranslations } from "next-intl"
+import { useLocaleFormat } from "@/hooks/use-locale-format"
 import { useMutation } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import { Id } from "@/convex/_generated/dataModel"
-import { format, formatDistanceToNow } from "date-fns"
+import { formatDistanceToNow } from "date-fns"
+import { DATE_FNS_LOCALES } from "@/lib/i18n/format"
 import {
   Pill,
   FlaskConical,
@@ -58,6 +61,8 @@ interface NotificationListProps {
 }
 
 export function NotificationList({ notifications }: NotificationListProps) {
+  const t = useTranslations("portal")
+  const { locale } = useLocaleFormat()
   const markRead = useMutation(api.portal.markNotificationRead)
   const markAllRead = useMutation(api.portal.markAllNotificationsRead)
 
@@ -67,7 +72,7 @@ export function NotificationList({ notifications }: NotificationListProps) {
     return (
       <div className="text-center py-12 text-muted-foreground">
         <Check className="h-10 w-10 mx-auto mb-3 opacity-50" />
-        <p>All caught up! No notifications.</p>
+        <p>{t("notifications.empty")}</p>
       </div>
     )
   }
@@ -77,14 +82,14 @@ export function NotificationList({ notifications }: NotificationListProps) {
       {unreadCount > 0 && (
         <div className="flex items-center justify-between">
           <p className="text-sm text-muted-foreground">
-            {unreadCount} unread notification{unreadCount > 1 ? "s" : ""}
+            {t("notifications.unread", { count: unreadCount })}
           </p>
           <Button
             variant="ghost"
             size="sm"
             onClick={() => markAllRead({})}
           >
-            Mark all as read
+            {t("notifications.markAllRead")}
           </Button>
         </div>
       )}
@@ -125,7 +130,10 @@ export function NotificationList({ notifications }: NotificationListProps) {
                   </span>
                   <span className="text-xs text-muted-foreground">·</span>
                   <span className="text-xs text-muted-foreground">
-                    {formatDistanceToNow(new Date(notification.createdAt), { addSuffix: true })}
+                    {formatDistanceToNow(new Date(notification.createdAt), {
+                      addSuffix: true,
+                      locale: DATE_FNS_LOCALES[locale],
+                    })}
                   </span>
                 </div>
               </div>

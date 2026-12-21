@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useTranslations } from "next-intl"
 import { Label, Pie, PieChart, Legend } from "recharts"
 import {
   ChartConfig,
@@ -18,13 +19,14 @@ interface GenderDistributionProps {
 }
 
 export function GenderDistributionChart({ patients }: GenderDistributionProps) {
+  const t = useTranslations("dashboard.charts")
   const calculateGenderDistribution = () => {
     const male = patients.filter(patient => patient.sex === 'male').length
     const female = patients.filter(patient => patient.sex === 'female').length
 
     return [
-      { gender: "Boys", count: male, fill: "var(--primary)" },
-      { gender: "Girls", count: female, fill: "color-mix(in oklch, var(--primary) 60%, transparent)" }
+      { gender: t("boys"), count: male, fill: "var(--primary)" },
+      { gender: t("girls"), count: female, fill: "color-mix(in oklch, var(--primary) 60%, transparent)" }
     ]
   }
 
@@ -35,14 +37,14 @@ export function GenderDistributionChart({ patients }: GenderDistributionProps) {
 
   const chartConfig = {
     count: {
-      label: "Patients",
+      label: t("patients"),
     },
     male: {
-      label: "Boys",
+      label: t("boys"),
       color: "var(--primary)",
     },
     female: {
-      label: "Girls",
+      label: t("girls"),
       color: "color-mix(in oklch, var(--primary) 60%, transparent)",
     },
   } satisfies ChartConfig
@@ -86,7 +88,7 @@ export function GenderDistributionChart({ patients }: GenderDistributionProps) {
                       y={(viewBox.cy || 0) + 24}
                       className="fill-muted-foreground"
                     >
-                      Total Patients
+                      {t("totalPatients")}
                     </tspan>
                   </text>
                 )

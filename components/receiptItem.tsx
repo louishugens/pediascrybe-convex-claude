@@ -1,5 +1,6 @@
 'use client'
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { PencilIcon, PrinterIcon, TrashIcon } from "@heroicons/react/24/outline";
 import { format } from "date-fns";
 import Link from "next/link";
@@ -26,11 +27,13 @@ interface Service {
 } 
 
 const ReceiptItem = ({receipt, patientId, lang}: Props) => {
+  const t = useTranslations("billing.receipts")
+  const tCommon = useTranslations("common")
   const router = useRouter()
   const [loading, setLoading] = useState(false)
 
   const handleDelete = async () => {
-    if(window.confirm('Are you sure you want to delete this receipt?')){
+    if(window.confirm(t('deleteConfirm'))){
       try{
         setLoading(true)
         const body = {receiptId: receipt._id}
@@ -70,18 +73,18 @@ const ReceiptItem = ({receipt, patientId, lang}: Props) => {
         <BeatLoader
           color={'#16A349'}
           size={10}
-          aria-label="Loading Spinner"
+          aria-label={tCommon("loading")}
           data-testid="loader"
         />
         :
         <div className="flex flex-row justify-start">
-          <Link href={`/user/patients/${patientId}/receipts/${receipt._id}`} className="mr-2">
+          <Link href={`/user/patients/${patientId}/receipts/${receipt._id}`} className="mr-2" aria-label={tCommon("print")}>
             <PrinterIcon className="h-4 w-4" />
           </Link>
-          <Link href={`/user/patients/${patientId}/receipts/${receipt._id}/edit-receipt`} className="mr-2">
+          <Link href={`/user/patients/${patientId}/receipts/${receipt._id}/edit-receipt`} className="mr-2" aria-label={tCommon("edit")}>
             <PencilIcon className="h-4 w-4" />
           </Link>
-          <button onClick={handleDelete}>
+          <button onClick={handleDelete} aria-label={tCommon("delete")}>
             <TrashIcon className="h-4 w-4" />
           </button>
         </div>

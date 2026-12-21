@@ -5,12 +5,14 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Sparkles } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 interface ScrybeInputProps {
   patientId: string;
 }
 
 export default function ScrybeInput({ patientId }: ScrybeInputProps) {
+  const t = useTranslations('scrybegpt');
   const router = useRouter();
   const [isFocused, setIsFocused] = useState(false);
 
@@ -30,7 +32,7 @@ export default function ScrybeInput({ patientId }: ScrybeInputProps) {
       className="rounded-xl border border-border/50 bg-card/50 backdrop-blur-sm p-4 shadow-sm"
     >
       <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-3">
-        AI Assistant
+        {t('sidebar.title')}
       </h4>
       
       <motion.div
@@ -47,7 +49,7 @@ export default function ScrybeInput({ patientId }: ScrybeInputProps) {
           <Sparkles className="h-4 w-4" />
         </div>
         <Input
-          placeholder="Ask about this patient..."
+          placeholder={t('askAboutPatient')}
           className="pl-10 cursor-pointer"
           onFocus={handleFocus}
           readOnly
@@ -55,7 +57,7 @@ export default function ScrybeInput({ patientId }: ScrybeInputProps) {
       </motion.div>
       
       <p className="text-xs text-muted-foreground mt-2 text-center">
-        Click to chat with ScrybeGPT
+        {t('sidebar.hint')}
       </p>
     </motion.div>
   );

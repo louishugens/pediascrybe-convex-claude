@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/select";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 type AbnormalFlag = "normal" | "low" | "high" | "critical";
 
@@ -62,6 +63,8 @@ export function LabResultBatchDialog({
   visitLabel: string;
   patientName: string;
 }) {
+  const t = useTranslations("labs");
+  const tCommon = useTranslations("common");
   const createResult = useMutation(api.appointments.createLabResult);
   const [perExam, setPerExam] = useState<Record<string, ResultRow[]>>(() =>
     Object.fromEntries(exams.map((e) => [e.labOrderId, [emptyRow()]])),
@@ -110,7 +113,7 @@ export function LabResultBatchDialog({
     }
 
     if (pending.length === 0) {
-      toast.error("Enter at least one value across the panel.");
+      toast.error(t("toast.enterOneValuePanel"));
       return;
     }
 
@@ -127,13 +130,13 @@ export function LabResultBatchDialog({
         });
       }
       toast.success(
-        `${pending.length} result${pending.length > 1 ? "s" : ""} recorded`,
+        t("toast.recorded", { count: pending.length }),
       );
       reset();
       onOpenChange(false);
     } catch (err) {
       console.error(err);
-      toast.error("Failed to record results");
+      toast.error(t("toast.recordFailed"));
     } finally {
       setSubmitting(false);
     }
@@ -149,7 +152,7 @@ export function LabResultBatchDialog({
     >
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Enter results — {patientName}</DialogTitle>
+          <DialogTitle>{t("entry.title", { name: patientName })}</DialogTitle>
           <DialogDescription>{visitLabel}</DialogDescription>
         </DialogHeader>
 
@@ -168,7 +171,7 @@ export function LabResultBatchDialog({
                     disabled={submitting}
                   >
                     <Plus className="h-3.5 w-3.5 mr-1.5" />
-                    Add value
+                    {t("list.addValue")}
                   </Button>
                 </div>
                 <div className="space-y-2">
@@ -182,11 +185,11 @@ export function LabResultBatchDialog({
                           htmlFor={`v-${exam.labOrderId}-${index}`}
                           className="text-[11px] text-muted-foreground"
                         >
-                          Value
+                          {t("result.value")}
                         </Label>
                         <Input
                           id={`v-${exam.labOrderId}-${index}`}
-                          placeholder="12.4 or positive"
+                          placeholder={t("result.valuePlaceholderShort")}
                           value={row.value}
                           onChange={(e) =>
                             updateRow(exam.labOrderId, index, { value: e.target.value })
@@ -200,7 +203,7 @@ export function LabResultBatchDialog({
                           htmlFor={`u-${exam.labOrderId}-${index}`}
                           className="text-[11px] text-muted-foreground"
                         >
-                          Unit
+                          {t("result.unit")}
                         </Label>
                         <Input
                           id={`u-${exam.labOrderId}-${index}`}
@@ -218,7 +221,7 @@ export function LabResultBatchDialog({
                           htmlFor={`r-${exam.labOrderId}-${index}`}
                           className="text-[11px] text-muted-foreground"
                         >
-                          Ref range
+                          {t("result.referenceRangeShort")}
                         </Label>
                         <Input
                           id={`r-${exam.labOrderId}-${index}`}
@@ -238,7 +241,7 @@ export function LabResultBatchDialog({
                           htmlFor={`f-${exam.labOrderId}-${index}`}
                           className="text-[11px] text-muted-foreground"
                         >
-                          Flag
+                          {t("flag.label")}
                         </Label>
                         <Select
                           value={row.abnormalFlag || "unset"}
@@ -250,14 +253,14 @@ export function LabResultBatchDialog({
                           disabled={submitting}
                         >
                           <SelectTrigger id={`f-${exam.labOrderId}-${index}`} className="h-8">
-                            <SelectValue placeholder="—" />
+                            <SelectValue placeholder={tCommon("none")} />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="unset">—</SelectItem>
-                            <SelectItem value="normal">Normal</SelectItem>
-                            <SelectItem value="low">Low</SelectItem>
-                            <SelectItem value="high">High</SelectItem>
-                            <SelectItem value="critical">Critical</SelectItem>
+                            <SelectItem value="unset">{tCommon("none")}</SelectItem>
+                            <SelectItem value="normal">{t("flag.normal")}</SelectItem>
+                            <SelectItem value="low">{t("flag.low")}</SelectItem>
+                            <SelectItem value="high">{t("flag.high")}</SelectItem>
+                            <SelectItem value="critical">{t("flag.critical")}</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -266,12 +269,12 @@ export function LabResultBatchDialog({
                           htmlFor={`n-${exam.labOrderId}-${index}`}
                           className="text-[11px] text-muted-foreground"
                         >
-                          Notes
+                          {t("result.notes")}
                         </Label>
                         <Textarea
                           id={`n-${exam.labOrderId}-${index}`}
                           rows={1}
-                          placeholder="Optional"
+                          placeholder={tCommon("optional")}
                           value={row.notes}
                           onChange={(e) =>
                             updateRow(exam.labOrderId, index, { notes: e.target.value })
@@ -289,7 +292,7 @@ export function LabResultBatchDialog({
                             className="h-7 w-7 p-0 text-destructive hover:text-destructive"
                             onClick={() => removeRow(exam.labOrderId, index)}
                             disabled={submitting}
-                            aria-label="Remove value"
+                            aria-label={t("result.removeValue")}
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </Button>
@@ -305,11 +308,11 @@ export function LabResultBatchDialog({
 
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting}>
-            Cancel
+            {tCommon("cancel")}
           </Button>
           <Button onClick={handleSubmit} disabled={submitting}>
             {submitting && <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />}
-            Save all results
+            {t("entry.saveAll")}
           </Button>
         </DialogFooter>
       </DialogContent>

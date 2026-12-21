@@ -1,1 +1,54 @@
-{}
+{
+  "patientNotFound": "Patient not found.",
+  "visitOrPatientNotFound": "Appointment or patient not found.",
+  "doctorNotFound": "Doctor not found",
+  "list": {
+    "title": "Prescriptions",
+    "activeCount": "{count, plural, one {# active} other {# active}}",
+    "showAll": "Show all",
+    "activeOnly": "Active only",
+    "new": "New prescription",
+    "empty": "No prescriptions for this patient yet.",
+    "emptyActive": "No active prescriptions. Toggle ‘Show all’ to see history.",
+    "standalone": "Standalone",
+    "openVisit": "Open visit",
+    "discontinue": "Discontinue"
+  },
+  "status": {
+    "active": "active",
+    "completed": "completed",
+    "discontinued": "discontinued",
+    "cancelled": "cancelled"
+  },
+  "toast": {
+    "discontinued": "Discontinued",
+    "discontinueFailed": "Failed to discontinue"
+  },
+  "form": {
+    "title": "Add medicines",
+    "return": "Return",
+    "attachToVisit": "Attach to consultation (optional)",
+    "standaloneOption": "Standalone (no consultation)",
+    "noSuggestions": "No prescription suggestions could be generated for this patient.",
+    "scrybeThinking": "ScrybeGPT thinking",
+    "generateWithScrybe": "Generate with ScrybeGPT?",
+    "drug": "Drug {number}",
+    "count": "Count",
+    "unit": "Unit",
+    "unitPlaceholder": "flacon, bottle, vial, etc...",
+    "posology": "Posology",
+    "posologyPlaceholder": "1 pill twice a day for 7 days",
+    "addMedicine": "Add Medicine",
+    "saving": "Saving prescription",
+    "save": "Save Prescription",
+    "aiFeatureName": "AI Prescription Recommendations",
+    "featureName": "Prescriptions"
+  },
+  "validation": {
+    "drugRequired": "Please enter the drug name",
+    "countMin": "Must be at least 1",
+    "unitRequired": "Please enter the unit",
+    "posologyRequired": "Please enter the posology",
+    "atLeastOne": "Please add at least one prescription"
+  }
+}

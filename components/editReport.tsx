@@ -2,8 +2,9 @@
 
 import { useForm } from 'react-hook-form';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import useDoctor from '@/utils/hooks/useDoctor';
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import * as z from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { toast } from 'sonner'
@@ -39,6 +40,8 @@ interface EditReportProps {
 }
 
 const EditReport = ({patientId, report, patient, records}: EditReportProps) => {
+  const t = useTranslations('reports')
+  const tCommon = useTranslations('common')
   const [generating, setGenerating] = useState(false)
   const [loading, setLoading] = useState(false)
   const [id, setId] = useState(report._id)
@@ -47,16 +50,10 @@ const EditReport = ({patientId, report, patient, records}: EditReportProps) => {
   // Check for ai_report feature access
   const { isAllowed: canUseAIReport, reason: aiBlockReason, isLoading: checkingAccess } = useAIQueryAccess('ai_report');
 
-  const schema = z.object({
-    reportType: z.string({ error: (issue) => issue.input === undefined ? 
-      "Please select report type" :
-      "Not a string" 
-      }),
-    content:  z.string({ error: (issue) => issue.input === undefined ? 
-      "Please enter report's content" :
-      "Not a string" 
-      }),
-  })
+  const schema = useMemo(() => z.object({
+    reportType: z.string({ error: t('validation.typeRequired') }),
+    content:  z.string({ error: t('validation.contentRequired') }),
+  }), [t])
 
   type FormValues = z.infer<typeof schema>
 
@@ -188,7 +185,7 @@ const EditReport = ({patientId, report, patient, records}: EditReportProps) => {
       }
     } catch (error) {
       console.error('Error generating report:', error)
-      toast.error('Failed to generate report')
+      toast.error(t('toast.generateFailed'))
     } finally {
       setGenerating(false)
     }
@@ -218,13 +215,13 @@ const EditReport = ({patientId, report, patient, records}: EditReportProps) => {
     catch(err){
       console.log(err)
       setLoading(false)
-      toast.error('Something went wrong. Please try again later')
+      toast.error(t('toast.saveFailed'))
     }
   }
 
   return ( 
   <div className="flex flex-col w-full items-start">
-    <p className='text-lg text-primary font-bold my-4'>Edit Report or Certificate or Reference Note</p>
+    <p className='text-lg text-primary font-bold my-4'>{t('form.editTitle')}</p>
     <ViewTransition>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex bg-muted rounded-md p-4 flex-col w-full text-sm">
@@ -234,17 +231,17 @@ const EditReport = ({patientId, report, patient, records}: EditReportProps) => {
               name='reportType'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Type</FormLabel>
+                  <FormLabel>{t('form.type')}</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select the report's type" />
+                        <SelectValue placeholder={t('form.typePlaceholder')} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="Report">Report</SelectItem>
-                      <SelectItem value="Certificate">Certificate</SelectItem>
-                      <SelectItem value="ReferenceNote">Reference Note</SelectItem>
+                      <SelectItem value="Report">{t('type.Report')}</SelectItem>
+                      <SelectItem value="Certificate">{t('type.Certificate')}</SelectItem>
+                      <SelectItem value="ReferenceNote">{t('type.ReferenceNote')}</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -258,9 +255,9 @@ const EditReport = ({patientId, report, patient, records}: EditReportProps) => {
               (
                 generating
                 ?
-                  <span className=' font-light text-primary flex flex-row gap-2 items-center justify-start'><span>ScrybeGPT thinking </span><Spinner aria-label="Loading Spinner" data-testid="loader"/></span>
+                  <span className=' font-light text-primary flex flex-row gap-2 items-center justify-start'><span>{t('form.scrybeThinking')}</span><Spinner aria-label={tCommon('loading')} data-testid="loader"/></span>
                 :
-                  <span className=' font-light text-primary'>Regenerate with ScrybeGPT? <span className='px-4 py-1 rounded-full bg-primary text-primary-foreground text-xs cursor-pointer'  onClick={fetchReportSuggestions}>Yes</span></span>
+                  <span className=' font-light text-primary'>{t('form.regenerateWithScrybe')}{' '}<span className='px-4 py-1 rounded-full bg-primary text-primary-foreground text-xs cursor-pointer'  onClick={fetchReportSuggestions}>{tCommon('yes')}</span></span>
               )
             
           } 
@@ -270,7 +267,7 @@ const EditReport = ({patientId, report, patient, records}: EditReportProps) => {
               name="content"
               render={({ field }) => (
                 <FormItem className='mt-4'>
-                  <FormLabel>Content</FormLabel>
+                  <FormLabel>{t('form.content')}</FormLabel>
                   <FormControl>
                     <Editor 
                       {...field}
@@ -284,9 +281,9 @@ const EditReport = ({patientId, report, patient, records}: EditReportProps) => {
             {
               loading
               ?
-              <span className='flex flex-row gap-2 items-center justify-center'><span>Saving report </span><Spinner aria-label="Loading Spinner" data-testid="loader"/></span>
+              <span className='flex flex-row gap-2 items-center justify-center'><span>{t('form.saving')}</span><Spinner aria-label={tCommon('loading')} data-testid="loader"/></span>
               :
-                "Save report"
+                t('form.save')
             }
           </button>
         </form>
@@ -298,7 +295,7 @@ const EditReport = ({patientId, report, patient, records}: EditReportProps) => {
       open={showUpgradeModal}
       onOpenChange={setShowUpgradeModal}
       reason="feature_locked"
-      featureName="AI Report Generation"
+      featureName={t('form.aiFeatureName')}
     />
   </div>
    );

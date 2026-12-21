@@ -4,15 +4,17 @@ import { getCurrentDoctor } from "@/lib/convex-data";
 import { fetchAuthQuery } from "@/lib/auth-server";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
+import { getTranslations } from "next-intl/server";
 
 type Params = Promise<{ patientId: string }>
 
 const PrintPage = async (props: { params: Params }) => {
   const { patientId } = await props.params;
+  const t = await getTranslations("charts");
   const doctor = await getCurrentDoctor();
 
   if (!doctor) {
-    return <div>Doctor not found</div>;
+    return <div>{t("doctorNotFound")}</div>;
   }
 
   const patient = await fetchAuthQuery(api.patients.getPatientWithAppointments, {
@@ -20,7 +22,7 @@ const PrintPage = async (props: { params: Params }) => {
   });
 
   if (!patient) {
-    return <div>Patient not found</div>;
+    return <div>{t("patientNotFound")}</div>;
   }
 
   const appointments = patient.appointments;
@@ -76,14 +78,14 @@ const PrintPage = async (props: { params: Params }) => {
     <>
       <Print 
         type="wfa" 
-        title="Weight for Age (0-5 years)" 
-        ylabel="Weight (in kg)" 
-        xlabel="Age (in days)" 
+        title={t("title.wfa0To5")} 
+        ylabel={t("axis.weightIn")} 
+        xlabel={t("axis.ageInDays")} 
         patient={patient} 
         doctor={doctor} 
         data={data} 
         yUnit={'kg'} 
-        xUnit={'days'} 
+        xUnit={t("unit.days")} 
         mesure={'age'} 
       />
     </>

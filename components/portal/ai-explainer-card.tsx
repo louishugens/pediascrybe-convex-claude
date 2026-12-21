@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { useAction, useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
@@ -35,15 +36,8 @@ function hashContext(type: string, data: string): string {
   return `${type}_${hash.toString(36)}`
 }
 
-const typeLabels: Record<ExplainerType, string> = {
-  medication: "Explain Prescription",
-  diagnostic: "Explain Findings",
-  lab_exam: "Explain Lab Exams",
-  growth: "Explain Growth Data",
-  vaccination: "Explain Vaccine",
-}
-
 export function AIExplainerCard({ type, context, patientId, appointmentId }: AIExplainerCardProps) {
+  const t = useTranslations("portal")
   const contextJson = JSON.stringify(context)
   const contextHash = hashContext(type, contextJson)
 
@@ -94,7 +88,7 @@ export function AIExplainerCard({ type, context, patientId, appointmentId }: AIE
               <span>Scrybe Assist</span>
               {aiStatus?.isPremium && (
                 <span className="text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded-full font-semibold uppercase tracking-wider">
-                  Premium
+                  {t("premium.badge")}
                 </span>
               )}
             </div>
@@ -139,10 +133,10 @@ export function AIExplainerCard({ type, context, patientId, appointmentId }: AIE
         ) : (
           <Sparkles className="h-4 w-4" />
         )}
-        {loading ? "Explaining..." : typeLabels[type]}
+        {loading ? t("explainer.loading") : t(`explainer.type.${type}`)}
         {aiStatus && !aiStatus.isPremium && aiStatus.remaining >= 0 && (
           <span className="text-[10px] text-muted-foreground ml-1">
-            ({aiStatus.remaining} left)
+            {t("explainer.remaining", { count: aiStatus.remaining })}
           </span>
         )}
       </Button>

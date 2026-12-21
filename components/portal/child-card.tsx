@@ -1,11 +1,16 @@
 "use client"
 
+import { useTranslations } from "next-intl"
+import { useLocaleFormat } from "@/hooks/use-locale-format"
 import Link from "next/link"
-import { formatDistanceToNow, format } from "date-fns"
+import { formatDistanceToNow } from "date-fns"
+import { DATE_FNS_LOCALES } from "@/lib/i18n/format"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { Calendar, Syringe, ChevronRight, Stethoscope } from "lucide-react"
+
+type SexKey = "sex.male" | "sex.female"
 
 interface ChildCardProps {
   patient: {
@@ -26,8 +31,10 @@ interface ChildCardProps {
 }
 
 export function ChildCard({ patient }: ChildCardProps) {
+  const t = useTranslations("portal")
+  const { formatDate, locale } = useLocaleFormat()
   const initials = `${patient.firstname[0]}${patient.lastname[0]}`.toUpperCase()
-  const age = formatDistanceToNow(new Date(patient.birthdate), { addSuffix: false })
+  const age = formatDistanceToNow(new Date(patient.birthdate), { addSuffix: false, locale: DATE_FNS_LOCALES[locale] })
 
   return (
     <Link href={`/portal/children/${patient._id}` as any}>
@@ -44,13 +51,14 @@ export function ChildCard({ patient }: ChildCardProps) {
                 {patient.firstname} {patient.lastname}
               </h3>
               <p className="text-sm text-muted-foreground">
-                {age} old {patient.sex ? `· ${patient.sex}` : ""}
+                {t("childCard.age", { age })}{" "}
+                {patient.sex ? `· ${t.has(`sex.${patient.sex}` as SexKey) ? t(`sex.${patient.sex}` as SexKey) : patient.sex}` : ""}
               </p>
               {patient.doctorName && (
                 <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
                   <Stethoscope className="h-3 w-3" />
                   {patient.doctorName}
-                  {patient.doctorSpec && <span className="text-muted-foreground/70">— {patient.doctorSpec}</span>}
+                  {patient.doctorSpec && <span className="text-muted-foreground/70">· {patient.doctorSpec}</span>}
                 </p>
               )}
             </div>
@@ -63,7 +71,7 @@ export function ChildCard({ patient }: ChildCardProps) {
           <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
             <Calendar className="h-4 w-4" />
             <span>
-              Next: {format(new Date(patient.nextAppointment.startDate), "MMM d, yyyy")}
+              {t("childCard.next", { date: formatDate(patient.nextAppointment.startDate, "PP") })}
             </span>
             {patient.nextAppointment.motif && (
               <Badge variant="secondary" className="text-xs">
@@ -78,9 +86,9 @@ export function ChildCard({ patient }: ChildCardProps) {
           <div className="flex items-center justify-between text-sm">
             <div className="flex items-center gap-1.5 text-muted-foreground">
               <Syringe className="h-3.5 w-3.5" />
-              <span>Vaccine Compliance</span>
+              <span>{t("vaccineProgress")}</span>
             </div>
-            <span className="font-medium">{patient.vaccineCompliancePercent}%</span>
+            <span className="font-medium">{t("percent", { value: patient.vaccineCompliancePercent })}</span>
           </div>
           <Progress value={patient.vaccineCompliancePercent} className="h-2" />
         </div>

@@ -1,5 +1,7 @@
 "use client"
 
+import { useTranslations } from "next-intl"
+import { useLocaleFormat } from "@/hooks/use-locale-format"
 import { useParams } from "next/navigation"
 import { useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
@@ -7,7 +9,8 @@ import { Id } from "@/convex/_generated/dataModel"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { VitalsSummary } from "@/components/portal/vitals-summary"
-import { formatDistanceToNow, format } from "date-fns"
+import { formatDistanceToNow } from "date-fns"
+import { DATE_FNS_LOCALES } from "@/lib/i18n/format"
 import {
   Calendar,
   Syringe,
@@ -22,6 +25,8 @@ import Link from "next/link"
 
 import PortalChildOverviewSkeleton, { PortalOverviewCardLinesSkeleton } from "@/components/skeletons/portal-child-overview-skeleton"
 export default function ChildOverviewPage() {
+  const t = useTranslations("portal")
+  const { formatDate, locale } = useLocaleFormat()
   const params = useParams()
   const patientId = params.patientId as Id<"patients">
 
@@ -36,10 +41,10 @@ export default function ChildOverviewPage() {
   }
 
   if (!patient) {
-    return <div className="text-center py-20 text-muted-foreground">Patient not found</div>
+    return <div className="text-center py-20 text-muted-foreground">{t("overview.notFound")}</div>
   }
 
-  const age = formatDistanceToNow(new Date(patient.birthdate), { addSuffix: false })
+  const age = formatDistanceToNow(new Date(patient.birthdate), { addSuffix: false, locale: DATE_FNS_LOCALES[locale] })
   const latestAppointment = appointments?.[0]
 
   // Calculate vaccine compliance percentage
@@ -64,10 +69,10 @@ export default function ChildOverviewPage() {
       <div className="grid gap-4 sm:grid-cols-2">
         {/* Demographics */}
         <div className="rounded-xl border border-border/50 bg-card/50 p-5 space-y-3">
-          <h3 className="font-semibold text-sm uppercase tracking-wide text-muted-foreground">Patient Info</h3>
+          <h3 className="font-semibold text-sm uppercase tracking-wide text-muted-foreground">{t("overview.patientInfo")}</h3>
           <div className="space-y-2 text-sm">
-            <p><span className="text-muted-foreground">Age:</span> <span className="font-medium">{age}</span></p>
-            <p><span className="text-muted-foreground">Sex:</span> <span className="font-medium capitalize">{patient.sex || "Not specified"}</span></p>
+            <p><span className="text-muted-foreground">{t("overview.age")}</span> <span className="font-medium">{age}</span></p>
+            <p><span className="text-muted-foreground">{t("overview.sex")}</span> <span className="font-medium">{patient.sex ? t(`sex.${patient.sex}`) : t("overview.notSpecified")}</span></p>
             {patient.bloodtype && (
               <div className="flex items-center gap-2">
                 <Droplets className="h-4 w-4 text-red-500" />
@@ -81,14 +86,14 @@ export default function ChildOverviewPage() {
               </div>
             )}
             {patient.mothername && (
-              <p><span className="text-muted-foreground">Mother:</span> <span className="font-medium">{patient.mothername}</span></p>
+              <p><span className="text-muted-foreground">{t("overview.mother")}</span> <span className="font-medium">{patient.mothername}</span></p>
             )}
           </div>
         </div>
 
         {/* Doctor Info */}
         <div className="rounded-xl border border-border/50 bg-card/50 p-5 space-y-3">
-          <h3 className="font-semibold text-sm uppercase tracking-wide text-muted-foreground">Doctor</h3>
+          <h3 className="font-semibold text-sm uppercase tracking-wide text-muted-foreground">{t("overview.doctor")}</h3>
           {doctor ? (
             <div className="space-y-2 text-sm">
               <div className="flex items-center gap-2">
@@ -129,9 +134,9 @@ export default function ChildOverviewPage() {
       {latestAppointment && (latestAppointment.height || latestAppointment.weight) && (
         <div className="space-y-3">
           <h3 className="font-semibold text-sm uppercase tracking-wide text-muted-foreground">
-            Latest Vitals
+            {t("overview.latestVitals")}
             <span className="text-xs font-normal ml-2">
-              ({format(new Date(latestAppointment.startDate), "MMM d, yyyy")})
+              ({formatDate(latestAppointment.startDate, "PP")})
             </span>
           </h3>
           <VitalsSummary
@@ -153,13 +158,13 @@ export default function ChildOverviewPage() {
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="font-semibold text-sm uppercase tracking-wide text-muted-foreground">
-              Upcoming Appointments
+              {t("overview.upcomingVisits")}
             </h3>
             <Link
               href={`/portal/children/${patientId}/appointments` as any}
               className="text-sm text-primary hover:underline"
             >
-              View All
+              {t("overview.viewAll")}
             </Link>
           </div>
           <div className="space-y-2">
@@ -171,7 +176,7 @@ export default function ChildOverviewPage() {
                 <Calendar className="h-4 w-4 text-primary" />
                 <div className="flex-1">
                   <p className="text-sm font-medium">
-                    {format(new Date(apt.startDate), "EEEE, MMMM d, yyyy")}
+                    {formatDate(apt.startDate, "PPPP")}
                   </p>
                   {apt.motif && (
                     <p className="text-xs text-muted-foreground">{apt.motif}</p>
@@ -187,22 +192,22 @@ export default function ChildOverviewPage() {
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="font-semibold text-sm uppercase tracking-wide text-muted-foreground">
-            Vaccine Compliance
+            {t("vaccineProgress")}
           </h3>
           <Link
             href={`/portal/children/${patientId}/vaccines` as any}
             className="text-sm text-primary hover:underline"
           >
-            View Details
+            {t("overview.viewDetails")}
           </Link>
         </div>
         <div className="rounded-xl border border-border/50 bg-card/50 p-4">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
               <Syringe className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium">Overall Progress</span>
+              <span className="text-sm font-medium">{t("overview.overallProgress")}</span>
             </div>
-            <span className="text-sm font-semibold">{vaccinePercent}%</span>
+            <span className="text-sm font-semibold">{t("percent", { value: vaccinePercent })}</span>
           </div>
           <Progress value={vaccinePercent} className="h-2.5" />
         </div>

@@ -1,5 +1,6 @@
 'use client'
 import React, { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Label } from './ui/label'
@@ -37,6 +38,8 @@ interface EditServiceFormProps {
 }
 
 export function EditServiceForm({ className, service }: EditServiceFormProps) {
+  const t = useTranslations('billing.services')
+  const tCommon = useTranslations('common')
   const [open, setOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [formData, setFormData] = useState({
@@ -60,10 +63,13 @@ export function EditServiceForm({ className, service }: EditServiceFormProps) {
       })
 
       if (res.success) {
-        toast.success('Service updated successfully')
+        toast.success(t('updated'))
         setIsSubmitting(false)
         setOpen(false)
-      } 
+      } else {
+        toast.error(t('updateFailed'))
+        setIsSubmitting(false)
+      }
   }
 
   return (
@@ -71,38 +77,38 @@ export function EditServiceForm({ className, service }: EditServiceFormProps) {
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className={className}>
           <Pencil className="h-4 w-4 mr-2" /> 
-          Edit
+          {tCommon('edit')}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <form onSubmit={handleSubmit} className="space-y-4 mt-4">
           <div className="space-y-2">
-            <Label htmlFor="name">Service Name</Label>
+            <Label htmlFor="name">{t('name')}</Label>
             <Input
               id="name"
-              placeholder="e.g., General Exam"
+              placeholder={t('namePlaceholder')}
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               required
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="type">Type</Label>
+            <Label htmlFor="type">{t('type')}</Label>
             <Select
               value={formData.type}
               onValueChange={(value) => setFormData({ ...formData, type: value as 'clinical' | 'documentation' })}
             >
               <SelectTrigger id="type">
-                <SelectValue placeholder="Select type" />
+                <SelectValue placeholder={t('typePlaceholder')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="clinical">Clinical</SelectItem>
-                <SelectItem value="documentation">Documentation</SelectItem>
+                <SelectItem value="clinical">{t('clinical')}</SelectItem>
+                <SelectItem value="documentation">{t('documentation')}</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="price">Price</Label>
+            <Label htmlFor="price">{t('price')}</Label>
             <Input
               id="price"
               type="number"
@@ -115,13 +121,13 @@ export function EditServiceForm({ className, service }: EditServiceFormProps) {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="currency">Currency</Label>
+            <Label htmlFor="currency">{t('currency')}</Label>
             <Select
               value={formData.currency}
               onValueChange={(value) => setFormData({ ...formData, currency: value })}
             >
               <SelectTrigger id="currency">
-                <SelectValue placeholder="Select currency" />
+                <SelectValue placeholder={t('currencyPlaceholder')} />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="HTG">HTG (G)</SelectItem>
@@ -141,16 +147,16 @@ export function EditServiceForm({ className, service }: EditServiceFormProps) {
               onClick={() => setOpen(false)}
               disabled={isSubmitting}
             >
-              Cancel
+              {tCommon('cancel')}
             </Button>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Updating...
+                  {t('updating')}
                 </>
               ) : (
-                'Update Service'
+                t('update')
               )}
             </Button>
           </div>

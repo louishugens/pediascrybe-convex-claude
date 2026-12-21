@@ -6,11 +6,13 @@ import { format } from 'date-fns'
 import { useReactToPrint } from 'react-to-print';
 import Link from 'next/link';
 import PrintHead from './printHeader';
+import { useTranslations } from 'next-intl';
 
 
 
 const Print = ({appointment, doctor, patient, exams, backUrl}: {appointment: any, doctor: any, patient: any, exams: boolean, backUrl?: string}) => {
-  const string = exams ? "Tests" : "Prescriptions"
+  const t = useTranslations('print')
+  const string = exams ? t('document.testsFileName') : t('document.prescriptionsFileName')
   const componentRef = useRef(null);
   const handlePrint = useReactToPrint({
     contentRef: componentRef,
@@ -47,10 +49,10 @@ const Print = ({appointment, doctor, patient, exams, backUrl}: {appointment: any
         </div> */}
         <div className="py-4 grow">
           <div className="flex flex-col h-full ">
-            <p className='text-lg font-semibold text-center py-4 flex-none'>{exams ? "Laboratory Tests" : "Medical Prescription"}</p>
+            <p className='text-lg font-semibold text-center py-4 flex-none'>{exams ? t('document.testsTitle') : t('document.prescriptionTitle')}</p>
             <div className="flex flex-row justify-between flex-none">
-              <p className="font-bold"><span className='font-light'>Patient: </span>{`${patient.firstname} ${patient.lastname}`}</p>
-              <p className="font-semibold"><span className='font-light'>Date: </span>{format(appointment.startDate, 'yyy-MM-dd')}</p>
+              <p className="font-bold">{t.rich('document.patient', { name: `${patient.firstname} ${patient.lastname}`, light: (chunks) => <span className='font-light'>{chunks}</span> })}</p>
+              <p className="font-semibold">{t.rich('document.date', { date: format(appointment.startDate, 'yyy-MM-dd'), light: (chunks) => <span className='font-light'>{chunks}</span> })}</p>
             </div>
             <div className="grow">
               <div className="my-8">
@@ -80,7 +82,7 @@ const Print = ({appointment, doctor, patient, exams, backUrl}: {appointment: any
         </div>
         <div className="flex flex-row-reverse">
           <div className="flex flex-row w-2/5">
-            <p>Signature:</p>
+            <p>{t('document.signature')}</p>
             <div className=" flex-1 h-px ml-1 mt-4 bg-black"></div>
           </div>
         </div>
@@ -104,9 +106,9 @@ const Print = ({appointment, doctor, patient, exams, backUrl}: {appointment: any
         </div> */}
       </div>
       <div className="flex flex-row justify-between pb-2 mt-6">
-        <button onClick={() => handlePrint()} className="shadow bg-primary rounded-full py-2 px-4 text-primary-foreground text-sm">Print this out!</button>
+        <button onClick={() => handlePrint()} className="shadow bg-primary rounded-full py-2 px-4 text-primary-foreground text-sm">{t('actions.print')}</button>
         <Link href={(backUrl || `/user/patients/${patient._id}/${appointment._id}`) as any} className="px-4 py-2 rounded-full bg-muted text-primary text-sm">
-          Leave
+          {t('actions.leave')}
         </Link>
       </div>
     </div> 

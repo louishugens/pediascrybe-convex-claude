@@ -1,5 +1,6 @@
 import Print from "@/components/printAppointment";
 import { Suspense, ViewTransition } from "react";
+import { getTranslations } from "next-intl/server";
 import PrintAppointmentSkeleton from "@/components/skeletons/print-appointment-skeleton";
 import { getCurrentDoctor } from "@/lib/convex-data";
 import { fetchAuthQuery } from "@/lib/auth-server";
@@ -27,7 +28,8 @@ async function PrintContainer({ params }: { params: Params }) {
   const doctor = await getCurrentDoctor();
 
   if (!doctor) {
-    return <div>Doctor not found</div>;
+    const t = await getTranslations("appointments.edit");
+    return <div>{t("doctorNotFound")}</div>;
   }
 
   const [appointment, patient] = await Promise.all([

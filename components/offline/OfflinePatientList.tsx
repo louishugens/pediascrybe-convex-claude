@@ -1,7 +1,10 @@
 'use client'
 
+import { useTranslations } from "next-intl"
+import { useLocaleFormat } from "@/hooks/use-locale-format"
 import { useEffect, useState, useMemo } from 'react'
 import { formatDistanceToNow } from 'date-fns'
+import { DATE_FNS_LOCALES } from '@/lib/i18n/format'
 import Link from 'next/link'
 import { WifiOff } from 'lucide-react'
 import { offlineDb } from '@/lib/offline/db'
@@ -13,6 +16,9 @@ interface OfflinePatientListProps {
 }
 
 export function OfflinePatientList({ onNavigate }: OfflinePatientListProps) {
+  const t = useTranslations("offline")
+  const tCommon = useTranslations("common")
+  const { locale } = useLocaleFormat()
   const [patients, setPatients] = useState<CachedPatient[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
@@ -46,27 +52,27 @@ export function OfflinePatientList({ onNavigate }: OfflinePatientListProps) {
       {/* Header — matches online patients/page.tsx */}
       <div className="flex flex-row w-full justify-between">
         <p className="font-bold text-foreground">
-          <span className="text-primary">Patient list</span>
+          <span className="text-primary">{t("patientList.title")}</span>
         </p>
         <Link
           href="/user/add-patient"
           className="self-end px-4 py-2 bg-primary text-primary-foreground rounded-full text-sm hover:bg-primary/80 transition-colors"
         >
-          Add Patient
+          {t("patientList.addPatient")}
         </Link>
       </div>
 
       {/* Offline indicator */}
       <div className="flex items-center gap-2 mt-2 text-xs text-amber-600">
         <WifiOff className="h-3 w-3" />
-        <span>Showing cached patients (offline)</span>
+        <span>{t("patientList.showingCached")}</span>
       </div>
 
       {/* Search — matches online layout */}
       <div className="flex w-full justify-center">
         <input
           type="text"
-          placeholder="Search patients..."
+          placeholder={t("patientList.searchPlaceholder")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="w-full max-w-md mt-4 px-4 py-2 rounded-full border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
@@ -78,7 +84,7 @@ export function OfflinePatientList({ onNavigate }: OfflinePatientListProps) {
       ) : filtered.length === 0 ? (
         <div className="flex flex-col items-start justify-center mt-4">
           <p className="text-sm text-slate-500 italic">
-            {search ? 'No matching patients' : 'No patients found'}
+            {search ? t("patientList.noMatch") : t("patientList.empty")}
           </p>
         </div>
       ) : (
@@ -92,10 +98,12 @@ export function OfflinePatientList({ onNavigate }: OfflinePatientListProps) {
                 {patient.firstname} {patient.lastname}
               </p>
               <p className="text-sm font-light text-slate-900 mt-2 mb-4">
-                <span className="font-medium">
-                  {formatDistanceToNow(new Date(patient.birthdate))}
-                </span>{' '}
-                old
+                {t.rich('patientList.age', {
+                  age: formatDistanceToNow(new Date(patient.birthdate), {
+                    locale: DATE_FNS_LOCALES[locale],
+                  }),
+                  strong: (chunks) => <span className="font-medium">{chunks}</span>,
+                })}
               </p>
               <div className="flex flex-row justify-between mt-6">
                 {/* Using <Link> so clicks are intercepted by OfflineContentGuard */}
@@ -103,13 +111,13 @@ export function OfflinePatientList({ onNavigate }: OfflinePatientListProps) {
                   href={`/user/patients/${patient._id}`}
                   className="py-2 px-4 rounded-full bg-muted text-primary text-xs font-medium"
                 >
-                  View
+                  {tCommon("view")}
                 </Link>
                 <Link
                   href={`/user/patients/${patient._id}/add-record`}
                   className="py-2 px-4 rounded-full bg-primary text-xs text-white font-medium"
                 >
-                  Add Record
+                  {t("patientList.addRecord")}
                 </Link>
               </div>
             </div>

@@ -6,12 +6,15 @@ import { useState, useMemo } from 'react'
 import { Button } from '@/components/ui/button'
 import { formatCurrency } from '@/utils/currency'
 import { TrendingUp } from 'lucide-react'
+import { useLocale, useTranslations } from 'next-intl'
 
 interface DailyRevenueChartProps {
   data: Array<{ date: string; revenue: number; currency: string }>
 }
 
 export function DailyRevenueChart({ data }: DailyRevenueChartProps) {
+  const t = useTranslations('dashboard.charts')
+  const locale = useLocale()
   const [yearToDate, setYearToDate] = useState(true)
 
   // Ensure data is a valid array
@@ -49,7 +52,7 @@ export function DailyRevenueChart({ data }: DailyRevenueChartProps) {
   // Format date for display
   const formattedData = filteredData.map(item => ({
     ...item,
-    dateFormatted: new Date(item.date).toLocaleDateString('en-US', { 
+    dateFormatted: new Date(item.date).toLocaleDateString(locale, { 
       month: 'short', 
       day: 'numeric' 
     })
@@ -66,8 +69,8 @@ export function DailyRevenueChart({ data }: DailyRevenueChartProps) {
       <CardHeader>
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle className="text-sm font-bold">Daily Revenue</CardTitle>
-            <CardDescription>Revenue trends over time</CardDescription>
+            <CardTitle className="text-sm font-bold">{t('revenueTitle')}</CardTitle>
+            <CardDescription>{t('revenueDescription')}</CardDescription>
           </div>
           {safeData.length > 0 && (
             <div className="flex gap-2">
@@ -76,14 +79,14 @@ export function DailyRevenueChart({ data }: DailyRevenueChartProps) {
                 size="sm"
                 onClick={() => setYearToDate(true)}
               >
-                YTD
+                {t('yearToDate')}
               </Button>
               <Button
                 variant={!yearToDate ? "default" : "outline"}
                 size="sm"
                 onClick={() => setYearToDate(false)}
               >
-                All Time
+                {t('allTime')}
               </Button>
             </div>
           )}
@@ -106,7 +109,7 @@ export function DailyRevenueChart({ data }: DailyRevenueChartProps) {
               />
               <Tooltip 
                 formatter={(value: number) => formatCurrencyValue(value)}
-                labelFormatter={(label) => `Date: ${label}`}
+                labelFormatter={(label) => t('tooltipDate', { date: String(label) })}
                 contentStyle={{
                   backgroundColor: 'hsl(var(--card))',
                   border: '1px solid hsl(var(--border))',
@@ -116,6 +119,7 @@ export function DailyRevenueChart({ data }: DailyRevenueChartProps) {
               <Line 
                 type="monotone" 
                 dataKey="revenue" 
+                name={t('revenueSeries')}
                 stroke="hsl(var(--primary))" 
                 strokeWidth={2}
                 dot={{ r: 3 }}
@@ -126,18 +130,18 @@ export function DailyRevenueChart({ data }: DailyRevenueChartProps) {
         ) : (
           <div className="h-[300px] flex flex-col items-center justify-center text-muted-foreground">
             <TrendingUp className="h-12 w-12 mb-4 opacity-50" />
-            <p className="text-sm font-medium">No revenue data available</p>
+            <p className="text-sm font-medium">{t('revenueEmptyTitle')}</p>
             <p className="text-xs mt-1">
               {yearToDate 
-                ? 'No appointments with costs recorded this year' 
-                : 'Start recording appointment costs to see revenue trends'}
+                ? t('revenueEmptyYear') 
+                : t('revenueEmptyAllTime')}
             </p>
           </div>
         )}
       </CardContent>
       <CardFooter>
         <p className="text-xs text-muted-foreground italic">
-          {yearToDate ? 'Year-to-date revenue by day' : 'All-time revenue by day'}
+          {yearToDate ? t('revenueFooterYear') : t('revenueFooterAllTime')}
         </p>
       </CardFooter>
     </Card>

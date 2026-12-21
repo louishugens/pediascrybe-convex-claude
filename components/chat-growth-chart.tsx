@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useMemo, useCallback, memo } from 'react'
+import { useTranslations } from "next-intl"
 
 // Simple cache for reference data to avoid repeated API calls
 const referenceDataCache = new Map<string, any>()
@@ -34,19 +35,28 @@ interface GrowthChartData {
   dataPoints: number
 }
 
+// Known failures are stored as message keys and translated at render, so the
+// fetch effect does not depend on the active locale.
+type ChartError =
+  | { key: 'unknownType' | 'referenceFailed' | 'unknownError' }
+  | { message: string }
+
 interface ChatGrowthChartProps {
   data: GrowthChartData
 }
 
 function ChatGrowthChartInner({ data }: ChatGrowthChartProps) {
+  const t = useTranslations("scrybegpt.growthChart")
   const [chartData, setChartData] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<ChartError | null>(null)
 
   // Move all hook calls to the top, before any conditional returns
   const measureType = data.chartType.startsWith('wfl') ? 'length' : 'age'
   const xUnit = data.chartType === 'hfa5To19' || data.chartType === 'bfa5To19' ? 'months' : 
                data.chartType.startsWith('wfl') ? 'cm' : 'days'
+  // xUnit drives the logic above and below; only its label is translated.
+  const xUnitLabel = t(`units.${xUnit}`)
 
   // Create a stable reference for chart data to prevent unnecessary re-renders
   const memoizedChartData = useMemo(() => {
@@ -55,30 +65,30 @@ function ChatGrowthChartInner({ data }: ChatGrowthChartProps) {
 
   const chartConfig = useMemo(() => ({
     "3rd": {
-      label: "3rd percentile",
+      label: t("percentiles.p3"),
       color: "#ef4444",
     },
     "15th": {
-      label: "15th percentile",
+      label: t("percentiles.p15"),
       color: "#f97316",
     },
     "50th": {
-      label: "50th percentile",
+      label: t("percentiles.p50"),
       color: "#22c55e",
     },
     "85th": {
-      label: "85th percentile",
+      label: t("percentiles.p85"),
       color: "#ec4899",
     },
     "97th": {
-      label: "97th percentile",
+      label: t("percentiles.p97"),
       color: "#a855f7",
     },
     [data.patientLabel]: {
       label: data.patientLabel,
       color: "var(--primary)",
     },
-  }) satisfies ChartConfig, [data.patientLabel])
+  }) satisfies ChartConfig, [data.patientLabel, t])
 
   // Memoize tooltip formatter to prevent recreation on every render
   const tooltipFormatter = useCallback((value: any, name: string) => {
@@ -109,28 +119,28 @@ function ChatGrowthChartInner({ data }: ChatGrowthChartProps) {
       
       let ageFormatted = '';
       let displayValue = truncatedXValue;
-      let displayUnit = xUnit;
+      let displayUnit = xUnitLabel;
       
       if (measureType === 'age' && typeof xValue === 'number') {
         if (data.chartType === 'hfa5To19' || data.chartType === 'bfa5To19') {
           const ageInMonths = xValue + 60;
           displayValue = ageInMonths;
-          displayUnit = 'months';
+          displayUnit = t('units.months');
           const years = Math.floor(ageInMonths / 12);
           const months = ageInMonths % 12;
-          ageFormatted = years > 0 ? ` (${years}y ${months}m)` : ` (${months}m)`;
+          ageFormatted = years > 0 ? ` (${t("ageYearsMonths", { years, months })})` : ` (${t("ageMonths", { months })})`;
         } else if (xUnit === 'days') {
           const years = Math.floor(xValue / 365);
           const months = Math.floor((xValue % 365) / 30);
           if (years > 0) {
-            ageFormatted = ` (${years}y ${months}m)`;
+            ageFormatted = ` (${t("ageYearsMonths", { years, months })})`;
           } else if (months > 0) {
-            ageFormatted = ` (${months}m)`;
+            ageFormatted = ` (${t("ageMonths", { months })})`;
           }
         }
       }
       
-      const labelText = measureType === 'length' ? 'Length' : 'Age';
+      const labelText = measureType === 'length' ? t('length') : t('age');
       
       return (
         <div className="mb-3 text-sm font-medium">
@@ -140,7 +150,7 @@ function ChatGrowthChartInner({ data }: ChatGrowthChartProps) {
       );
     }
     return null;
-  }, [measureType, xUnit, data.chartType])
+  }, [measureType, xUnit, xUnitLabel, data.chartType, t])
 
   useEffect(() => {
     let isCancelled = false;
@@ -164,7 +174,8 @@ function ChatGrowthChartInner({ data }: ChatGrowthChartProps) {
 
         const chartId = chartIds[data.chartType as keyof typeof chartIds]
         if (!chartId) {
-          throw new Error(`Unknown chart type: ${data.chartType}`)
+          setError({ key: 'unknownType' })
+          return
         }
 
         // Check cache first to avoid repeated API calls
@@ -174,7 +185,8 @@ function ChatGrowthChartInner({ data }: ChatGrowthChartProps) {
           // Fetch reference data from API endpoint
           const response = await fetch(`/api/charts/reference?chartId=${chartId}`)
           if (!response.ok) {
-            throw new Error('Failed to fetch reference data')
+            if (!isCancelled) setError({ key: 'referenceFailed' })
+            return
           }
 
           referenceData = await response.json()
@@ -241,7 +253,7 @@ function ChatGrowthChartInner({ data }: ChatGrowthChartProps) {
         }
       } catch (err) {
         if (!isCancelled) {
-          setError(err instanceof Error ? err.message : 'Unknown error')
+          setError(err instanceof Error ? { message: err.message } : { key: 'unknownError' })
         }
       } finally {
         if (!isCancelled) {
@@ -265,18 +277,21 @@ function ChatGrowthChartInner({ data }: ChatGrowthChartProps) {
       <Card className="w-full max-w-4xl mx-auto">
         <CardContent className="flex items-center justify-center py-8">
           <Loader2 className="h-6 w-6 animate-spin mr-2" />
-          <span>Loading growth chart...</span>
+          <span>{t("loading")}</span>
         </CardContent>
       </Card>
     )
   }
 
   if (error) {
+    const errorText = 'key' in error
+      ? t(error.key, { chartType: data.chartType })
+      : error.message
     return (
       <Card className="w-full max-w-4xl mx-auto">
         <CardContent className="py-8">
           <div className="text-center text-red-600">
-            <p>Error loading chart: {error}</p>
+            <p>{t("loadError", { error: errorText })}</p>
           </div>
         </CardContent>
       </Card>
@@ -292,7 +307,7 @@ function ChatGrowthChartInner({ data }: ChatGrowthChartProps) {
           {data.title}
         </CardTitle>
         <p className="text-sm text-muted-foreground text-center">
-          {data.dataPoints} data points available
+          {t("dataPoints", { count: data.dataPoints })}
         </p>
       </CardHeader>
       <CardContent>
@@ -304,23 +319,23 @@ function ChatGrowthChartInner({ data }: ChatGrowthChartProps) {
           </div>
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 rounded" style={{ backgroundColor: '#ef4444' }}></div>
-            <span>3rd percentile</span>
+            <span>{t("percentiles.p3")}</span>
           </div>
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 rounded" style={{ backgroundColor: '#f97316' }}></div>
-            <span>15th percentile</span>
+            <span>{t("percentiles.p15")}</span>
           </div>
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 rounded" style={{ backgroundColor: '#22c55e' }}></div>
-            <span>50th percentile</span>
+            <span>{t("percentiles.p50")}</span>
           </div>
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 rounded" style={{ backgroundColor: '#ec4899' }}></div>
-            <span>85th percentile</span>
+            <span>{t("percentiles.p85")}</span>
           </div>
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 rounded" style={{ backgroundColor: '#a855f7' }}></div>
-            <span>97th percentile</span>
+            <span>{t("percentiles.p97")}</span>
           </div>
         </div>
         <ChartContainer config={chartConfig} className="h-100 w-full">
@@ -346,7 +361,7 @@ function ChatGrowthChartInner({ data }: ChatGrowthChartProps) {
                   }
                   return value.toString();
                 }}
-                label={{ value: `${data.xLabel} (${xUnit})`, position: "insideBottom", offset: -5, fontSize: 12, fontWeight: "bold"}}
+                label={{ value: `${data.xLabel} (${xUnitLabel})`, position: "insideBottom", offset: -5, fontSize: 12, fontWeight: "bold"}}
                 height={50}
               />
               <YAxis 

@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server"
 import Link from 'next/link'
 import {
   Accordion,
@@ -12,7 +13,6 @@ import { Info, Pencil, X } from 'lucide-react';
 import { DeleteVaccinComponent } from '@/components/deleteVaccinComponent';
 import { DeleteServiceComponent } from '@/components/deleteServiceComponent';
 import { AddServiceForm } from '@/components/addServiceForm';
-import { numberToOrdinal } from '@/lib/utils';
 import { redirect } from 'next/navigation';
 import { EditServiceForm } from '@/components/editServiceForm';
 import { Suspense, ViewTransition } from 'react';
@@ -36,6 +36,7 @@ const ProfilePage = async () => {
 export default ProfilePage
 
 async function ProfilePageContainer() {
+  const t = await getTranslations("profile")
   const doctor = await getCurrentDoctor();
   
   if (!doctor) {
@@ -52,16 +53,21 @@ async function ProfilePageContainer() {
     <div className='flex flex-col w-full'>
       <div className="w-full h-auto shadow-md rounded-lg p-4 bg-slate-50 ">
         <div className="flex flex-row w-full justify-between">
-          <p className=' font-light text-slate-900'>Dr <span className=' font-bold '>{doctor.firstname} {doctor.lastname}</span></p>
+          <p className=' font-light text-slate-900'>
+            {t.rich("page.doctorName", {
+              name: `${doctor.firstname} ${doctor.lastname}`,
+              strong: (chunks) => <span className=' font-bold '>{chunks}</span>,
+            })}
+          </p>
           <Link
             className='self-end px-4 py-2 bg-primary text-white rounded-full text-sm'
-            href={`/user/edit-profile`}>Edit Profile</Link>
+            href={`/user/edit-profile`}>{t("page.editProfile")}</Link>
         </div>
         <div className="grid grid-cols-3 gap-4 mt-4">
-          <p className="text-sm font-semibold">Email: <span className="font-normal">{doctor.email}</span></p>
-          <p className="text-sm font-semibold">Phone: <span className="font-normal">{doctor.phone}</span></p>
-          <p className="text-sm font-semibold">Specialty: <span className="font-normal">{doctor.spec}</span></p>
-          <p className="text-sm font-semibold col-span-2">Address: <span className="font-normal">{doctor.address}</span></p>
+          <p className="text-sm font-semibold">{t("page.email")} <span className="font-normal">{doctor.email}</span></p>
+          <p className="text-sm font-semibold">{t("page.phone")} <span className="font-normal">{doctor.phone}</span></p>
+          <p className="text-sm font-semibold">{t("page.specialty")} <span className="font-normal">{doctor.spec}</span></p>
+          <p className="text-sm font-semibold col-span-2">{t("page.address")} <span className="font-normal">{doctor.address}</span></p>
         </div>
       </div>
       
@@ -70,11 +76,11 @@ async function ProfilePageContainer() {
       
       <div className="w-full h-auto shadow-md rounded-lg p-4 bg-slate-50 mt-4">
         <div className="flex flex-row items-center justify-between mb-4">
-          <p className="text-sm font-semibold">Tracked Vaccines</p>
+          <p className="text-sm font-semibold">{t("page.trackedVaccines")}</p>
           {trackedVaccines && trackedVaccines.length > 0 ? (
-            <SubscriptionLink feature="vaccination_management" featureDisplayName="Vaccination Management" href="/user/profile/add-vaccines" className="text-sm font-semibold text-white bg-primary rounded-full px-4 py-2">Update Vaccines</SubscriptionLink>
+            <SubscriptionLink feature="vaccination_management" featureDisplayName="Vaccination Management" href="/user/profile/add-vaccines" className="text-sm font-semibold text-white bg-primary rounded-full px-4 py-2">{t("page.updateVaccines")}</SubscriptionLink>
           ) : (
-            <SubscriptionLink feature="vaccination_management" featureDisplayName="Vaccination Management" href="/user/profile/add-vaccines" className="text-sm font-semibold text-white bg-primary rounded-full px-4 py-2">Add Vaccines</SubscriptionLink>
+            <SubscriptionLink feature="vaccination_management" featureDisplayName="Vaccination Management" href="/user/profile/add-vaccines" className="text-sm font-semibold text-white bg-primary rounded-full px-4 py-2">{t("page.addVaccines")}</SubscriptionLink>
           )}
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -91,12 +97,12 @@ async function ProfilePageContainer() {
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0" align="start" side="top">
                     <div className="pl-4 py-2">
-                      <p className="text-sm font-semibold">Doses:</p>
+                      <p className="text-sm font-semibold">{t("page.doses")}</p>
                       {vaccine.doses?.map((dose: any) => (
                         <div key={dose._id} className="py-2">
-                          {dose?.doseCount && <p className="text-sm">Dose count: <span className="font-semibold">{numberToOrdinal(dose.doseCount)}</span></p>}
-                          <p className="text-sm">Dose type: {dose.doseType.charAt(0).toUpperCase() + dose.doseType.slice(1)}</p>
-                          {dose?.maxAge !== null && <p className="text-sm">Max age: {dose.maxAge == 0 ? `At birth` : `${dose.maxAge} months`}</p>}
+                          {dose?.doseCount && <p className="text-sm">{t.rich("page.doseCount", { count: dose.doseCount, strong: (chunks) => <span className="font-semibold">{chunks}</span> })}</p>}
+                          <p className="text-sm">{t("page.doseType", { type: t(`page.doseTypes.${dose.doseType as "regular" | "annual" | "booster" | "unique"}`) })}</p>
+                          {dose?.maxAge != null && <p className="text-sm">{t("page.maxAge", { count: dose.maxAge })}</p>}
                         </div>
                       ))}
                     </div>
@@ -109,7 +115,7 @@ async function ProfilePageContainer() {
       </div>
       <div className="w-full h-auto shadow-md rounded-lg p-4 bg-slate-50 mt-4">
         <div className="flex flex-row items-center justify-between mb-4">
-          <p className="text-sm font-semibold">Services</p>
+          <p className="text-sm font-semibold">{t("page.services")}</p>
           <AddServiceForm className="text-sm font-semibold text-white bg-primary rounded-full px-4 py-2" />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -132,7 +138,7 @@ async function ProfilePageContainer() {
               </Card>
             ))
           ) : (
-            <p className="text-sm text-slate-500 col-span-full">No services added yet.</p>
+            <p className="text-sm text-slate-500 col-span-full">{t("page.noServices")}</p>
           )}
         </div>
       </div>

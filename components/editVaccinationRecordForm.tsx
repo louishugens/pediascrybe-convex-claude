@@ -4,10 +4,11 @@ import { Form, FormField, FormItem, FormLabel, FormMessage, FormControl } from '
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { CalendarIcon } from 'lucide-react'
-import { format } from 'date-fns'
+import { useTranslations } from 'next-intl'
+import { useLocaleFormat } from '@/hooks/use-locale-format'
+import { useDoseLabels } from '@/components/patient/use-dose-labels'
 import { useForm } from 'react-hook-form'
 import { cn } from '@/lib/utils'
-import { numberToOrdinal } from '@/lib/utils'
 import { BeatLoader } from 'react-spinners'
 import { Textarea } from '@/components/ui/textarea'
 import { Input } from '@/components/ui/input'
@@ -20,6 +21,10 @@ import { toast } from 'sonner'
 
 export default function EditVaccinationRecordForm({ vaccinationRecord }: { vaccinationRecord: Doc<"vaccinationRecords"> & { vaccin: Doc<"vaccins"> | null, dose: Doc<"doses"> | null } }) {
 
+  const t = useTranslations('vaccines.form')
+  const tRecords = useTranslations('vaccines.records')
+  const { formatDate } = useLocaleFormat()
+  const { typeLabel, ordinal } = useDoseLabels()
   const router = useRouter()
 
   const formSchema = z.object({
@@ -61,10 +66,10 @@ export default function EditVaccinationRecordForm({ vaccinationRecord }: { vacci
     })
     console.log('res', res)
     if (res?.success) {
-      toast.success('Vaccination record updated successfully')
+      toast.success(t('updated'))
       router.push(`/user/patients/${vaccinationRecord.patientId}/vaccines`)
     } else {
-      toast.error(res?.error || 'An unexpected error occurred while updating the vaccination record.')
+      toast.error(t('updateFailed'))
     }
   }
 
@@ -77,7 +82,7 @@ export default function EditVaccinationRecordForm({ vaccinationRecord }: { vacci
             name="date"
             render={({ field }) => (
               <FormItem className="flex flex-col">
-                <FormLabel>Date Administered</FormLabel>
+                <FormLabel>{tRecords('dateAdministered')}</FormLabel>
                 <Popover>
                   <PopoverTrigger asChild>
                     <FormControl>
@@ -89,9 +94,9 @@ export default function EditVaccinationRecordForm({ vaccinationRecord }: { vacci
                         )}
                       >
                         {field.value ? (
-                          format(field.value, "PPP")
+                          formatDate(field.value, 'PPP')
                         ) : (
-                          <span>Pick a date</span>
+                          <span>{t('pickDate')}</span>
                         )}
                         <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                       </Button>
@@ -118,7 +123,7 @@ export default function EditVaccinationRecordForm({ vaccinationRecord }: { vacci
             name="lotNumber"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Lot Number</FormLabel>
+                <FormLabel>{tRecords('lotNumber')}</FormLabel>
                 <FormControl>
                   <Input {...field} />
                 </FormControl>
@@ -131,7 +136,7 @@ export default function EditVaccinationRecordForm({ vaccinationRecord }: { vacci
             name="manufacturer"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Manufacturer</FormLabel>
+                <FormLabel>{tRecords('manufacturer')}</FormLabel>
                 <FormControl>
                   <Input {...field} />
                 </FormControl>
@@ -144,7 +149,7 @@ export default function EditVaccinationRecordForm({ vaccinationRecord }: { vacci
             name="dosage"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Vaccine Dosage</FormLabel>
+                <FormLabel>{t('dosage')}</FormLabel>
                 <FormControl>
                   <Input {...field} />
                 </FormControl>
@@ -157,7 +162,7 @@ export default function EditVaccinationRecordForm({ vaccinationRecord }: { vacci
             name="route"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Vaccine Administration Route</FormLabel>
+                <FormLabel>{t('route')}</FormLabel>
                 <FormControl>
                   <Input {...field} />
                 </FormControl>
@@ -170,7 +175,7 @@ export default function EditVaccinationRecordForm({ vaccinationRecord }: { vacci
             name="site"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Vaccine Administration Site</FormLabel>
+                <FormLabel>{t('site')}</FormLabel>
                 <FormControl>
                   <Input {...field} />
                 </FormControl>
@@ -183,7 +188,7 @@ export default function EditVaccinationRecordForm({ vaccinationRecord }: { vacci
             name="expiration"
             render={({ field }) => (
               <FormItem className="flex flex-col">
-                <FormLabel>Vaccine Expiration Date</FormLabel>
+                <FormLabel>{tRecords('expirationDate')}</FormLabel>
                 <Popover>
                   <PopoverTrigger asChild>
                     <FormControl>
@@ -195,9 +200,9 @@ export default function EditVaccinationRecordForm({ vaccinationRecord }: { vacci
                         )}
                       >
                         {field.value ? (
-                          format(field.value, "PPP")
+                          formatDate(field.value, 'PPP')
                         ) : (
-                          <span>Pick a date</span>
+                          <span>{t('pickDate')}</span>
                         )}
                         <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                       </Button>
@@ -224,15 +229,15 @@ export default function EditVaccinationRecordForm({ vaccinationRecord }: { vacci
 
           {vaccinationRecord.dose && (
             <div className='flex flex-col gap-2'>
-              <p className='text-sm font-medium'>Dose Type </p>
-              <p className='text-sm'>{vaccinationRecord.dose.doseType.charAt(0).toUpperCase() + vaccinationRecord.dose.doseType.slice(1)}</p>
+              <p className='text-sm font-medium'>{tRecords('doseType')}</p>
+              <p className='text-sm'>{typeLabel(vaccinationRecord.dose.doseType)}</p>
             </div>
           )}
 
           { 
             vaccinationRecord.dose?.doseCount && <div className='flex flex-col gap-2'>
-              <p className='text-sm font-medium'>Dose Count </p>
-              <p className='text-sm'>{numberToOrdinal(vaccinationRecord.dose.doseCount)}</p>
+              <p className='text-sm font-medium'>{tRecords('doseCount')}</p>
+              <p className='text-sm'>{ordinal(vaccinationRecord.dose.doseCount)}</p>
             </div>
           }
 
@@ -241,7 +246,7 @@ export default function EditVaccinationRecordForm({ vaccinationRecord }: { vacci
             name="notes"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Notes</FormLabel>
+                <FormLabel>{t('notes')}</FormLabel>
                 <FormControl>
                   <Textarea 
                     {...field} 
@@ -254,7 +259,7 @@ export default function EditVaccinationRecordForm({ vaccinationRecord }: { vacci
             )}
           />
 
-          <Button type="submit" disabled={form.formState.isSubmitting}> {form.formState.isSubmitting ? <BeatLoader size={10} /> : 'Update Vaccination Record'}</Button>
+          <Button type="submit" disabled={form.formState.isSubmitting}> {form.formState.isSubmitting ? <BeatLoader size={10} /> : t('updateRecord')}</Button>
         </form>
       </Form>
     </div>

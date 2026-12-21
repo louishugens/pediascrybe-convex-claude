@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from "next-intl"
 import { useEffect, useState } from 'react'
 import { offlineDb } from '@/lib/offline/db'
 import EditAppointment from '@/components/edit-appointment'
@@ -15,6 +16,7 @@ export function OfflineEditAppointment({
   patientId,
   appointmentId,
 }: OfflineEditAppointmentProps) {
+  const t = useTranslations("offline")
   const [appointment, setAppointment] = useState<CachedAppointment | null>(null)
   const [patient, setPatient] = useState<CachedPatient | null>(null)
   const [services, setServices] = useState<CachedService[]>([])
@@ -51,7 +53,7 @@ export function OfflineEditAppointment({
   if (!appointment || !patient) {
     return (
       <div className="text-center py-12 text-muted-foreground">
-        <p>Required data not found in offline cache.</p>
+        <p>{t("notFound.requiredData")}</p>
       </div>
     )
   }

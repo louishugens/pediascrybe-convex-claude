@@ -1,1 +1,129 @@
-{}
+{
+  "offline": "Offline",
+  "offlineCached": "Offline, cached data",
+  "offlineReadOnly": "Offline, read only",
+  "offlineSyncLater": "Offline, changes will sync later",
+  "sex": {
+    "male": "Male",
+    "female": "Female"
+  },
+  "banner": {
+    "offline": "{count, plural, =0 {You’re offline} one {You’re offline. # change saved locally} other {You’re offline. # changes saved locally}}",
+    "dismiss": "Dismiss",
+    "syncing": "Syncing changes...",
+    "syncErrors": "{count, plural, one {# sync error} other {# sync errors}}",
+    "conflicts": "{count, plural, one {# conflict} other {# conflicts}}",
+    "pending": "{count, plural, one {# change waiting to sync} other {# changes waiting to sync}}",
+    "syncNow": "Sync now",
+    "backOnline": "Back online"
+  },
+  "notFound": {
+    "patient": "Patient not found in offline cache.",
+    "profile": "Profile not found in offline cache.",
+    "record": "Appointment not found in offline cache.",
+    "requiredData": "Required data not found in offline cache.",
+    "patientOrDoctor": "Patient or doctor not found in offline cache."
+  },
+  "record": {
+    "title": "Record of <strong>{date}</strong>",
+    "serviceType": "Service Type:",
+    "cost": "Cost:",
+    "sao2": "SaO2:",
+    "respiratory": "Respiratory Rate:",
+    "systolic": "Systolic Blood Pressure:",
+    "diastolic": "Diastolic Blood Pressure:",
+    "height": "Height:",
+    "weight": "Weight:",
+    "head": "Head Circumference:",
+    "arm": "Arm Circumference:",
+    "thorax": "Thoracic Circumference:",
+    "temperature": "Temperature:",
+    "pulse": "Pulse:",
+    "motif": "Signs and Symptoms",
+    "findings": "Diagnostic",
+    "otherRemarks": "Other remarks",
+    "internalNotes": "Internal Notes",
+    "private": "Private",
+    "prescription": "Prescription",
+    "labExams": "Lab exams",
+    "recommendations": "Recommendations",
+    "addOrEdit": "Add or edit",
+    "uploadedFiles": "Uploaded files",
+    "noFiles": "No files uploaded yet"
+  },
+  "toast": {
+    "patientUpdated": "Patient updated offline. Will sync when back online.",
+    "patientSaveFailed": "Failed to save patient offline."
+  },
+  "fallback": {
+    "title": "Page not available offline",
+    "description": "This page requires an internet connection. You can still access your dashboard, patients, and profile with cached data.",
+    "patients": "Patients",
+    "profile": "Profile"
+  },
+  "dashboard": {
+    "todayRevenue": "Today’s Revenue",
+    "todayRevenueFooter": "Revenue from today’s appointments",
+    "monthRevenue": "This Month’s Revenue",
+    "monthRevenueFooter": "Revenue from this month’s appointments",
+    "todayPatients": "Today’s Patients",
+    "todayPatientsFooter": "Unique patients seen today",
+    "totalPatients": "Total Patients",
+    "totalPatientsFooter": "Patients registered from start of service",
+    "totalRecords": "Total Records",
+    "totalRecordsFooter": "Records from start of service",
+    "recentRecords": "Recent Records",
+    "recentRecordsFooter": "Records in the last 30 days",
+    "dailyRevenue": "Daily Revenue",
+    "dailyRevenueDescription": "Revenue per day from cached records",
+    "ageDistribution": "Age Distribution",
+    "ageDistributionDescription": "Distribution of patients by age groups",
+    "ageDistributionFooter": "Age distribution among all the patients",
+    "genderDistribution": "Gender Distribution",
+    "genderDistributionDescription": "Distribution of patients by gender",
+    "genderDistributionFooter": "Gender distribution among all the patients",
+    "recentAppointments": "Recent Appointments",
+    "noAppointments": "No cached appointments.",
+    "recentPatients": "Recent Patients",
+    "noPatients": "No recent patients cached.",
+    "welcome": "Welcome to your dashboard",
+    "greeting": "Hello",
+    "greetingDoctor": "Hello <strong>Dr. {name}</strong>",
+    "unknownPatient": "Unknown patient",
+    "registeredOn": "Registered {date}"
+  },
+  "patientList": {
+    "title": "Patient list",
+    "addPatient": "Add Patient",
+    "showingCached": "Showing cached patients (offline)",
+    "searchPlaceholder": "Search patients...",
+    "noMatch": "No matching patients",
+    "empty": "No patients found",
+    "age": "<strong>{age}</strong> old",
+    "addRecord": "Add Record"
+  },
+  "profile": {
+    "doctorName": "Dr <strong>{name}</strong>",
+    "email": "Email:",
+    "phone": "Phone:",
+    "specialty": "Specialty:",
+    "address": "Address:",
+    "trackedVaccines": "Tracked Vaccines",
+    "noVaccines": "No tracked vaccines cached.",
+    "services": "Services",
+    "noServices": "No services cached."
+  },
+  "vaccines": {
+    "title": "Vaccines: {name}",
+    "history": "Vaccination History",
+    "vaccine": "Vaccine",
+    "date": "Date",
+    "manufacturer": "Manufacturer",
+    "lot": "Lot #",
+    "unknown": "Unknown"
+  },
+  "install": {
+    "message": "Install Pediascrybe for offline access",
+    "action": "Install"
+  }
+}

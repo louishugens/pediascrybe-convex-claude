@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { useState, useCallback } from "react"
 import { useAction } from "convex/react"
 import { api } from "@/convex/_generated/api"
@@ -30,6 +31,7 @@ interface VideoRoomProps {
 }
 
 export function VideoRoom({ appointment }: VideoRoomProps) {
+  const t = useTranslations("telehealth")
   const generateToken = useAction(api.livekit.generateToken)
   const [token, setToken] = useState<string | null>(null)
   const [serverUrl, setServerUrl] = useState<string | null>(null)
@@ -47,11 +49,11 @@ export function VideoRoom({ appointment }: VideoRoomProps) {
       })
       setToken(result.token)
       setServerUrl(result.serverUrl)
-    } catch (err: any) {
-      toast.error(err.message || "Failed to join call")
+    } catch {
+      toast.error(t("toast.joinFailed"))
       setJoining(false)
     }
-  }, [generateToken, appointment._id])
+  }, [generateToken, appointment._id, t])
 
   const handleDisconnected = useCallback(() => {
     setToken(null)

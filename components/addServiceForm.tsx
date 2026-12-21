@@ -1,5 +1,6 @@
 'use client'
 import React, { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Label } from './ui/label'
@@ -27,6 +28,8 @@ interface AddServiceFormProps {
 }
 
 export function AddServiceForm({ className }: AddServiceFormProps) {
+  const t = useTranslations('billing.services')
+  const tCommon = useTranslations('common')
   const [open, setOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [formData, setFormData] = useState({
@@ -43,7 +46,7 @@ export function AddServiceForm({ className }: AddServiceFormProps) {
     try {
       const price = parseFloat(formData.price)
       if (isNaN(price) || price <= 0) {
-        toast.error('Please enter a valid price')
+        toast.error(t('invalidPrice'))
         setIsSubmitting(false)
         return
       }
@@ -56,15 +59,15 @@ export function AddServiceForm({ className }: AddServiceFormProps) {
       })
 
       if (res.success) {
-        toast.success('Service added successfully')
+        toast.success(t('added'))
         setFormData({ name: '', price: '', currency: 'USD', type: 'clinical' as 'clinical' | 'documentation' })
         setOpen(false)
       } else {
-        toast.error(res.error)
+        toast.error(t('addFailed'))
       }
     } catch (error) {
       console.error('Failed to add service:', error)
-      toast.error('Failed to add service')
+      toast.error(t('addFailed'))
     } finally {
       setIsSubmitting(false)
     }
@@ -75,44 +78,44 @@ export function AddServiceForm({ className }: AddServiceFormProps) {
       <DialogTrigger asChild>
         <Button className={className}>
           <Plus className="h-4 w-4 mr-2" />
-          Add Service
+          {t('add')}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Add New Service</DialogTitle>
+          <DialogTitle>{t('addTitle')}</DialogTitle>
           <DialogDescription>
-            Add a new service that you offer to your patients.
+            {t('addDescription')}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4 mt-4">
           <div className="space-y-2">
-            <Label htmlFor="name">Service Name</Label>
+            <Label htmlFor="name">{t('name')}</Label>
             <Input
               id="name"
-              placeholder="e.g., General Exam"
+              placeholder={t('namePlaceholder')}
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               required
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="type">Type</Label>
+            <Label htmlFor="type">{t('type')}</Label>
             <Select
               value={formData.type}
               onValueChange={(value) => setFormData({ ...formData, type: value as 'clinical' | 'documentation' })}
             >
               <SelectTrigger id="type">
-                <SelectValue placeholder="Select type" />
+                <SelectValue placeholder={t('typePlaceholder')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="clinical">Clinical</SelectItem>
-                <SelectItem value="documentation">Documentation</SelectItem>
+                <SelectItem value="clinical">{t('clinical')}</SelectItem>
+                <SelectItem value="documentation">{t('documentation')}</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="price">Price</Label>
+            <Label htmlFor="price">{t('price')}</Label>
             <Input
               id="price"
               type="number"
@@ -125,13 +128,13 @@ export function AddServiceForm({ className }: AddServiceFormProps) {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="currency">Currency</Label>
+            <Label htmlFor="currency">{t('currency')}</Label>
             <Select
               value={formData.currency}
               onValueChange={(value) => setFormData({ ...formData, currency: value })}
             >
               <SelectTrigger id="currency">
-                <SelectValue placeholder="Select currency" />
+                <SelectValue placeholder={t('currencyPlaceholder')} />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="HTG">HTG (G)</SelectItem>
@@ -151,16 +154,16 @@ export function AddServiceForm({ className }: AddServiceFormProps) {
               onClick={() => setOpen(false)}
               disabled={isSubmitting}
             >
-              Cancel
+              {tCommon('cancel')}
             </Button>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Adding...
+                  {t('adding')}
                 </>
               ) : (
-                'Add Service'
+                t('add')
               )}
             </Button>
           </div>

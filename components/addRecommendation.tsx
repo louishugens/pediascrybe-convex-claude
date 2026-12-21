@@ -1,5 +1,6 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useMemo, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { useForm, Control, useFieldArray, useWatch, FieldError  } from 'react-hook-form';
 import * as Yup from 'yup'
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -41,15 +42,15 @@ import { useSubscriptionGuard } from '@/hooks/use-subscription-guard';
 
 
 
-export const formSchema = z.object({
-  recommendation: z.string({ error: (issue) => issue.input === undefined ? 
-    "Please enter your recommendations" :
-    "Not a string" 
-    }),
+const makeFormSchema = (requiredMessage: string) => z.object({
+  recommendation: z.string({ error: requiredMessage }),
 });
 
 
 const AddRecommendation = ({patient, patientId, appointment}) => {
+  const t = useTranslations('appointments.recommendation')
+  const tCommon = useTranslations('common')
+  const formSchema = useMemo(() => makeFormSchema(t('required')), [t])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const [color, setColor] = useState('#ffffff')
@@ -121,7 +122,7 @@ const AddRecommendation = ({patient, patientId, appointment}) => {
 
   const onSubmit = async values => {
     // Check subscription before proceeding
-    if (!requireSubscription("add recommendations")) return;
+    if (!requireSubscription("addRecommendations")) return;
     
     setLoading(true)
  
@@ -153,7 +154,7 @@ const AddRecommendation = ({patient, patientId, appointment}) => {
 
   return (
     <div className="w-full h-auto shadow-md rounded-lg p-4 bg-slate-50 mt-4 text-sm flex flex-col items-center">
-      <p className='font-bold'>Add Recommendations</p>
+      <p className='font-bold'>{t('title')}</p>
       {/* <form className='mt-4' onSubmit={handleSubmit(onSubmit)}>
       {thinking && <span className=' font-light text-primary'> ScrybeGPT thinking <PulseLoader color={"hsl(var(--primary))"} size={5} aria-label="Loading Spinner" data-testid="loader"/></span> }
       {fields.map((field, index) => {
@@ -227,9 +228,9 @@ const AddRecommendation = ({patient, patientId, appointment}) => {
                 name="recommendation"
                 render={({ field }) => (
                   <FormItem className='mt-8'>
-                    <FormLabel>Recommendations</FormLabel>
+                    <FormLabel>{t('label')}</FormLabel>
                     <FormControl>
-                      <Textarea placeholder="Recommendations" {...field} />
+                      <Textarea placeholder={t('label')} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -242,11 +243,11 @@ const AddRecommendation = ({patient, patientId, appointment}) => {
                   <BeatLoader
                     color={color}
                     size={10}
-                    aria-label="Loading Spinner"
+                    aria-label={tCommon('loading')}
                     data-testid="loader"
                   />
                   :
-                    "Send"
+                    t('send')
               }
             </button>
           </form>

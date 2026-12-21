@@ -1,6 +1,7 @@
 "use client"
 
 import { memo } from "react"
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -55,12 +56,13 @@ const getChartIcon = (chartType: string) => {
 }
 
 function ChartSelectorInner({ data, onChartSelect }: ChartSelectorProps) {
+  const t = useTranslations("charts.selector")
   if (data.error) {
     return (
       <Card className="w-full max-w-2xl mx-auto mb-4">
         <CardContent className="py-4">
           <div className="text-center text-red-600">
-            <p>Error: {data.error}</p>
+            <p>{t("error", { message: data.error })}</p>
           </div>
         </CardContent>
       </Card>
@@ -72,38 +74,38 @@ function ChartSelectorInner({ data, onChartSelect }: ChartSelectorProps) {
       <CardHeader>
         <CardTitle className="text-lg font-semibold flex items-center gap-2">
           <TrendingUp className="w-5 h-5 text-primary" />
-          Growth Chart Selection
+          {t("title")}
         </CardTitle>
         <p className="text-sm text-muted-foreground">{data.message}</p>
         <div className="flex flex-wrap gap-2 mt-2">
           <Badge variant="outline" className="text-xs">
-            Age: {data.patientAge} years
+            {t("age", { count: data.patientAge })}
           </Badge>
           <Badge variant="outline" className="text-xs">
-            {data.availableData.appointmentCount} appointments
+            {t("visitCount", { count: data.availableData.appointmentCount })}
           </Badge>
           {data.availableData.hasWeight && (
-            <Badge variant="secondary" className="text-xs">Weight data</Badge>
+            <Badge variant="secondary" className="text-xs">{t("weightData")}</Badge>
           )}
           {data.availableData.hasHeight && (
-            <Badge variant="secondary" className="text-xs">Height data</Badge>
+            <Badge variant="secondary" className="text-xs">{t("heightData")}</Badge>
           )}
           {data.availableData.hasHeadCircumference && (
-            <Badge variant="secondary" className="text-xs">Head circumference data</Badge>
+            <Badge variant="secondary" className="text-xs">{t("headData")}</Badge>
           )}
         </div>
       </CardHeader>
       <CardContent>
         {data.availableCharts.length === 0 ? (
           <div className="text-center py-6 text-muted-foreground">
-            <p>No growth charts available for this patient.</p>
-            <p className="text-sm mt-1">Patient needs weight, height, or head circumference measurements.</p>
+            <p>{t("none")}</p>
+            <p className="text-sm mt-1">{t("noneHint")}</p>
           </div>
         ) : (
           <div className="space-y-3">
             {data.recommendedCharts.length > 0 && (
               <div>
-                <h4 className="text-sm font-medium text-primary mb-2">Recommended Charts</h4>
+                <h4 className="text-sm font-medium text-primary mb-2">{t("recommendedCharts")}</h4>
                 <div className="grid gap-2">
                   {data.recommendedCharts.map((chart) => (
                     <Button
@@ -118,7 +120,7 @@ function ChartSelectorInner({ data, onChartSelect }: ChartSelectorProps) {
                           <div className="font-medium">{chart.title}</div>
                           <div className="text-xs opacity-80">{chart.description}</div>
                         </div>
-                        <Badge className="bg-primary text-primary-foreground">Recommended</Badge>
+                        <Badge className="bg-primary text-primary-foreground">{t("recommended")}</Badge>
                       </div>
                     </Button>
                   ))}
@@ -128,7 +130,7 @@ function ChartSelectorInner({ data, onChartSelect }: ChartSelectorProps) {
             
             {data.availableCharts.filter(chart => !chart.recommended).length > 0 && (
               <div>
-                <h4 className="text-sm font-medium text-foreground mb-2">Other Available Charts</h4>
+                <h4 className="text-sm font-medium text-foreground mb-2">{t("otherCharts")}</h4>
                 <div className="grid gap-2">
                   {data.availableCharts
                     .filter(chart => !chart.recommended)

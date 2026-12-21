@@ -6,7 +6,8 @@ import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { format } from "date-fns";
+import { useTranslations } from "next-intl";
+import { useLocaleFormat } from "@/hooks/use-locale-format";
 import Link from "next/link";
 import {
   FlaskConical,
@@ -65,6 +66,8 @@ type Params = Promise<{ patientId: string }>;
 export default function PatientLabsPage({ params }: { params: Params }) {
   const { patientId } = use(params);
   const pid = patientId as Id<"patients">;
+  const t = useTranslations("labs");
+  const { formatDate } = useLocaleFormat();
 
   const patient = useQuery(api.patients.getPatient, { patientId: pid });
   const data = useQuery(api.appointments.getPatientLabs, { patientId: pid });
@@ -97,9 +100,9 @@ export default function PatientLabsPage({ params }: { params: Params }) {
     setBusyId(labOrderId);
     try {
       await updateStatus({ labOrderId, status: next });
-      toast.success(`Marked ${next}`);
+      toast.success(t(`toast.marked.${next}`));
     } catch (err) {
-      toast.error("Failed to update lab status");
+      toast.error(t("toast.statusFailed"));
       console.error(err);
     } finally {
       setBusyId(null);
@@ -148,7 +151,7 @@ export default function PatientLabsPage({ params }: { params: Params }) {
   }
 
   if (!patient) {
-    return <div className="p-6 text-sm text-muted-foreground">Patient not found.</div>;
+    return <div className="p-6 text-sm text-muted-foreground">{t("patientNotFound")}</div>;
   }
 
   const patientName = `${patient.firstname} ${patient.lastname}`;
@@ -164,7 +167,7 @@ export default function PatientLabsPage({ params }: { params: Params }) {
           </Button>
           <FlaskConical className="h-6 w-6 text-primary" />
           <div>
-            <h1 className="text-2xl font-bold">Labs</h1>
+            <h1 className="text-2xl font-bold">{t("list.title")}</h1>
             <p className="text-sm text-muted-foreground">{patientName}</p>
           </div>
         </div>
@@ -172,29 +175,29 @@ export default function PatientLabsPage({ params }: { params: Params }) {
           {data.hasStat && (
             <Badge variant="destructive" className="gap-1">
               <AlertTriangle className="h-3 w-3" />
-              stat
+              {t("stat")}
             </Badge>
           )}
           {data.awaitingReviewCount > 0 && (
             <Badge variant="default" className="gap-1">
               <Eye className="h-3 w-3" />
-              {data.awaitingReviewCount} to review
+              {t("toReviewCount", { count: data.awaitingReviewCount })}
             </Badge>
           )}
           {data.pendingCount > 0 && (
-            <Badge variant="secondary">{data.pendingCount} pending</Badge>
+            <Badge variant="secondary">{t("pendingCount", { count: data.pendingCount })}</Badge>
           )}
           <Button
             size="sm"
             variant="outline"
             onClick={() => setShowReviewed((s) => !s)}
           >
-            {showReviewed ? "Hide reviewed" : "Show reviewed"}
+            {showReviewed ? t("list.hideReviewed") : t("list.showReviewed")}
           </Button>
           <Button asChild size="sm">
             <Link href={`/user/patients/${patientId}/add-exams` as any}>
               <Plus className="h-4 w-4 mr-1" />
-              New lab order
+              {t("list.newOrder")}
             </Link>
           </Button>
         </div>
@@ -205,16 +208,16 @@ export default function PatientLabsPage({ params }: { params: Params }) {
           <FlaskConical className="h-10 w-10 mx-auto mb-3 text-muted-foreground/50" />
           <p className="text-sm text-muted-foreground">
             {data.visits.length === 0
-              ? "No lab orders for this patient yet."
-              : "No active labs. Toggle 'Show reviewed' to see history."}
+              ? t("list.empty")
+              : t("list.emptyActive")}
           </p>
         </div>
       ) : (
         <div className="rounded-xl border bg-card overflow-hidden divide-y">
           {visibleVisits.map((visit) => {
             const visitLabel = visit.visitDate
-              ? format(visit.visitDate, "MMM d, yyyy")
-              : "Standalone order";
+              ? formatDate(visit.visitDate, "PP")
+              : t("list.standaloneOrder");
             const allOrdered = visit.orders.every((o) => o.status === "ordered");
             const hasEnterable = visit.orders.some(
               (o) => o.status === "ordered" || o.status === "collected",
@@ -262,14 +265,14 @@ export default function PatientLabsPage({ params }: { params: Params }) {
                           setUploadTarget({
                             appointmentId: visit.appointmentId as Id<"appointments">,
                             visitLabel: visit.visitDate
-                              ? `Visit · ${format(visit.visitDate, "MMM d, yyyy")}${visit.motif ? ` · ${visit.motif}` : ""}`
-                              : "Visit",
+                              ? `${t("list.visitOn", { date: formatDate(visit.visitDate, "PP") })}${visit.motif ? ` · ${visit.motif}` : ""}`
+                              : t("list.visit"),
                             availableOrders: available,
                           });
                         }}
                       >
                         <Upload className="h-3 w-3 mr-1" />
-                        Upload result
+                        {t("list.uploadResult")}
                       </Button>
                     )}
                     {hasEnterable && (
@@ -285,13 +288,13 @@ export default function PatientLabsPage({ params }: { params: Params }) {
                           setBatchTarget({
                             exams,
                             visitLabel: visit.visitDate
-                              ? `Visit · ${format(visit.visitDate, "MMM d, yyyy")}${visit.motif ? ` · ${visit.motif}` : ""}`
-                              : "Standalone order",
+                              ? `${t("list.visitOn", { date: formatDate(visit.visitDate, "PP") })}${visit.motif ? ` · ${visit.motif}` : ""}`
+                              : t("list.standaloneOrder"),
                             patientName,
                           });
                         }}
                       >
-                        Enter results
+                        {t("list.enterResults")}
                       </Button>
                     )}
                     {allOrdered && visit.orders.length > 1 && (
@@ -303,7 +306,7 @@ export default function PatientLabsPage({ params }: { params: Params }) {
                           for (const o of visit.orders) advance(o._id, "collected");
                         }}
                       >
-                        Mark all collected
+                        {t("list.markAllCollected")}
                       </Button>
                     )}
                     {visit.appointmentId && (
@@ -311,7 +314,7 @@ export default function PatientLabsPage({ params }: { params: Params }) {
                         href={`/user/patients/${patientId}/${visit.appointmentId}` as any}
                         className="inline-flex items-center gap-1 text-xs text-primary hover:underline px-2"
                       >
-                        Open visit
+                        {t("list.openVisit")}
                         <ExternalLink className="h-3 w-3" />
                       </Link>
                     )}
@@ -336,7 +339,7 @@ export default function PatientLabsPage({ params }: { params: Params }) {
                                   variant={o.urgency === "stat" ? "destructive" : "default"}
                                   className="text-[10px]"
                                 >
-                                  {o.urgency}
+                                  {t(`urgency.${o.urgency}`)}
                                 </Badge>
                               )}
                             </div>
@@ -353,7 +356,7 @@ export default function PatientLabsPage({ params }: { params: Params }) {
                                 {isBusy ? (
                                   <Loader2 className="h-3 w-3 animate-spin" />
                                 ) : (
-                                  "Mark collected"
+                                  t("list.markCollected")
                                 )}
                               </Button>
                             )}
@@ -365,7 +368,7 @@ export default function PatientLabsPage({ params }: { params: Params }) {
                                 disabled={isBusy}
                                 onClick={() => setSingleTarget({ id: o._id, examName: o.examName })}
                               >
-                                Enter
+                                {t("list.enter")}
                               </Button>
                             )}
                             {o.status === "resulted" && (
@@ -376,7 +379,7 @@ export default function PatientLabsPage({ params }: { params: Params }) {
                                   className="h-7"
                                   onClick={() => toggleResults(o._id)}
                                 >
-                                  {isResultsOpen ? "Hide" : "Show"} values
+                                  {isResultsOpen ? t("list.hideValues") : t("list.showValues")}
                                 </Button>
                                 <Button
                                   size="sm"
@@ -385,7 +388,7 @@ export default function PatientLabsPage({ params }: { params: Params }) {
                                   disabled={isBusy}
                                   onClick={() => setSingleTarget({ id: o._id, examName: o.examName })}
                                 >
-                                  Add value
+                                  {t("list.addValue")}
                                 </Button>
                                 <Button
                                   size="sm"
@@ -393,7 +396,7 @@ export default function PatientLabsPage({ params }: { params: Params }) {
                                   disabled={isBusy}
                                   onClick={() => advance(o._id, "reviewed")}
                                 >
-                                  Mark reviewed
+                                  {t("list.markReviewed")}
                                 </Button>
                               </>
                             )}
@@ -404,7 +407,7 @@ export default function PatientLabsPage({ params }: { params: Params }) {
                                 className="h-7"
                                 onClick={() => toggleResults(o._id)}
                               >
-                                {isResultsOpen ? "Hide" : "Show"} values
+                                {isResultsOpen ? t("list.hideValues") : t("list.showValues")}
                               </Button>
                             )}
                             {o.status !== "reviewed" && (
@@ -415,7 +418,7 @@ export default function PatientLabsPage({ params }: { params: Params }) {
                                 disabled={isBusy}
                                 onClick={() => advance(o._id, "cancelled")}
                               >
-                                Cancel
+                                {t("list.cancelOrder")}
                               </Button>
                             )}
                           </div>
@@ -470,17 +473,18 @@ export default function PatientLabsPage({ params }: { params: Params }) {
 }
 
 function StatusBadge({ status }: { status: Status }) {
-  const map: Record<Status, { variant: "default" | "secondary" | "destructive"; label: string }> = {
-    ordered: { variant: "secondary", label: "ordered" },
-    collected: { variant: "secondary", label: "collected" },
-    resulted: { variant: "default", label: "resulted" },
-    reviewed: { variant: "secondary", label: "reviewed" },
-    cancelled: { variant: "secondary", label: "cancelled" },
+  const t = useTranslations("labs.status");
+  const map: Record<Status, { variant: "default" | "secondary" | "destructive" }> = {
+    ordered: { variant: "secondary" },
+    collected: { variant: "secondary" },
+    resulted: { variant: "default" },
+    reviewed: { variant: "secondary" },
+    cancelled: { variant: "secondary" },
   };
   const c = map[status];
   return (
     <Badge variant={c.variant} className="text-[10px]">
-      {c.label}
+      {t(status)}
     </Badge>
   );
 }

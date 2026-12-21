@@ -1,1 +1,83 @@
-{}
+{
+  "greeting": "Hello <name></name>",
+  "doctorName": "Dr. {firstname} {lastname}",
+  "welcome": "Welcome to your dashboard",
+  "viewTransactions": "View Transactions",
+  "gate": {
+    "monthlyRevenue": "Monthly revenue",
+    "genderDistribution": "Gender distribution",
+    "immunizationStatus": "Immunization status",
+    "commonConditions": "Common conditions",
+    "availableOn": "Available on {plan} and above",
+    "upgrade": "Upgrade"
+  },
+  "stats": {
+    "todayRevenue": {
+      "title": "Today’s Revenue",
+      "description": "Revenue from today’s appointments"
+    },
+    "monthlyRevenue": {
+      "title": "This Month’s Revenue",
+      "description": "Revenue from this month’s appointments"
+    },
+    "todayPatients": {
+      "title": "Today’s Patients",
+      "description": "Unique patients seen today"
+    },
+    "totalPatients": {
+      "title": "Total Patients",
+      "description": "Patients registered from start of service"
+    },
+    "totalRecords": {
+      "title": "Total Records",
+      "description": "Records from start of service"
+    },
+    "recentRecords": {
+      "title": "Recent Records",
+      "description": "Records in the last 30 days"
+    }
+  },
+  "labs": {
+    "title": "Labs to review",
+    "empty": "No labs need your attention.",
+    "statCount": "{count} stat",
+    "toReviewCount": "{count} to review",
+    "stat": "stat",
+    "resulted": "resulted",
+    "seeAll": "See all {count} →"
+  },
+  "charts": {
+    "ageTitle": "Age Distribution",
+    "ageDescription": "Distribution of patients by age groups",
+    "ageFooter": "Age distribution among all the patients",
+    "sexTitle": "Sex Distribution",
+    "sexDescription": "Distribution of patients by sex",
+    "sexFooter": "Sex distribution among all the patients",
+    "immunizationTitle": "Immunization Status",
+    "immunizationDescription": "Immunization completion status",
+    "immunizationFooter": "Immunization completion status among all the patients",
+    "conditionsTitle": "Common Conditions",
+    "conditionsDescription": "Most frequent diagnoses",
+    "revenueTitle": "Daily Revenue",
+    "revenueDescription": "Revenue trends over time",
+    "conditionPlaceholder": "Condition {number}",
+    "conditionsCount": "count",
+    "patients": "Patients",
+    "totalPatients": "Total Patients",
+    "boys": "Boys",
+    "girls": "Girls",
+    "completed": "Completed",
+    "partial": "Partial",
+    "pending": "Pending",
+    "total": "Total",
+    "yearToDate": "YTD",
+    "allTime": "All Time",
+    "tooltipDate": "Date: {date}",
+    "revenueSeries": "revenue",
+    "revenueEmptyTitle": "No revenue data available",
+    "revenueEmptyYear": "No appointments with costs recorded this year",
+    "revenueEmptyAllTime": "Start recording appointment costs to see revenue trends",
+    "revenueFooterYear": "Year-to-date revenue by day",
+    "revenueFooterAllTime": "All-time revenue by day"
+  }
+}

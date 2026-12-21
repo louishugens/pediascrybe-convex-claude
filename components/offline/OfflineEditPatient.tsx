@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from "next-intl"
 import { useEffect, useState } from 'react'
 import { WifiOff } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -20,6 +21,7 @@ interface OfflineEditPatientProps {
  * same EditPatient form used online — with offline save support.
  */
 export function OfflineEditPatient({ patientId }: OfflineEditPatientProps) {
+  const t = useTranslations("offline")
   const [patient, setPatient] = useState<CachedPatient | null>(null)
   const [doctor, setDoctor] = useState<CachedDoctor | null>(null)
   const [loading, setLoading] = useState(true)
@@ -51,7 +53,7 @@ export function OfflineEditPatient({ patientId }: OfflineEditPatientProps) {
   if (!patient || !doctor) {
     return (
       <div className="text-center py-12 text-muted-foreground">
-        <p>Patient or doctor not found in offline cache.</p>
+        <p>{t("notFound.patientOrDoctor")}</p>
       </div>
     )
   }
@@ -84,6 +86,7 @@ function OfflineEditPatientForm({
   offlineNavigate?: (route: string) => void
   isOnline: boolean
 }) {
+  const t = useTranslations("offline")
   // The EditPatient component uses fetch + router.push internally.
   // When offline, the fetch will fail. We override the submit by
   // wrapping it in a component that patches the save behavior.
@@ -129,7 +132,7 @@ function OfflineEditPatientForm({
             createdAt: now,
           })
 
-          toast.info('Patient updated offline. Will sync when back online.')
+          toast.info(t("toast.patientUpdated"))
 
           // Navigate back to patient detail
           if (offlineNavigate) {
@@ -143,7 +146,7 @@ function OfflineEditPatientForm({
           })
         } catch (err) {
           console.error('Offline patient update failed:', err)
-          toast.error('Failed to save patient offline.')
+          toast.error(t("toast.patientSaveFailed"))
           throw err
         }
       }
@@ -154,7 +157,7 @@ function OfflineEditPatientForm({
     return () => {
       window.fetch = originalFetch
     }
-  }, [isOnline, patientId, offlineNavigate])
+  }, [isOnline, patientId, offlineNavigate, t])
 
   return (
     <div>
@@ -164,7 +167,7 @@ function OfflineEditPatientForm({
             variant="outline"
             className="text-xs gap-1 text-amber-600 border-amber-300"
           >
-            <WifiOff className="h-3 w-3" /> Offline — changes will sync later
+            <WifiOff className="h-3 w-3" /> {t("offlineSyncLater")}
           </Badge>
         </div>
       )}

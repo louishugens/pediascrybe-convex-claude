@@ -1,1 +1,106 @@
-{}
+{
+  "doctorNotFound": "Doctor not found",
+  "patientNotFound": "Patient not found",
+  "title": {
+    "wfa": "Weight for Age",
+    "wfa0To5": "Weight for Age (0-5 years)",
+    "hfa": "Height for Age",
+    "hfa0To5": "Height for Age (0-5 years)",
+    "hfa5To19": "Height for Age (5-19 years)",
+    "wfl": "Weight for Length",
+    "wfl0To2": "Weight for Length (0-2 years)",
+    "wfl2To5": "Weight for Length (2-5 years)",
+    "wfl65To120": "Weight for Length (65-120 cm)",
+    "bfa": "BMI for Age",
+    "bfa0To5": "BMI for Age (0-5 years)",
+    "bfa5To19": "BMI for Age (5-19 years)",
+    "hcfa": "Head Circumference for Age",
+    "hcfa0To5": "Head Circumference for Age (0-5 years)",
+    "headCircumference": "Head Circumference"
+  },
+  "axis": {
+    "weight": "Weight (kg)",
+    "weightIn": "Weight (in kg)",
+    "height": "Height (cm)",
+    "heightIn": "Height (in cm)",
+    "length": "Length (cm)",
+    "lengthIn": "Length (in cm)",
+    "bmi": "BMI (kg/m²)",
+    "bmiIn": "BMI (in kg/m^2)",
+    "headShort": "Head Circ. (cm)",
+    "headAbbrIn": "HC (in cm)",
+    "headIn": "Head Circumference (in cm)",
+    "ageDays": "Age (days)",
+    "ageInDays": "Age (in days)",
+    "ageInMonths": "Age (in months)"
+  },
+  "unit": {
+    "days": "days",
+    "months": "months"
+  },
+  "percentile": {
+    "p3": "3rd percentile",
+    "p15": "15th percentile",
+    "p50": "50th percentile",
+    "p85": "85th percentile",
+    "p97": "97th percentile"
+  },
+  "percentileShort": {
+    "p3": "3rd",
+    "p15": "15th",
+    "p50": "50th",
+    "p85": "85th",
+    "p97": "97th"
+  },
+  "chart": {
+    "graphFor": "{title} graph for <b>{name}</b>",
+    "forPatient": "for {name}",
+    "expand": "Expand",
+    "expandTitle": "Expand chart",
+    "printChart": "Print Chart",
+    "footer": "WHO Growth Standards • Patient data shown in blue",
+    "noData": "No data available for this chart yet."
+  },
+  "carousel": {
+    "loading": "Loading chart",
+    "noData": "No data available for this chart type yet.",
+    "previewNoData": "No chart data available",
+    "viewFull": "View Full Chart",
+    "viewAll": "View All Charts"
+  },
+  "nav": {
+    "leave": "Leave",
+    "wfa": "Weight for Age",
+    "wfaShort": "Weight",
+    "hfa": "Height for Age",
+    "hfaShort": "Height",
+    "wfl": "Weight for Height",
+    "wflShort": "W/H",
+    "bfa": "BMI for Age",
+    "bfaShort": "BMI",
+    "hcfa": "Head Circ. for Age",
+    "hcfaShort": "Head"
+  },
+  "print": {
+    "heading": "Growth Chart: {title}",
+    "patient": "Patient:",
+    "date": "Date:",
+    "printOut": "Print this out!",
+    "leave": "Leave",
+    "fileName": "Chart"
+  },
+  "selector": {
+    "title": "Growth Chart Selection",
+    "error": "Error: {message}",
+    "age": "{count, plural, one {Age: # year} other {Age: # years}}",
+    "visitCount": "{count, plural, one {# appointment} other {# appointments}}",
+    "weightData": "Weight data",
+    "heightData": "Height data",
+    "headData": "Head circumference data",
+    "none": "No growth charts available for this patient.",
+    "noneHint": "Patient needs weight, height, or head circumference measurements.",
+    "recommendedCharts": "Recommended Charts",
+    "recommended": "Recommended",
+    "otherCharts": "Other Available Charts"
+  }
+}

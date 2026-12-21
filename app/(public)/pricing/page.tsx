@@ -8,73 +8,114 @@ import { Button } from '@/components/ui/button';
 import { useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { cn } from '@/lib/utils';
+import { useTranslations } from 'next-intl';
+import { useLocaleFormat } from '@/hooks/use-locale-format';
 
-// Feature display configuration
-const FEATURE_LABELS: Record<string, { label: string; description?: string }> = {
-  emr: { label: 'Patient Management (EMR)', description: 'Full electronic medical records' },
-  all_growth_charts: { label: 'WHO Growth Charts (All types)', description: 'Complete WHO growth standards' },
-  vaccination_management: { label: 'Vaccination Management', description: 'Immunization schedules & tracking' },
-  scrybegpt: { label: 'ScrybeGPT AI Chat', description: 'General pediatric AI assistant' },
-  ai_diagnostic: { label: 'AI Diagnostic Suggestions', description: 'Smart differential diagnosis' },
-  ai_prescription: { label: 'AI Prescription Recommendations', description: 'Weight-based dosing suggestions' },
-  ai_lab_exam: { label: 'AI Lab Exam Proposals', description: 'Pediatric-specific lab recommendations' },
-  ai_report: { label: 'AI Report Generation', description: 'Automated clinical documentation' },
-  patient_specific_ai: { label: 'Patient-Specific AI Chat', description: 'AI with patient context' },
-  whatsapp_scrybegpt: { label: 'WhatsApp AI Assistant', description: 'ScrybeGPT via WhatsApp' },
-  billing_receipts: { label: 'Basic Billing & Receipts' },
-  multi_currency: { label: 'Multi-Currency Support' },
-  basic_templates: { label: 'Basic Document Templates' },
-  full_templates: { label: 'Full Document Templates & Editor' },
+// Known feature codes. Labels live in marketing.pricing.features.<code>.
+const FEATURE_CODES = [
+  'emr',
+  'all_growth_charts',
+  'vaccination_management',
+  'scrybegpt',
+  'ai_diagnostic',
+  'ai_prescription',
+  'ai_lab_exam',
+  'ai_report',
+  'patient_specific_ai',
+  'whatsapp_scrybegpt',
+  'billing_receipts',
+  'multi_currency',
+  'basic_templates',
+  'full_templates',
+  'basic_analytics',
+  'advanced_analytics',
+  'analytics_export',
+  'pdf_export',
+  'pdf_csv_export',
+  'full_export',
+  'email_support',
+  'email_chat_support',
+  'priority_support',
+  'staff_accounts',
+] as const;
 
-  basic_analytics: { label: 'Basic Analytics Dashboard' },
-  advanced_analytics: { label: 'Advanced Analytics Dashboard' },
-  analytics_export: { label: 'Analytics Export' },
-  pdf_export: { label: 'PDF Export' },
-  pdf_csv_export: { label: 'PDF + CSV Export' },
-  full_export: { label: 'Full API Access' },
-  email_support: { label: 'Email Support (48hr response)' },
-  email_chat_support: { label: 'Email + Chat Support (24hr response)' },
-  priority_support: { label: '24/7 Priority Support + Phone' },
-  staff_accounts: { label: 'Staff Accounts', description: 'Add staff members to your practice' },
+type FeatureCode = (typeof FEATURE_CODES)[number];
 
-};
+const isKnownFeature = (feature: string): feature is FeatureCode =>
+  (FEATURE_CODES as readonly string[]).includes(feature);
 
 // Features to highlight in the comparison table (aligned with pricing doc)
 const COMPARISON_FEATURES = [
   // Quotas
-  { key: 'patients', label: 'Patient Count' },
-  { key: 'records', label: 'Monthly Records' },
-  { key: 'ai_credits', label: 'AI Credits / Month' },
-  { key: 'whatsapp', label: 'WhatsApp Messages' },
-  { key: 'storage', label: 'File Storage' },
-  { key: 'services', label: 'Service Catalog' },
+  'patients',
+  'records',
+  'ai_credits',
+  'whatsapp',
+  'storage',
+  'services',
   // Core Features
-  { key: 'emr', label: 'Patient Management (EMR)' },
-  { key: 'all_growth_charts', label: 'WHO Growth Charts (All 9 types)' },
-  { key: 'vaccination_management', label: 'Vaccination Management' },
-  { key: 'billing_receipts', label: 'Basic Billing & Receipts' },
-  { key: 'multi_currency', label: 'Multi-Currency Support' },
+  'emr',
+  'all_growth_charts',
+  'vaccination_management',
+  'billing_receipts',
+  'multi_currency',
   // AI
-  { key: 'ai_diagnostic', label: 'AI Diagnostic / Prescription / Lab (2 credits each)' },
-  { key: 'ai_report', label: 'AI Report Generation (5 credits each)' },
+  'ai_diagnostic',
+  'ai_report',
   // Portal / Telehealth
-  { key: 'patient_portal', label: 'Patient Portal' },
-  { key: 'telehealth', label: 'Telehealth Minutes' },
+  'patient_portal',
+  'telehealth',
   // Analytics & Support
-  { key: 'analytics', label: 'Analytics Dashboard' },
-  { key: 'support', label: 'Priority Support' },
-  { key: 'pdf_export', label: 'Data Export - PDF' },
-];
+  'analytics',
+  'support',
+  'pdf_export',
+] as const;
 
-// Format price from cents to display string
-function formatPrice(cents: number): string {
-  return `$${(cents / 100).toFixed(0)}`;
-}
+// Tier descriptions are stored in English in the database. The known texts are
+// translated; any other text is shown as stored.
+const TIER_DESCRIPTION_KEYS: Record<
+  string,
+  'essentials' | 'professional' | 'complete' | 'institution'
+> = {
+  'For pediatricians starting their digital practice': 'essentials',
+  'For established solo practitioners': 'professional',
+  'For high-volume practices and clinics': 'complete',
+  'For hospitals, NGOs, and health systems': 'institution',
+};
+
+const FAQ_KEYS = [
+  'changePlan',
+  'usageLimits',
+  'security',
+  'annualDiscount',
+  'paymentMethods',
+] as const;
 
 export default function PricingPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [interval, setInterval] = useState<'month' | 'year'>('month');
+
+  const t = useTranslations('marketing.pricing');
+  const { number } = useLocaleFormat();
+  const formatPrice = (cents: number) =>
+    number(cents / 100, {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    });
+  const formatStorage = (megabytes: number) =>
+    t('values.gigabytes', {
+      value: number(megabytes / 1024, {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+      }),
+    });
+  const tierDescription = (description: string) => {
+    const key = TIER_DESCRIPTION_KEYS[description];
+    return key ? t(`tierDescriptions.${key}`) : description;
+  };
 
   const tiers = useQuery(api.stripe.getSubscriptionTiers);
 
@@ -102,18 +143,17 @@ export default function PricingPage() {
 
   // Resolve displayed price based on selected billing interval
   const getDisplayPrice = (tier: NonNullable<typeof tiers>[number]) => {
-    if ((tier as any).isCustom) return { label: 'Custom', sub: 'Contact sales' };
+    if ((tier as any).isCustom) return { label: t('values.custom'), sub: t('contactSalesShort') };
     if (interval === 'year') {
       const annual = (tier as any).annualPriceAmountCents ?? 0;
-      const perMonth = annual ? Math.round(annual / 12 / 100) : 0;
       return {
-        label: `$${perMonth}`,
-        sub: `/month · billed annually ($${Math.round(annual / 100)}/yr)`,
+        label: formatPrice(annual / 12),
+        sub: t('perMonthBilledAnnually', { price: formatPrice(annual) }),
       };
     }
     return {
-      label: `$${Math.round(tier.priceAmountCents / 100)}`,
-      sub: '/month',
+      label: formatPrice(tier.priceAmountCents),
+      sub: t('perMonth'),
     };
   };
 
@@ -125,18 +165,18 @@ export default function PricingPage() {
 
     switch (featureKey) {
       case 'patients':
-        return `${tier.limits.patientCount.toLocaleString()}`;
+        return number(tier.limits.patientCount);
       case 'records':
-        return `${tier.limits.recordCount.toLocaleString()}/mo`;
+        return t('values.perMonth', { value: number(tier.limits.recordCount) });
       case 'ai_credits':
-        return `${tier.limits.aiCredits}/mo`;
+        return t('values.perMonth', { value: number(tier.limits.aiCredits) });
       case 'whatsapp': {
-        if (tier.limits.whatsappTrial > 0) return `${tier.limits.whatsappTrial} trial/mo`;
-        if (tier.limits.whatsappMessages > 0) return `${tier.limits.whatsappMessages}/mo`;
+        if (tier.limits.whatsappTrial > 0) return t('values.trialPerMonth', { value: number(tier.limits.whatsappTrial) });
+        if (tier.limits.whatsappMessages > 0) return t('values.perMonth', { value: number(tier.limits.whatsappMessages) });
         return false;
       }
       case 'storage':
-        return `${(tier.limits.fileStorageMB / 1024).toFixed(1)} GB`;
+        return formatStorage(tier.limits.fileStorageMB);
       case 'services':
         return `${tier.limits.services}`;
       case 'ai_diagnostic':
@@ -145,16 +185,16 @@ export default function PricingPage() {
       case 'patient_portal':
         return tier.limits.patientPortal;
       case 'telehealth':
-        return tier.limits.telehealth ? `${tier.limits.telehealthMinutes} min/mo` : false;
+        return tier.limits.telehealth ? t('values.minutesPerMonth', { value: number(tier.limits.telehealthMinutes) }) : false;
       case 'analytics':
-        if (tier.features.includes('advanced_analytics')) return 'Advanced';
-        if (tier.limits.dashboardTier === 'full') return 'Full';
-        if (tier.limits.dashboardTier === 'standard') return 'Standard';
-        return 'Basic';
+        if (tier.features.includes('advanced_analytics')) return t('values.advanced');
+        if (tier.limits.dashboardTier === 'full') return t('values.full');
+        if (tier.limits.dashboardTier === 'standard') return t('values.standard');
+        return t('values.basic');
       case 'support':
-        if (tier.features.includes('priority_support')) return '24/7 + Phone';
-        if (tier.features.includes('email_chat_support')) return 'Email + Chat';
-        return 'Email';
+        if (tier.features.includes('priority_support')) return t('values.supportPhone');
+        if (tier.features.includes('email_chat_support')) return t('values.supportChat');
+        return t('values.supportEmail');
       default:
         return tier.features.includes(featureKey);
     }
@@ -163,7 +203,7 @@ export default function PricingPage() {
   if (!tiers) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-pulse text-muted-foreground">Loading pricing...</div>
+        <div className="animate-pulse text-muted-foreground">{t('loading')}</div>
       </div>
     );
   }
@@ -184,17 +224,17 @@ export default function PricingPage() {
           {subscriptionCanceled && (
             <div className="mb-8 p-4 rounded-xl bg-amber-50 border border-amber-200 max-w-xl mx-auto">
               <p className="text-sm text-amber-800 text-center">
-                Your checkout was canceled. Feel free to try again when you're ready.
+                {t('checkoutCanceled')}
               </p>
             </div>
           )}
 
           <div className="text-center max-w-3xl mx-auto mb-8">
             <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-              Simple, transparent pricing
+              {t('title')}
             </h1>
             <p className="text-lg text-muted-foreground">
-              Start with a 7-day free trial on any plan. No credit card required to get started.
+              {t('subtitle')}
             </p>
           </div>
 
@@ -210,7 +250,7 @@ export default function PricingPage() {
                     : 'text-muted-foreground hover:text-foreground',
                 )}
               >
-                Monthly
+                {t('monthly')}
               </button>
               <button
                 onClick={() => setInterval('year')}
@@ -221,12 +261,12 @@ export default function PricingPage() {
                     : 'text-muted-foreground hover:text-foreground',
                 )}
               >
-                Annual
+                {t('annual')}
                 <span className={cn(
                   "ml-1.5 text-[10px] font-semibold uppercase tracking-wide",
                   interval === 'year' ? 'text-amber-300' : 'text-amber-600'
                 )}>
-                  Save 17%
+                  {t('saveBadge')}
                 </span>
               </button>
             </div>
@@ -244,7 +284,7 @@ export default function PricingPage() {
               >
                 {tier.isPopular && (
                   <div className="absolute top-0 right-0 bg-primary text-white text-xs font-semibold px-3 py-1 rounded-bl-lg">
-                    Most Popular
+                    {t('mostPopular')}
                   </div>
                 )}
 
@@ -262,7 +302,7 @@ export default function PricingPage() {
                     </div>
                     <div>
                       <h3 className="text-xl font-bold text-foreground">{tier.displayName}</h3>
-                      <p className="text-sm text-muted-foreground">{tier.description}</p>
+                      <p className="text-sm text-muted-foreground">{tierDescription(tier.description)}</p>
                     </div>
                   </div>
 
@@ -278,7 +318,7 @@ export default function PricingPage() {
                     </div>
                     {!(tier as any).isCustom && (
                       <p className="text-sm text-muted-foreground mt-1">
-                        7-day free trial included
+                        {t('trialIncluded')}
                       </p>
                     )}
                   </div>
@@ -288,25 +328,25 @@ export default function PricingPage() {
                     {(() => {
                       const isCustom = (tier as any).isCustom;
                       const fmt = (n: number) =>
-                        isCustom ? 'Custom' : n.toLocaleString();
+                        isCustom ? t('values.custom') : number(n);
                       return (
                         <>
                           <div className="flex items-center justify-between text-sm">
-                            <span className="text-muted-foreground">Patients</span>
+                            <span className="text-muted-foreground">{t('limits.patients')}</span>
                             <span className="font-medium">{fmt(tier.limits.patientCount)}</span>
                           </div>
                           <div className="flex items-center justify-between text-sm">
-                            <span className="text-muted-foreground">Monthly Records</span>
+                            <span className="text-muted-foreground">{t('limits.records')}</span>
                             <span className="font-medium">{fmt(tier.limits.recordCount)}</span>
                           </div>
                           <div className="flex items-center justify-between text-sm">
-                            <span className="text-muted-foreground">AI Credits / month</span>
+                            <span className="text-muted-foreground">{t('limits.aiCredits')}</span>
                             <span className="font-medium">{fmt(tier.limits.aiCredits)}</span>
                           </div>
                           <div className="flex items-center justify-between text-sm">
-                            <span className="text-muted-foreground">File Storage</span>
+                            <span className="text-muted-foreground">{t('limits.storage')}</span>
                             <span className="font-medium">
-                              {isCustom ? 'Custom' : `${(tier.limits.fileStorageMB / 1024).toFixed(1)} GB`}
+                              {isCustom ? t('values.custom') : formatStorage(tier.limits.fileStorageMB)}
                             </span>
                           </div>
                         </>
@@ -318,7 +358,7 @@ export default function PricingPage() {
                   {(tier as any).isCustom ? (
                     <Button className="w-full" variant="outline" size="lg" asChild>
                       <Link href="/contact">
-                        Contact Sales
+                        {t('contactSales')}
                         <ArrowRight className="w-4 h-4 ml-2" />
                       </Link>
                     </Button>
@@ -329,7 +369,7 @@ export default function PricingPage() {
                       variant={tier.isPopular ? 'default' : 'outline'}
                       size="lg"
                     >
-                      Start Free Trial
+                      {t('startTrial')}
                       <ArrowRight className="w-4 h-4 ml-2" />
                     </Button>
                   )}
@@ -337,18 +377,17 @@ export default function PricingPage() {
                   {/* Key Features */}
                   <div className="mt-6 space-y-3">
                     {tier.features.slice(0, 8).map((feature) => {
-                      const featureInfo = FEATURE_LABELS[feature];
-                      if (!featureInfo) return null;
+                      if (!isKnownFeature(feature)) return null;
                       return (
                         <div key={feature} className="flex items-start gap-2">
                           <Check className="w-4 h-4 text-primary mt-0.5 shrink-0" />
-                          <span className="text-sm text-muted-foreground">{featureInfo.label}</span>
+                          <span className="text-sm text-muted-foreground">{t(`features.${feature}`)}</span>
                         </div>
                       );
                     })}
                     {tier.features.length > 8 && (
                       <p className="text-sm text-primary font-medium">
-                        + {tier.features.length - 8} more features
+                        {t('moreFeatures', { count: tier.features.length - 8 })}
                       </p>
                     )}
                   </div>
@@ -359,7 +398,7 @@ export default function PricingPage() {
 
           <div className="mt-8 flex items-center justify-center gap-2 text-sm text-muted-foreground">
             <Package className="w-4 h-4" />
-            Need more AI credits? Top-up packs start at $5 from inside the app.
+            {t('topUp', { price: formatPrice(500) })}
           </div>
         </div>
       </div>
@@ -368,19 +407,19 @@ export default function PricingPage() {
       <div className="py-16 bg-white">
         <div className="container mx-auto px-4">
           <h2 className="text-3xl font-bold text-center text-foreground mb-12">
-            Compare all features
+            {t('compareTitle')}
           </h2>
 
           <div className="max-w-5xl mx-auto overflow-x-auto">
             <table className="w-full">
               <thead>
                 <tr className="border-b">
-                  <th className="text-left py-4 px-4 font-medium text-muted-foreground">Feature</th>
+                  <th className="text-left py-4 px-4 font-medium text-muted-foreground">{t('featureColumn')}</th>
                   {activeTiers.map((tier) => (
                     <th key={tier._id} className="text-center py-4 px-4">
                       <span className="font-bold text-foreground">{tier.displayName}</span>
                       <p className="text-sm font-normal text-muted-foreground">
-                        {formatPrice(tier.priceAmountCents)}/mo
+                        {t('values.perMonth', { value: formatPrice(tier.priceAmountCents) })}
                       </p>
                     </th>
                   ))}
@@ -388,10 +427,10 @@ export default function PricingPage() {
               </thead>
               <tbody>
                 {COMPARISON_FEATURES.map((feature) => (
-                  <tr key={feature.key} className="border-b last:border-b-0">
-                    <td className="py-4 px-4 text-sm text-foreground">{feature.label}</td>
+                  <tr key={feature} className="border-b last:border-b-0">
+                    <td className="py-4 px-4 text-sm text-foreground">{t(`comparison.${feature}`)}</td>
                     {activeTiers.map((tier) => {
-                      const value = getFeatureValue(tier, feature.key);
+                      const value = getFeatureValue(tier, feature);
                       return (
                         <td key={tier._id} className="text-center py-4 px-4">
                           {typeof value === 'boolean' ? (
@@ -418,44 +457,18 @@ export default function PricingPage() {
       <div className="py-16 bg-muted/30">
         <div className="container mx-auto px-4">
           <h2 className="text-3xl font-bold text-center text-foreground mb-12">
-            Frequently Asked Questions
+            {t('faq.title')}
           </h2>
 
           <div className="max-w-3xl mx-auto space-y-6">
-            <div className="bg-white rounded-xl p-6 border">
-              <h3 className="font-semibold text-foreground mb-2">Can I change my plan later?</h3>
-              <p className="text-muted-foreground text-sm">
-                Yes, you can upgrade or downgrade your plan at any time. When upgrading, you'll get immediate access to new features. When downgrading, the change takes effect at the end of your current billing period.
-              </p>
-            </div>
-
-            <div className="bg-white rounded-xl p-6 border">
-              <h3 className="font-semibold text-foreground mb-2">What happens when I hit my usage limits?</h3>
-              <p className="text-muted-foreground text-sm">
-                We'll notify you when you're approaching your limits. You can upgrade your plan at any time to get more capacity. Your existing patient data is always accessible even if you hit limits.
-              </p>
-            </div>
-
-            <div className="bg-white rounded-xl p-6 border">
-              <h3 className="font-semibold text-foreground mb-2">Is my data secure?</h3>
-              <p className="text-muted-foreground text-sm">
-                Absolutely. We take data security seriously. All data is encrypted in transit and at rest. We're committed to HIPAA compliance and follow industry best practices for healthcare data protection.
-              </p>
-            </div>
-
-            <div className="bg-white rounded-xl p-6 border">
-              <h3 className="font-semibold text-foreground mb-2">Do you offer discounts for annual billing?</h3>
-              <p className="text-muted-foreground text-sm">
-                Yes — annual billing saves ~17% across all paid tiers. Switch the toggle above any pricing card to see annual pricing.
-              </p>
-            </div>
-
-            <div className="bg-white rounded-xl p-6 border">
-              <h3 className="font-semibold text-foreground mb-2">What payment methods do you accept?</h3>
-              <p className="text-muted-foreground text-sm">
-                We accept all major credit and debit cards (Visa, Mastercard, American Express) through our secure payment processor, Stripe.
-              </p>
-            </div>
+            {FAQ_KEYS.map((key) => (
+              <div key={key} className="bg-white rounded-xl p-6 border">
+                <h3 className="font-semibold text-foreground mb-2">{t(`faq.${key}.question`)}</h3>
+                <p className="text-muted-foreground text-sm">
+                  {t(`faq.${key}.answer`)}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </div>
@@ -464,18 +477,18 @@ export default function PricingPage() {
       <div className="py-16">
         <div className="container mx-auto px-4 text-center">
           <h2 className="text-3xl font-bold text-foreground mb-4">
-            Ready to transform your practice?
+            {t('ctaTitle')}
           </h2>
           <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Join hundreds of pediatricians who are saving time and improving patient care with Pediascrybe.
+            {t('ctaBody')}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button size="lg" onClick={() => handleSelectPlan('professional')}>
-              Start Free Trial
+              {t('startTrial')}
               <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
             <Button variant="outline" size="lg" asChild>
-              <Link href="/contact">Contact Sales</Link>
+              <Link href="/contact">{t('contactSales')}</Link>
             </Button>
           </div>
         </div>

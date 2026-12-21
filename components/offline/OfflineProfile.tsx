@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from "next-intl"
 import { useEffect, useState } from 'react'
 import { WifiOff } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
@@ -8,6 +9,7 @@ import type { CachedDoctor, CachedService, CachedVaccin } from '@/lib/offline/ty
 import { Skeleton } from '@/components/ui/skeleton'
 
 export function OfflineProfile() {
+  const t = useTranslations("offline")
   const [doctor, setDoctor] = useState<CachedDoctor | null>(null)
   const [services, setServices] = useState<CachedService[]>([])
   const [vaccins, setVaccins] = useState<CachedVaccin[]>([])
@@ -41,7 +43,7 @@ export function OfflineProfile() {
   if (!doctor) {
     return (
       <div className="text-center py-12 text-muted-foreground">
-        <p>Profile not found in offline cache.</p>
+        <p>{t("notFound.profile")}</p>
       </div>
     )
   }
@@ -52,28 +54,28 @@ export function OfflineProfile() {
       <div className="w-full h-auto shadow-md rounded-lg p-4 bg-slate-50">
         <div className="flex flex-row w-full justify-between">
           <p className="font-light text-slate-900">
-            Dr{' '}
-            <span className="font-bold">
-              {doctor.firstname} {doctor.lastname}
-            </span>
+            {t.rich('profile.doctorName', {
+              name: `${doctor.firstname} ${doctor.lastname}`,
+              strong: (chunks) => <span className="font-bold">{chunks}</span>,
+            })}
           </p>
           <span className="flex items-center gap-2 text-xs text-amber-600 bg-amber-50 px-3 py-1.5 rounded-full">
             <WifiOff className="h-3 w-3" />
-            Offline — read only
+            {t("offlineReadOnly")}
           </span>
         </div>
         <div className="grid grid-cols-3 gap-4 mt-4">
           <p className="text-sm font-semibold">
-            Email: <span className="font-normal">{doctor.email}</span>
+            {t("profile.email")} <span className="font-normal">{doctor.email}</span>
           </p>
           <p className="text-sm font-semibold">
-            Phone: <span className="font-normal">{doctor.phone}</span>
+            {t("profile.phone")} <span className="font-normal">{doctor.phone}</span>
           </p>
           <p className="text-sm font-semibold">
-            Specialty: <span className="font-normal">{doctor.spec}</span>
+            {t("profile.specialty")} <span className="font-normal">{doctor.spec}</span>
           </p>
           <p className="text-sm font-semibold col-span-2">
-            Address: <span className="font-normal">{doctor.address}</span>
+            {t("profile.address")} <span className="font-normal">{doctor.address}</span>
           </p>
         </div>
       </div>
@@ -81,12 +83,12 @@ export function OfflineProfile() {
       {/* Tracked Vaccines */}
       <div className="w-full h-auto shadow-md rounded-lg p-4 bg-slate-50 mt-4">
         <div className="flex flex-row items-center justify-between mb-4">
-          <p className="text-sm font-semibold">Tracked Vaccines</p>
+          <p className="text-sm font-semibold">{t("profile.trackedVaccines")}</p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {vaccins.length === 0 ? (
             <p className="text-sm text-slate-500 col-span-full">
-              No tracked vaccines cached.
+              {t("profile.noVaccines")}
             </p>
           ) : (
             vaccins.map((v) => (
@@ -103,12 +105,12 @@ export function OfflineProfile() {
       {/* Services */}
       <div className="w-full h-auto shadow-md rounded-lg p-4 bg-slate-50 mt-4">
         <div className="flex flex-row items-center justify-between mb-4">
-          <p className="text-sm font-semibold">Services</p>
+          <p className="text-sm font-semibold">{t("profile.services")}</p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {services.length === 0 ? (
             <p className="text-sm text-slate-500 col-span-full">
-              No services cached.
+              {t("profile.noServices")}
             </p>
           ) : (
             services.map((s) => (

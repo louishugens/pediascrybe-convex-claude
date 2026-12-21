@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import {
@@ -23,6 +24,7 @@ import {
   AlertTriangle
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useLocaleFormat } from '@/hooks/use-locale-format';
 
 type UpgradeReason = 
   | 'feature_locked'
@@ -39,50 +41,55 @@ interface UpgradeModalProps {
   limit?: number;
 }
 
-const REASON_CONFIG: Record<UpgradeReason, {
-  icon: React.ReactNode;
-  title: string;
-  description: (featureName?: string, currentCount?: number, limit?: number) => string;
-  recommendedTier: string;
-}> = {
+const REASON_CONFIG = {
   feature_locked: {
     icon: <Lock className="w-6 h-6" />,
-    title: 'Feature Locked',
-    description: (featureName) => `${featureName || 'This feature'} is not available on your current plan. Upgrade to unlock it.`,
-    recommendedTier: 'professional',
+    titleKey: 'featureLockedTitle',
   },
   patient_limit: {
     icon: <AlertTriangle className="w-6 h-6" />,
-    title: 'Patient Limit Reached',
-    description: (_, currentCount, limit) => `You've reached your limit of ${limit} active patients. Upgrade to add more patients to your practice.`,
-    recommendedTier: 'professional',
+    titleKey: 'patientLimitTitle',
+    limitKey: 'patientLimit',
+    noLimitKey: 'patientLimitGeneric',
   },
   ai_query_limit: {
     icon: <TrendingUp className="w-6 h-6" />,
-    title: 'AI Query Limit Reached',
-    description: (_, currentCount, limit) => `You've used all ${limit} AI queries for this month. Upgrade for more queries or wait until next month.`,
-    recommendedTier: 'professional',
+    titleKey: 'aiLimitTitle',
+    limitKey: 'aiLimit',
+    noLimitKey: 'aiLimitGeneric',
   },
   document_limit: {
     icon: <TrendingUp className="w-6 h-6" />,
-    title: 'Document Limit Reached',
-    description: (_, currentCount, limit) => `You've reached your monthly document generation limit of ${limit}. Upgrade for more capacity.`,
-    recommendedTier: 'professional',
+    titleKey: 'documentLimitTitle',
+    limitKey: 'documentLimit',
+    noLimitKey: 'documentLimitGeneric',
   },
-};
+} as const;
+
+type TierKey = 'essentials' | 'professional' | 'complete' | 'institution';
 
 export function UpgradeModal({
   open,
   onOpenChange,
   reason,
   featureName,
-  currentCount,
   limit,
 }: UpgradeModalProps) {
   const tiers = useQuery(api.stripe.getSubscriptionTiers);
   const currentSubscription = useQuery(api.subscriptions.getCurrentSubscriptionDetails);
 
+  const t = useTranslations('billing.upgrade');
+  const tPricing = useTranslations('billing.pricing');
+  const tTiers = useTranslations('billing.tiers');
+  const { number } = useLocaleFormat();
+
   const config = REASON_CONFIG[reason];
+  const description =
+    'limitKey' in config
+      ? limit === undefined
+        ? t(config.noLimitKey)
+        : t(config.limitKey, { limit })
+      : t('featureLocked', { feature: featureName || t('thisFeature') });
   const currentTierName = currentSubscription?.tier || 'free';
 
   const getTierIcon = (tierName: string) => {
@@ -132,9 +139,9 @@ export function UpgradeModal({
           )}>
             {config.icon}
           </div>
-          <DialogTitle>{config.title}</DialogTitle>
+          <DialogTitle>{t(config.titleKey)}</DialogTitle>
           <DialogDescription>
-            {config.description(featureName, currentCount, limit)}
+            {description}
           </DialogDescription>
         </DialogHeader>
 
@@ -142,7 +149,7 @@ export function UpgradeModal({
           {/* Upgrade Options */}
           {availableUpgrades.length > 0 ? (
             <div className="space-y-3">
-              <p className="text-sm font-medium text-foreground">Upgrade options:</p>
+              <p className="text-sm font-medium text-foreground">{t('options')}</p>
               {availableUpgrades.map((tier) => (
                 <div
                   key={tier._id}
@@ -166,25 +173,27 @@ export function UpgradeModal({
                           <h4 className="font-semibold text-foreground">{tier.displayName}</h4>
                           {tier.isPopular && (
                             <Badge variant="secondary" className="text-xs">
-                              Recommended
+                              {t('recommended')}
                             </Badge>
                           )}
                         </div>
-                        <p className="text-sm text-muted-foreground">{tier.description}</p>
+                        <p className="text-sm text-muted-foreground">{tTiers.has(tier.name as TierKey) ? tTiers(tier.name as TierKey) : tier.description}</p>
                         <div className="mt-2 flex flex-wrap gap-2 text-xs text-muted-foreground">
                           <span>
-                            {tier.limits.patientCount.toLocaleString()} patients
+                            {t('patients', { count: tier.limits.patientCount })}
                           </span>
                           <span>•</span>
                           <span>
-                            {(tier.limits as any).aiCredits} AI credits/mo
+                            {t('credits', { count: (tier.limits as any).aiCredits ?? 0 })}
                           </span>
                         </div>
                       </div>
                     </div>
                     <div className="text-right">
                       <p className="font-bold text-foreground">
-                        ${(tier.priceAmountCents / 100).toFixed(0)}/mo
+                        {tPricing('amountPerMonth', {
+                          amount: number(tier.priceAmountCents / 100, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }),
+                        })}
                       </p>
                     </div>
                   </div>
@@ -193,18 +202,18 @@ export function UpgradeModal({
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
-              You're already on the highest plan available.
+              {t('highest')}
             </p>
           )}
 
           {/* Actions */}
           <div className="flex gap-3 pt-2">
             <Button variant="outline" onClick={() => onOpenChange(false)} className="flex-1">
-              Maybe Later
+              {t('maybeLater')}
             </Button>
             <Button asChild className="flex-1">
               <Link href="/user/pricing">
-                View All Plans
+                {t('viewAll')}
                 <ArrowRight className="w-4 h-4 ml-2" />
               </Link>
             </Button>
@@ -249,6 +258,7 @@ interface FeatureLockedProps {
 }
 
 export function FeatureLocked({ featureName, requiredTier, children }: FeatureLockedProps) {
+  const tGuard = useTranslations('billing.guard');
   const [showModal, setShowModal] = useState(false);
 
   return (
@@ -262,7 +272,7 @@ export function FeatureLocked({ featureName, requiredTier, children }: FeatureLo
             <Lock className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
             <p className="text-sm font-medium text-foreground">{featureName}</p>
             <p className="text-xs text-muted-foreground">
-              Upgrade to {requiredTier} to unlock
+              {tGuard('upgradeTo', { plan: requiredTier })}
             </p>
           </div>
         </div>

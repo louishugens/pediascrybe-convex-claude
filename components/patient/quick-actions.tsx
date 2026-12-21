@@ -2,6 +2,7 @@
 
 import { motion } from 'motion/react';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { FileText, Shield, Receipt, ChevronRight, LucideIcon, UserPlus, FlaskConical, Pill } from 'lucide-react';
 import { InviteDialog } from '@/components/portal/invite-dialog';
 import { useQuery } from 'convex/react';
@@ -52,6 +53,7 @@ function QuickActionItem({ href, label, Icon, color, badge }: QuickActionItemPro
 }
 
 export default function QuickActions({ patientId, patientName, patientEmail }: QuickActionsProps) {
+  const t = useTranslations('patients.quickActions');
   const pid = patientId as Id<'patients'>;
   const activeScripts = useQuery(api.appointments.listActivePrescriptionsByPatient, { patientId: pid });
   const labs = useQuery(api.appointments.listLabOrdersByPatient, { patientId: pid });
@@ -69,47 +71,47 @@ export default function QuickActions({ patientId, patientName, patientEmail }: Q
       className="rounded-xl border border-border/50 bg-card/50 backdrop-blur-sm p-4 shadow-sm"
     >
       <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-3">
-        Quick Actions
+        {t('title')}
       </h4>
 
       <div className="space-y-2">
         <QuickActionItem
           href={`/user/patients/${patientId}/reports`}
-          label="Reports & Certificates"
+          label={t('reports')}
           Icon={FileText}
           color="text-primary"
         />
         <QuickActionItem
           href={`/user/patients/${patientId}/vaccines`}
-          label="Vaccines"
+          label={t('vaccines')}
           Icon={Shield}
           color="text-primary"
         />
         <QuickActionItem
           href={`/user/patients/${patientId}/labs`}
-          label="Labs"
+          label={t('labs')}
           Icon={FlaskConical}
           color="text-primary"
           badge={
             pendingLabsCount > 0 ? (
-              <Badge variant="secondary" className="text-[10px]">{pendingLabsCount} pending</Badge>
+              <Badge variant="secondary" className="text-[10px]">{t('pendingCount', { count: pendingLabsCount })}</Badge>
             ) : undefined
           }
         />
         <QuickActionItem
           href={`/user/patients/${patientId}/prescriptions`}
-          label="Prescriptions"
+          label={t('prescriptions')}
           Icon={Pill}
           color="text-primary"
           badge={
             activeScriptsCount > 0 ? (
-              <Badge variant="secondary" className="text-[10px]">{activeScriptsCount} active</Badge>
+              <Badge variant="secondary" className="text-[10px]">{t('activeCount', { count: activeScriptsCount })}</Badge>
             ) : undefined
           }
         />
         <QuickActionItem
           href={`/user/patients/${patientId}/receipts`}
-          label="Receipts"
+          label={t('receipts')}
           Icon={Receipt}
           color="text-amber-500"
         />
@@ -120,7 +122,7 @@ export default function QuickActions({ patientId, patientName, patientEmail }: Q
         <InviteDialog
           patientId={patientId as any}
           patientEmail={patientEmail}
-          patientName={patientName || "this patient"}
+          patientName={patientName || t('thisPatient')}
         />
       </div>
     </motion.div>

@@ -1,5 +1,6 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
+import { useTranslations } from 'next-intl'
 import { useForm, Control, useFieldArray, useWatch, FieldError  } from 'react-hook-form';
 import * as Yup from 'yup'
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -7,7 +8,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation'
 import { BeatLoader } from 'react-spinners';
 import { XCircleIcon } from '@heroicons/react/24/outline';
-import { formatDistanceToNow, format } from "date-fns"
+import { formatDistanceToNow } from "date-fns"
+import { useLocaleFormat } from "@/hooks/use-locale-format"
 import PulseLoader from "react-spinners/PulseLoader"
 import  * as z from "zod"
 import { refresh } from '@/app/actions';
@@ -36,29 +38,45 @@ type AppointmentType = Doc<"appointments"> & {
 };
 
 
-export const formSchema = z.object({
-  prescriptions: z
-    .array(
-      z.object({
-        drug: z.string().min(1).refine((value) => value.trim() !== "", {
-          message: "Please enter the drug name",
-        }),
-        count: z
-          .number()
-          .min(1, { message: "Must be greater than 1" }),
-        unit: z.string().min(1).default("flacon"),
-        posology: z.string().min(1).refine((value) => value.trim() !== "", {
-          message: "Please enter the posology",
-        }),
-      })
-    )
-    .min(1, {
-      message: "Please add at least one prescription",
-    }),
-});
+type ValidationKey =
+  | 'drugRequired'
+  | 'countMin'
+  | 'unitRequired'
+  | 'posologyRequired'
+  | 'atLeastOne';
+
+const makeFormSchema = (msg: (key: ValidationKey) => string) =>
+  z.object({
+    prescriptions: z
+      .array(
+        z.object({
+          drug: z
+            .string()
+            .min(1, { message: msg('drugRequired') })
+            .refine((value) => value.trim() !== "", {
+              message: msg('drugRequired'),
+            }),
+          count: z
+            .number({ error: msg('countMin') })
+            .min(1, { message: msg('countMin') }),
+          unit: z.string().min(1, { message: msg('unitRequired') }).default("flacon"),
+          posology: z
+            .string()
+            .min(1, { message: msg('posologyRequired') })
+            .refine((value) => value.trim() !== "", {
+              message: msg('posologyRequired'),
+            }),
+        })
+      )
+      .min(1, { message: msg('atLeastOne') }),
+  });
 
 
 const AddPrescriptions = ({patient, patientId, appointment}: {patient: PatientType, patientId: string, appointment?: AppointmentType}) => {
+  const t = useTranslations('prescriptions')
+  const tCommon = useTranslations('common')
+  const { formatDate } = useLocaleFormat()
+  const formSchema = useMemo(() => makeFormSchema((key) => t(`validation.${key}`)), [t])
   const [loading, setLoading] = useState(false)
   const [noReturn, setNoReturn] = useState(false)
   const [hasFetched, setHasFetched] = useState(false)
@@ -257,7 +275,7 @@ const AddPrescriptions = ({patient, patientId, appointment}: {patient: PatientTy
 
   // }, [patient.birthdate]);
 
-  type FormValues = z.infer<typeof formSchema>
+  type FormValues = z.infer<ReturnType<typeof makeFormSchema>>
 
   const {
     register,
@@ -283,7 +301,7 @@ const AddPrescriptions = ({patient, patientId, appointment}: {patient: PatientTy
     name: "prescriptions",
     control,
     rules: {
-      required: "Please append at least 1 prescription"
+      required: t("validation.atLeastOne")
     }
   });
 
@@ -347,20 +365,20 @@ const AddPrescriptions = ({patient, patientId, appointment}: {patient: PatientTy
     <div className="pb-4">
     <div className="w-full h-auto shadow-md rounded-lg p-4 bg-slate-50 mt-4 text-sm">
       <div className="flex items-center justify-between mb-2">
-        <p className='font-bold'>Add medicines</p>
+        <p className='font-bold'>{t("form.title")}</p>
         <button
           type="button"
           onClick={handleBack}
           className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
-          Return
+          {t("form.return")}
         </button>
       </div>
       {isStandalone && (
         <div className="mt-2">
           <label className="flex flex-col gap-2">
-            <span className="font-medium text-sm">Attach to consultation (optional)</span>
+            <span className="font-medium text-sm">{t("form.attachToVisit")}</span>
             <Select
               value={selectedAppointmentId ?? 'none'}
               onValueChange={(v) => setSelectedAppointmentId(v === 'none' ? undefined : v)}
@@ -369,10 +387,10 @@ const AddPrescriptions = ({patient, patientId, appointment}: {patient: PatientTy
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="none">Standalone (no consultation)</SelectItem>
+                <SelectItem value="none">{t("form.standaloneOption")}</SelectItem>
                 {(patientAppointments ?? []).map((a) => (
                   <SelectItem key={a._id} value={a._id}>
-                    {format(new Date(a.startDate), 'MMM d, yyyy')}
+                    {formatDate(a.startDate, 'PP')}
                     {a.motif ? ` · ${a.motif}` : ''}
                   </SelectItem>
                 ))}
@@ -384,11 +402,11 @@ const AddPrescriptions = ({patient, patientId, appointment}: {patient: PatientTy
       <form className='mt-4' onSubmit={handleSubmit(onSubmit)}>
       {
         noReturn ? (
-          <span className='font-light text-red-500'>No prescription suggestions could be generated for this patient.</span>
+          <span className='font-light text-red-500'>{t("form.noSuggestions")}</span>
         ) : isLoading || checkingAccess ? (
-          <span className='font-light text-primary flex flex-row gap-2 items-center justify-start'><span>ScrybeGPT thinking </span><Spinner aria-label="Loading Spinner" data-testid="loader"/></span>
+          <span className='font-light text-primary flex flex-row gap-2 items-center justify-start'><span>{t("form.scrybeThinking")}</span><Spinner aria-label={tCommon("loading")} data-testid="loader"/></span>
         ) : (
-          <span className='font-light text-primary flex flex-row gap-2 items-center justify-start'><span>Generate with ScrybeGPT? </span><span className='px-4 py-1 rounded-full bg-primary text-primary-foreground text-xs cursor-pointer' onClick={fetchPrescriptionsSuggestions}>Yes</span></span>
+          <span className='font-light text-primary flex flex-row gap-2 items-center justify-start'><span>{t("form.generateWithScrybe")}</span><span className='px-4 py-1 rounded-full bg-primary text-primary-foreground text-xs cursor-pointer' onClick={fetchPrescriptionsSuggestions}>{tCommon("yes")}</span></span>
         )
       }
       {fields.map((field, index) => {
@@ -398,14 +416,14 @@ const AddPrescriptions = ({patient, patientId, appointment}: {patient: PatientTy
             <div className='grid grid-cols-12 gap-4'>
               <div className="col-span-4">
                 <label className="flex flex-col mb-4 h-16">
-                  <span className='font-medium text-sm'>Drug {index + 1}</span>
+                  <span className='font-medium text-sm'>{t("form.drug", { number: index + 1 })}</span>
                   <input placeholder='Paracetamol' className='placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full text-sm py-1 px-4' type='text' {...register(`prescriptions.${index}.drug`)}/>
                   <p className='px-4 pt-1 text-sm text-red-600'>{errors?.prescriptions?.[index]?.drug?.message}</p>
                 </label>
               </div>
               <div className="col-span-2">
                 <label className="flex flex-col mb-4 h-16">
-                  <span className='font-medium text-sm'>Count</span>
+                  <span className='font-medium text-sm'>{t("form.count")}</span>
                   <input  
                     className='placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full text-sm py-1 px-4' 
                     type='number' 
@@ -418,15 +436,15 @@ const AddPrescriptions = ({patient, patientId, appointment}: {patient: PatientTy
               </div>
               <div className="col-span-2">
                 <label className="flex flex-col mb-4 h-16">
-                  <span className='font-medium text-sm'>Unit</span>
-                  <input placeholder='flacon, bottle, vial, etc...' className='placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full text-sm py-1 px-4' type='text' {...register(`prescriptions.${index}.unit`)}/>
+                  <span className='font-medium text-sm'>{t("form.unit")}</span>
+                  <input placeholder={t("form.unitPlaceholder")} className='placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full text-sm py-1 px-4' type='text' {...register(`prescriptions.${index}.unit`)}/>
                   <p className='px-4 pt-1 text-sm text-red-600'>{errors?.prescriptions?.[index]?.unit?.message}</p>
                 </label>
               </div>
               <div className="col-span-4">
                 <label className="flex flex-col mb-4 h-16">
-                  <span className='font-medium text-sm'>Posology</span>
-                  <input placeholder='1 pill twice a day for 7 days' className='placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full text-sm py-1 px-4' type='text' {...register(`prescriptions.${index}.posology`)}/>
+                  <span className='font-medium text-sm'>{t("form.posology")}</span>
+                  <input placeholder={t("form.posologyPlaceholder")} className='placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full text-sm py-1 px-4' type='text' {...register(`prescriptions.${index}.posology`)}/>
                   <p className='px-4 pt-1 text-sm text-red-600'>{errors?.prescriptions?.[index]?.posology?.message}</p>
                 </label>
               </div>
@@ -439,15 +457,15 @@ const AddPrescriptions = ({patient, patientId, appointment}: {patient: PatientTy
         <div className="flex flex-row justify-between">
           <button className='py-1 px-4 rounded-full bg-primary/70 hover:bg-primary text-primary-foreground text-sm  mt-4 flex flex-row gap-2 items-center justify-center' type='button' onClick={() => append({drug: '', count: 1, unit: 'flacon', posology: ''})}>
             <PlusIcon className='h-4 w-4' />
-            Add Medicine
+            {t("form.addMedicine")}
           </button>
           {<button className='py-1 px-4 rounded-full bg-primary text-primary-foreground text-sm  mt-4 flex flex-row gap-2 items-center justify-center' type='submit'>
             {
               loading
               ?
-              <span className='flex flex-row gap-2 items-center justify-center'><span>Saving prescription </span><Spinner aria-label="Loading Spinner" data-testid="loader"/></span>
+              <span className='flex flex-row gap-2 items-center justify-center'><span>{t("form.saving")}</span><Spinner aria-label={tCommon("loading")} data-testid="loader"/></span>
               :
-                "Save Prescription"}
+                t("form.save")}
           </button>}
         </div>
       </form>
@@ -459,7 +477,7 @@ const AddPrescriptions = ({patient, patientId, appointment}: {patient: PatientTy
       open={showUpgradeModal}
       onOpenChange={setShowUpgradeModal}
       reason={aiBlockReason?.includes('limit') ? 'ai_query_limit' : 'feature_locked'}
-      featureName="AI Prescription Recommendations"
+      featureName={t("form.aiFeatureName")}
     />
 
     {/* Upgrade Modal for Feature Locked */}
@@ -467,7 +485,7 @@ const AddPrescriptions = ({patient, patientId, appointment}: {patient: PatientTy
       open={showFeatureLockedModal}
       onOpenChange={setShowFeatureLockedModal}
       reason="feature_locked"
-      featureName="Prescriptions"
+      featureName={t("form.featureName")}
     />
     </div>
   )

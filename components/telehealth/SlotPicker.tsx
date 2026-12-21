@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import { Button } from "@/components/ui/button"
@@ -15,6 +16,8 @@ interface SlotPickerProps {
 }
 
 export function SlotPicker({ doctorId, date, selectedSlot, onSelect }: SlotPickerProps) {
+  const t = useTranslations("telehealth")
+  const tCommon = useTranslations("common")
   const slots = useQuery(api.telehealthAvailability.getAvailableSlots, {
     doctorId,
     date,
@@ -23,7 +26,7 @@ export function SlotPicker({ doctorId, date, selectedSlot, onSelect }: SlotPicke
   if (slots === undefined) {
     return (
       <div className="flex items-center justify-center py-8">
-        <Spinner />
+        <Spinner aria-label={tCommon("loading")} />
       </div>
     )
   }
@@ -40,7 +43,7 @@ export function SlotPicker({ doctorId, date, selectedSlot, onSelect }: SlotPicke
   if (filteredSlots.length === 0) {
     return (
       <p className="text-center text-sm text-muted-foreground py-8">
-        No available slots for this date.
+        {t("slots.empty")}
       </p>
     )
   }

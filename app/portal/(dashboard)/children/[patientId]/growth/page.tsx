@@ -1,10 +1,12 @@
 "use client"
 
+import { useTranslations } from "next-intl"
+import { useLocaleFormat } from "@/hooks/use-locale-format"
 import { useParams } from "next/navigation"
 import { useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import { Id } from "@/convex/_generated/dataModel"
-import { format, differenceInDays } from "date-fns"
+import { differenceInDays } from "date-fns"
 import { TrendingUp, ChevronLeft, ChevronRight } from "lucide-react"
 import { useState, useMemo } from "react"
 import ChartPreview from "@/components/patient/chart-preview"
@@ -12,26 +14,20 @@ import { Button } from "@/components/ui/button"
 import { AIExplainerCard } from "@/components/portal/ai-explainer-card"
 
 import PortalGrowthSkeleton, { PortalGrowthChartAreaSkeleton } from "@/components/skeletons/portal-growth-skeleton"
-interface ChartConfig {
-  type: string
-  title: string
-  ylabel: string
-  xlabel: string
-  yUnit: string
-  xUnit: string
-  mesure: string
-  refType: string
-}
-
-const chartConfigs: ChartConfig[] = [
-  { type: "wfa", title: "Weight for Age", ylabel: "Weight (kg)", xlabel: "Age (days)", yUnit: "kg", xUnit: "days", mesure: "age", refType: "wfa" },
-  { type: "hfa", title: "Height for Age", ylabel: "Height (cm)", xlabel: "Age (days)", yUnit: "cm", xUnit: "days", mesure: "age", refType: "hfa" },
-  { type: "wfl", title: "Weight for Length", ylabel: "Weight (kg)", xlabel: "Length (cm)", yUnit: "kg", xUnit: "cm", mesure: "length", refType: "wfl0To2" },
-  { type: "bfa", title: "BMI for Age", ylabel: "BMI (kg/m\u00b2)", xlabel: "Age (days)", yUnit: "kg/m\u00b2", xUnit: "days", mesure: "age", refType: "bfa" },
-  { type: "hcfa", title: "Head Circumference", ylabel: "Head Circ. (cm)", xlabel: "Age (days)", yUnit: "cm", xUnit: "days", mesure: "age", refType: "hcfa" },
-]
+// Labels are translation keys (portal.growth.charts.* and portal.growth.axis.*).
+// `mesure`, `type` and `refType` are data keys and stay as they are.
+const chartConfigs = [
+  { type: "wfa", ylabelKey: "weight", xlabelKey: "ageDays", yUnit: "kg", xUnit: "days", mesure: "age", refType: "wfa" },
+  { type: "hfa", ylabelKey: "height", xlabelKey: "ageDays", yUnit: "cm", xUnit: "days", mesure: "age", refType: "hfa" },
+  { type: "wfl", ylabelKey: "weight", xlabelKey: "length", yUnit: "kg", xUnit: "cm", mesure: "length", refType: "wfl0To2" },
+  { type: "bfa", ylabelKey: "bmi", xlabelKey: "ageDays", yUnit: "kg/m\u00b2", xUnit: "days", mesure: "age", refType: "bfa" },
+  { type: "hcfa", ylabelKey: "headShort", xlabelKey: "ageDays", yUnit: "cm", xUnit: "days", mesure: "age", refType: "hcfa" },
+] as const
 
 export default function GrowthPage() {
+  const t = useTranslations("portal")
+  const tCommon = useTranslations("common")
+  const { formatDate } = useLocaleFormat()
   const params = useParams()
   const patientId = params.patientId as Id<"patients">
   const [currentIndex, setCurrentIndex] = useState(0)
@@ -124,13 +120,13 @@ export default function GrowthPage() {
     return (
       <div className="space-y-6">
         <div>
-          <h2 className="text-xl font-bold">Growth Charts</h2>
-          <p className="text-sm text-muted-foreground">Track your child&apos;s growth over time</p>
+          <h2 className="text-xl font-bold">{t("growth.title")}</h2>
+          <p className="text-sm text-muted-foreground">{t("growth.description")}</p>
         </div>
         <div className="text-center py-12 text-muted-foreground">
           <TrendingUp className="h-10 w-10 mx-auto mb-3 opacity-50" />
-          <p>No growth data recorded yet.</p>
-          <p className="text-xs mt-1">Growth data is recorded during appointments.</p>
+          <p>{t("growth.empty")}</p>
+          <p className="text-xs mt-1">{t("growth.emptyHint")}</p>
         </div>
       </div>
     )
@@ -142,8 +138,8 @@ export default function GrowthPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold">Growth Charts</h2>
-        <p className="text-sm text-muted-foreground">Track your child&apos;s growth over time</p>
+        <h2 className="text-xl font-bold">{t("growth.title")}</h2>
+        <p className="text-sm text-muted-foreground">{t("growth.description")}</p>
       </div>
 
       {/* AI Growth Explainer */}
@@ -172,21 +168,22 @@ export default function GrowthPage() {
       {/* Chart Navigation */}
       <div className="rounded-xl border border-border/50 bg-card/50 p-4">
         <div className="flex items-center justify-between mb-4">
-          <Button variant="ghost" size="icon" onClick={goToPrev}>
+          <Button variant="ghost" size="icon" onClick={goToPrev} aria-label={tCommon("previous")}>
             <ChevronLeft className="h-5 w-5" />
           </Button>
-          <h3 className="font-semibold text-foreground">{currentConfig.title}</h3>
-          <Button variant="ghost" size="icon" onClick={goToNext}>
+          <h3 className="font-semibold text-foreground">{t(`growth.charts.${currentConfig.type}`)}</h3>
+          <Button variant="ghost" size="icon" onClick={goToNext} aria-label={tCommon("next")}>
             <ChevronRight className="h-5 w-5" />
           </Button>
         </div>
 
         {/* Dot Indicators */}
         <div className="flex justify-center gap-2 mb-4">
-          {chartConfigs.map((_, index) => (
+          {chartConfigs.map((config, index) => (
             <button
               key={index}
               onClick={() => setCurrentIndex(index)}
+              aria-label={t(`growth.charts.${config.type}`)}
               className={`w-2 h-2 rounded-full transition-colors ${
                 currentIndex === index ? "bg-primary" : "bg-muted-foreground/30"
               }`}
@@ -200,18 +197,18 @@ export default function GrowthPage() {
         ) : chartData.length > 0 ? (
           <ChartPreview
             type={currentConfig.type}
-            title={currentConfig.title}
-            ylabel={currentConfig.ylabel}
-            xlabel={currentConfig.xlabel}
+            title={t(`growth.charts.${currentConfig.type}`)}
+            ylabel={t(`growth.axis.${currentConfig.ylabelKey}`)}
+            xlabel={t(`growth.axis.${currentConfig.xlabelKey}`)}
             name={patientName}
             data={chartData}
             mesure={currentConfig.mesure}
-            xUnit={currentConfig.xUnit}
+            xUnit={currentConfig.xUnit === "days" ? t("growth.unitDays") : currentConfig.xUnit}
             yUnit={currentConfig.yUnit}
           />
         ) : (
           <div className="flex items-center justify-center h-[350px] text-muted-foreground text-sm">
-            No reference data available for this chart type.
+            {t("growth.noReference")}
           </div>
         )}
       </div>
@@ -219,17 +216,17 @@ export default function GrowthPage() {
       {/* Data Table */}
       <div>
         <h3 className="font-semibold text-sm uppercase tracking-wide text-muted-foreground mb-3">
-          Measurements
+          {t("growth.measurements")}
         </h3>
         <div className="rounded-xl border border-border/50 overflow-hidden">
           <table className="w-full">
             <thead>
               <tr className="bg-muted/50">
-                <th className="text-left px-4 py-3 text-sm font-medium text-muted-foreground">Date</th>
-                <th className="text-left px-4 py-3 text-sm font-medium text-muted-foreground">Age</th>
-                <th className="text-right px-4 py-3 text-sm font-medium text-muted-foreground">Weight (kg)</th>
-                <th className="text-right px-4 py-3 text-sm font-medium text-muted-foreground">Height (cm)</th>
-                <th className="text-right px-4 py-3 text-sm font-medium text-muted-foreground">Head (cm)</th>
+                <th className="text-left px-4 py-3 text-sm font-medium text-muted-foreground">{t("growth.date")}</th>
+                <th className="text-left px-4 py-3 text-sm font-medium text-muted-foreground">{t("growth.age")}</th>
+                <th className="text-right px-4 py-3 text-sm font-medium text-muted-foreground">{t("growth.axis.weight")}</th>
+                <th className="text-right px-4 py-3 text-sm font-medium text-muted-foreground">{t("growth.axis.height")}</th>
+                <th className="text-right px-4 py-3 text-sm font-medium text-muted-foreground">{t("growth.head")}</th>
               </tr>
             </thead>
             <tbody>
@@ -241,13 +238,13 @@ export default function GrowthPage() {
                   const ageYears = Math.floor(ageMonths / 12)
                   const remainingMonths = ageMonths % 12
                   const ageStr = ageYears > 0
-                    ? `${ageYears}y ${remainingMonths}m`
-                    : `${ageMonths}m`
+                    ? t("growth.ageYearsMonths", { years: ageYears, months: remainingMonths })
+                    : t("growth.ageMonths", { months: ageMonths })
 
                   return (
                     <tr key={measurement._id} className="border-t border-border/50">
                       <td className="px-4 py-3 text-sm">
-                        {format(new Date(measurement.startDate), "MMM d, yyyy")}
+                        {formatDate(measurement.startDate, "PP")}
                       </td>
                       <td className="px-4 py-3 text-sm text-muted-foreground">{ageStr}</td>
                       <td className="px-4 py-3 text-sm text-right font-medium">

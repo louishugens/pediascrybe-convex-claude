@@ -1,13 +1,15 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
+import { useTranslations } from 'next-intl'
 import { useForm, useFieldArray  } from 'react-hook-form';
 import * as Yup from 'yup'
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useRouter } from 'next/navigation'
 import { BeatLoader } from 'react-spinners';
 import { XCircleIcon } from '@heroicons/react/24/outline';
-import { formatDistanceToNow, format } from "date-fns"
+import { formatDistanceToNow } from "date-fns"
+import { useLocaleFormat } from "@/hooks/use-locale-format"
 import { Spinner } from '@/components/ui/spinner';
 import { refresh } from '@/app/actions';
 import { experimental_useObject as useObject } from '@ai-sdk/react';
@@ -27,14 +29,18 @@ import {
 } from '@/components/ui/select';
 import type { Id } from '@/convex/_generated/dataModel';
 
-const ExamsSchema =  Yup.object({
+const makeExamsSchema = (msg: (key: 'examRequired' | 'atLeastOne') => string) => Yup.object({
   exams: Yup.array().of(
     Yup.object().shape({
-      exam: Yup.string().required('Please enter the exam'),
-  })).required('Please add at least one exam').min(1, 'Please add at least one exam')
+      exam: Yup.string().required(msg('examRequired')),
+  })).required(msg('atLeastOne')).min(1, msg('atLeastOne'))
 }).required();
 
 const AddExams = ({patient, patientId, appointment}: { patient: any; patientId: string; appointment?: any }) => {
+  const t = useTranslations('labs')
+  const tCommon = useTranslations('common')
+  const { formatDate } = useLocaleFormat()
+  const examsFormSchema = useMemo(() => makeExamsSchema((key) => t(`validation.${key}`)), [t])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const [color, setColor] = useState('#ffffff')
@@ -218,7 +224,7 @@ const AddExams = ({patient, patientId, appointment}: { patient: any; patientId: 
     watch,
     control,
   } = useForm({
-    resolver: yupResolver(ExamsSchema),
+    resolver: yupResolver(examsFormSchema),
     defaultValues: {
       exams: exams,
     },
@@ -228,7 +234,7 @@ const AddExams = ({patient, patientId, appointment}: { patient: any; patientId: 
     name: "exams",
     control,
     rules: {
-      required: "Please append at least 1 exam"
+      required: t("validation.atLeastOne")
     }
   });
 
@@ -277,11 +283,11 @@ const AddExams = ({patient, patientId, appointment}: { patient: any; patientId: 
   return (
     <div className="pb-4">
     <div className="w-full h-auto shadow-md rounded-lg p-4 bg-slate-50 mt-4 text-sm">
-      <p>Add exams </p>
+      <p>{t("form.title")}</p>
       {isStandalone && (
         <div className="mt-4">
           <label className="flex flex-col gap-2">
-            <span className="font-medium text-sm">Attach to consultation (optional)</span>
+            <span className="font-medium text-sm">{t("form.attachToVisit")}</span>
             <Select
               value={selectedAppointmentId ?? 'none'}
               onValueChange={(v) => setSelectedAppointmentId(v === 'none' ? undefined : v)}
@@ -290,10 +296,10 @@ const AddExams = ({patient, patientId, appointment}: { patient: any; patientId: 
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="none">Standalone (no consultation)</SelectItem>
+                <SelectItem value="none">{t("form.standaloneOption")}</SelectItem>
                 {(patientAppointments ?? []).map((a) => (
                   <SelectItem key={a._id} value={a._id}>
-                    {format(new Date(a.startDate), 'MMM d, yyyy')}
+                    {formatDate(a.startDate, 'PP')}
                     {a.motif ? ` · ${a.motif}` : ''}
                   </SelectItem>
                 ))}
@@ -305,16 +311,16 @@ const AddExams = ({patient, patientId, appointment}: { patient: any; patientId: 
       <form className='mt-4' onSubmit={handleSubmit(onSubmit)}>
       {
         noReturn ? (
-          <span className='font-light text-red-500'>No exam suggestions could be generated for this patient.</span>
+          <span className='font-light text-red-500'>{t("form.noSuggestions")}</span>
         ) : isLoading || checkingAccess ? (
-          <span className='font-light text-primary flex flex-row gap-2 items-center justify-start'><span>ScrybeGPT thinking </span><Spinner aria-label="Loading Spinner" data-testid="loader"/></span>
+          <span className='font-light text-primary flex flex-row gap-2 items-center justify-start'><span>{t("form.scrybeThinking")}</span><Spinner aria-label={tCommon("loading")} data-testid="loader"/></span>
         ) : !canUseAI ? (
           <span className='font-light text-amber-600'>
-            {aiBlockReason || 'AI features require a Pro subscription'}{' '}
-            <span className='px-4 py-1 rounded-full bg-primary text-primary-foreground text-xs cursor-pointer' onClick={() => setShowUpgradeModal(true)}>Upgrade</span>
+            {aiBlockReason ? t('form.featureUnavailable') : t('form.proRequired')}{' '}
+            <span className='px-4 py-1 rounded-full bg-primary text-primary-foreground text-xs cursor-pointer' onClick={() => setShowUpgradeModal(true)}>{t("form.upgrade")}</span>
           </span>
         ) : (
-          <span className=' font-light text-primary'>Generate with ScrybeGPT? <span className='px-4 py-1 rounded-full bg-primary text-primary-foreground text-xs cursor-pointer'  onClick={fetchExamsSuggestions}>Yes</span></span>
+          <span className=' font-light text-primary'>{t("form.generateWithScrybe")}{" "}<span className='px-4 py-1 rounded-full bg-primary text-primary-foreground text-xs cursor-pointer'  onClick={fetchExamsSuggestions}>{tCommon("yes")}</span></span>
         )
       }
       {fields.map((field, index) => {
@@ -323,8 +329,8 @@ const AddExams = ({patient, patientId, appointment}: { patient: any; patientId: 
             <XCircleIcon className='h-6 w-6 text-red-500 absolute right-0 top-0 mt-4 mr-4 cursor-pointer' onClick={() => remove(index)}/>
             <div className='w-full'>
               <label className="flex flex-col mb-4 h-16">
-                <span className='font-medium text-sm'>Exam {index + 1}</span>
-                <input placeholder='Urines' className='placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full text-sm py-1 px-4' type='text' {...register(`exams.${index}.exam`)}/>
+                <span className='font-medium text-sm'>{t("form.exam", { number: index + 1 })}</span>
+                <input placeholder={t("form.examPlaceholder")} className='placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full text-sm py-1 px-4' type='text' {...register(`exams.${index}.exam`)}/>
                 <p className='px-4 pt-1 text-sm text-red-600'>{errors?.exams?.[index]?.exam?.message}</p>
               </label>
             </div>
@@ -334,15 +340,15 @@ const AddExams = ({patient, patientId, appointment}: { patient: any; patientId: 
         <p className='px-4 pt-1 text-sm text-red-600'>{errors?.exams?.message?.toString()}</p>
         <div className="flex flex-row justify-between">
           <button className='py-1 px-4 rounded-full bg-primary text-primary-foreground text-sm  mt-4' type='button' onClick={() => append({exam: ''})}>
-            Add
+            {tCommon("add")}
           </button>
           {<button className='py-1 px-4 rounded-full bg-primary text-primary-foreground text-sm  mt-4' type='submit'>
             {
               loading
               ?
-              <span className='flex flex-row gap-2 items-center justify-center'><span>Saving exams </span><Spinner aria-label="Loading Spinner" data-testid="loader"/></span>
+              <span className='flex flex-row gap-2 items-center justify-center'><span>{t("form.saving")}</span><Spinner aria-label={tCommon("loading")} data-testid="loader"/></span>
               :
-                "Save Exams"}
+                t("form.save")}
           </button>}
         </div>
       </form>
@@ -354,7 +360,7 @@ const AddExams = ({patient, patientId, appointment}: { patient: any; patientId: 
       open={showUpgradeModal}
       onOpenChange={setShowUpgradeModal}
       reason={aiBlockReason?.includes('limit') ? 'ai_query_limit' : 'feature_locked'}
-      featureName="AI Lab Exam Proposals"
+      featureName={t("form.aiFeatureName")}
     />
     </div>
   )

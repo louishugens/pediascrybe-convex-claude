@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { Ruler, Weight, Thermometer, Heart, Wind, Activity } from "lucide-react"
 
 interface VitalsSummaryProps {
@@ -15,16 +16,17 @@ interface VitalsSummaryProps {
 }
 
 const vitalConfig = [
-  { key: "height", label: "Height", unit: "cm", icon: Ruler },
-  { key: "weight", label: "Weight", unit: "kg", icon: Weight },
-  { key: "head", label: "Head Circ.", unit: "cm", icon: Activity },
-  { key: "temperature", label: "Temperature", unit: "°C", icon: Thermometer },
-  { key: "pulse", label: "Pulse", unit: "bpm", icon: Heart },
-  { key: "respiratory", label: "Respiratory", unit: "/min", icon: Wind },
-  { key: "sao2", label: "SpO2", unit: "%", icon: Activity },
+  { key: "height", unit: "cm", icon: Ruler },
+  { key: "weight", unit: "kg", icon: Weight },
+  { key: "head", unit: "cm", icon: Activity },
+  { key: "temperature", unit: "°C", icon: Thermometer },
+  { key: "pulse", unit: "bpm", icon: Heart },
+  { key: "respiratory", unit: "/min", icon: Wind },
+  { key: "sao2", unit: "%", icon: Activity },
 ] as const
 
 export function VitalsSummary(props: VitalsSummaryProps) {
+  const t = useTranslations("portal")
   const activeVitals = vitalConfig.filter(
     (v) => props[v.key as keyof VitalsSummaryProps] !== undefined
   )
@@ -43,7 +45,7 @@ export function VitalsSummary(props: VitalsSummaryProps) {
           >
             <div className="flex items-center gap-1.5 text-muted-foreground">
               <Icon className="h-3.5 w-3.5" />
-              <span className="text-xs font-medium">{vital.label}</span>
+              <span className="text-xs font-medium">{t(`vitals.${vital.key}`)}</span>
             </div>
             <p className="text-lg font-semibold">
               {value}
@@ -56,7 +58,7 @@ export function VitalsSummary(props: VitalsSummaryProps) {
         <div className="rounded-lg border border-border/50 bg-card/50 p-3 space-y-1">
           <div className="flex items-center gap-1.5 text-muted-foreground">
             <Heart className="h-3.5 w-3.5" />
-            <span className="text-xs font-medium">Blood Pressure</span>
+            <span className="text-xs font-medium">{t("vitals.bloodPressure")}</span>
           </div>
           <p className="text-lg font-semibold">
             {props.systolic}/{props.diastolic}

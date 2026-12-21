@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { useMutation } from "convex/react"
 import { api } from "@/convex/_generated/api"
@@ -30,6 +31,8 @@ export function RescheduleDialog({
   appointmentId,
   doctorId,
 }: RescheduleDialogProps) {
+  const t = useTranslations("telehealth")
+  const tCommon = useTranslations("common")
   const proposeReschedule = useMutation(api.telehealth.proposeReschedule)
   const [date, setDate] = useState("")
   const [selectedSlot, setSelectedSlot] = useState<{ startTime: string; endTime: string } | null>(null)
@@ -45,12 +48,12 @@ export function RescheduleDialog({
         proposedStartTime: selectedSlot.startTime,
         proposedEndTime: selectedSlot.endTime,
       })
-      toast.success("Reschedule proposal sent")
+      toast.success(t("toast.rescheduleSent"))
       onOpenChange(false)
       setDate("")
       setSelectedSlot(null)
-    } catch (err: any) {
-      toast.error(err.message || "Failed to propose reschedule")
+    } catch {
+      toast.error(t("toast.rescheduleFailed"))
     }
     setSubmitting(false)
   }
@@ -59,11 +62,11 @@ export function RescheduleDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Propose New Time</DialogTitle>
+          <DialogTitle>{t("reschedule.title")}</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
           <div>
-            <Label>New Date</Label>
+            <Label>{t("reschedule.newDate")}</Label>
             <Input
               type="date"
               value={date}
@@ -76,7 +79,7 @@ export function RescheduleDialog({
           </div>
           {date && (
             <div>
-              <Label>Available Slots</Label>
+              <Label>{t("reschedule.availableSlots")}</Label>
               <div className="mt-2">
                 <SlotPicker
                   doctorId={doctorId}
@@ -90,13 +93,13 @@ export function RescheduleDialog({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {tCommon("cancel")}
           </Button>
           <Button
             onClick={handleSubmit}
             disabled={!date || !selectedSlot || submitting}
           >
-            {submitting ? "Sending..." : "Propose Reschedule"}
+            {submitting ? t("reschedule.sending") : t("reschedule.submit")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { X, FileIcon } from 'lucide-react';
 import Image from 'next/image';
@@ -24,6 +25,8 @@ interface FileUploadProps {
   onUpload?: (meta: { url: string; name: string; type: string }) => void,
 }
 export default function FileUpoad({endpoint, value, onChange, onUpload}: FileUploadProps) {
+  const t = useTranslations('appointments.upload');
+  const tCommon = useTranslations('common');
   // UploadThing v7 file URLs no longer contain a file extension, so prefer the
   // upload's MIME type for detection and fall back to the URL extension.
   const [uploadedType, setUploadedType] = useState<string | null>(null);
@@ -62,7 +65,7 @@ export default function FileUpoad({endpoint, value, onChange, onUpload}: FileUpl
           <Image
             fill
             src={value}
-            alt="Upload"
+            alt={t('previewAlt')}
             className="rounded-md object-cover"
           />
         ) : (
@@ -76,7 +79,7 @@ export default function FileUpoad({endpoint, value, onChange, onUpload}: FileUpl
               src={value}
               type={uploadedType ?? videoMimeTypes[extension as keyof typeof videoMimeTypes]}
             />
-            Your browser does not support the video tag.
+            {t('videoUnsupported')}
           </video>
         )}
         <button
@@ -118,6 +121,13 @@ export default function FileUpoad({endpoint, value, onChange, onUpload}: FileUpl
     <UploadDropzone
       endpoint={endpoint}
       className="w-full h-full mb-4"
+      content={{
+        label: ({ ready }) => (ready ? t('dropLabel') : tCommon('loading')),
+        allowedContent: t('allowed'),
+        // null keeps the built-in progress display while a file uploads
+        button: ({ ready, isUploading }) =>
+          isUploading ? null : ready ? t('chooseFile') : tCommon('loading'),
+      }}
       onClientUploadComplete={(res) => {
         const f = res?.[0];
         if (f) {
@@ -125,10 +135,10 @@ export default function FileUpoad({endpoint, value, onChange, onUpload}: FileUpl
           setUploadedType(f.type ?? null);
           onUpload?.({ url: f.url, name: f.name, type: f.type });
         }
-        toast.success("File uploaded successfully 👏")
+        toast.success(t('uploaded'))
       }}
       onUploadError={(err: Error) => {
-        toast.error(`Error: ${err.message}`)
+        toast.error(t(err.message.includes('FileSizeMismatch') ? 'tooLarge' : 'uploadFailed'))
         console.log(err)
       }}
     />

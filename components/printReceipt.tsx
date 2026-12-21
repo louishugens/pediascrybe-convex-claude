@@ -1,6 +1,7 @@
 'use client'
 import { EnvelopeIcon, PhoneIcon, MapPinIcon } from '@heroicons/react/24/solid'
 import {useRef} from 'react'
+import { useTranslations } from 'next-intl'
 // import { useReactToPrint } from 'react-to-print'
 import { format } from 'date-fns'
 import { useReactToPrint } from 'react-to-print';
@@ -22,11 +23,11 @@ interface Service {
 }
 
 const Print = ({doctor, patient, receipt, lang}: Props) => {
-  const string = "Receipt"
+  const t = useTranslations('billing.receipts')
   const componentRef = useRef(null);
   const handlePrint = useReactToPrint({
     contentRef: componentRef,
-    documentTitle: `${string}_${patient.firstname}_${patient.lastname}_${format(receipt.createdAt, 'yyy-MM-dd')}`
+    documentTitle: `${t('print.title')}_${patient.firstname}_${patient.lastname}_${format(receipt.createdAt, 'yyy-MM-dd')}`
   });
 
   const services = receipt.services as unknown as Service[]
@@ -40,10 +41,10 @@ const Print = ({doctor, patient, receipt, lang}: Props) => {
 
         <div className="py-4 grow">
           <div className="flex flex-col h-full ">
-            <p className='text-lg font-semibold text-center py-4 flex-none'>Receipt</p>
+            <p className='text-lg font-semibold text-center py-4 flex-none'>{t('print.title')}</p>
             <div className="flex flex-row justify-between flex-none">
-              <p className="font-bold"><span className='font-light'>Patient: </span>{`${patient.firstname} ${patient.lastname}`}</p>
-              <p className="font-semibold"><span className='font-light'>Date: </span>{receipt.date && format(receipt.date, 'yyy-MM-dd')}</p>
+              <p className="font-bold"><span className='font-light'>{t('print.patient')} </span>{`${patient.firstname} ${patient.lastname}`}</p>
+              <p className="font-semibold"><span className='font-light'>{t('print.date')} </span>{receipt.date && format(receipt.date, 'yyy-MM-dd')}</p>
             </div>
             <div className="grow">
               <div className="my-8">
@@ -51,8 +52,8 @@ const Print = ({doctor, patient, receipt, lang}: Props) => {
                   value={report.content}
                 /> */}
                 <div className="flex flex-row justify-between items-start bg-slate-100 rounded-full px-6 py-2 text-sm">
-                  <p className="font-semibold basis-1/2">Service</p>
-                  <p className="font-semibold basis-1/2">Cost</p>
+                  <p className="font-semibold basis-1/2">{t('print.service')}</p>
+                  <p className="font-semibold basis-1/2">{t('print.cost')}</p>
                 </div>
                 {
                   services?.map((service, index:number) => (
@@ -79,11 +80,12 @@ const Print = ({doctor, patient, receipt, lang}: Props) => {
                   </p>
                 </div> */}
                 <div className="flex flex-row-reverse items-end text-sm mt-8">
-                  <p className="font-semibold shrink basis-1/2 self-end bg-slate-100 rounded-full px-6 py-2">Total: {      
-                  new Intl.NumberFormat(lang, {
-                    style: 'currency',
-                    currency: receipt.currency!
-                  }).format(services?.reduce((sum, current) => sum + current.price, 0))}</p>
+                  <p className="font-semibold shrink basis-1/2 self-end bg-slate-100 rounded-full px-6 py-2">{t('print.total', {
+                    amount: new Intl.NumberFormat(lang, {
+                      style: 'currency',
+                      currency: receipt.currency!
+                    }).format(services?.reduce((sum, current) => sum + current.price, 0)),
+                  })}</p>
                 </div>
               </div>
             </div>
@@ -97,7 +99,7 @@ const Print = ({doctor, patient, receipt, lang}: Props) => {
         </div>
         <div className="flex flex-row-reverse">
           <div className="flex flex-row w-2/5">
-            <p>Signature:</p>
+            <p>{t('print.signature')}</p>
             <div className=" flex-1 h-px ml-1 mt-4 bg-black"></div>
           </div>
         </div>
@@ -121,9 +123,9 @@ const Print = ({doctor, patient, receipt, lang}: Props) => {
         </div> */}
       </div>
       <div className="flex flex-row justify-between pb-2 mt-6">
-        <button onClick={ () => handlePrint()} className="shadow bg-primary rounded-full py-2 px-4 text-primary-foreground text-sm">Print this out!</button>
+        <button onClick={ () => handlePrint()} className="shadow bg-primary rounded-full py-2 px-4 text-primary-foreground text-sm">{t('print.button')}</button>
         <Link href={`/user/patients/${patient._id}/receipts`} className="px-4 py-2 rounded-full bg-muted text-primary text-sm">
-          Leave
+          {t('leave')}
         </Link>
       </div>
     </div> 

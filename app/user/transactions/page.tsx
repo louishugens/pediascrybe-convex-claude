@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { usePaginatedQuery } from 'convex/react'
 import { api } from '@/convex/_generated/api'
 import TransactionsPageSkeleton from '@/components/skeletons/transactions-page-skeleton'
@@ -12,7 +13,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { CalendarIcon, ChevronDown, Loader2 } from 'lucide-react'
 import { format, isToday, isYesterday } from 'date-fns'
 import { cn } from '@/lib/utils'
-import { formatCurrency } from '@/utils/currency'
+import { useLocaleFormat } from '@/hooks/use-locale-format'
 import {
   Table,
   TableBody,
@@ -55,17 +56,35 @@ function sumByCurrency(transactions: Transaction[]) {
   return [...totals.entries()].map(([currency, amount]) => ({ currency, amount }))
 }
 
-function formatTotals(totals: { currency: string; amount: number }[]) {
-  return totals.map((t) => formatCurrency(t.amount, t.currency)).join(' + ')
-}
-
-function dayLabel(date: Date) {
-  if (isToday(date)) return `Today — ${format(date, 'EEEE, MMMM d')}`
-  if (isYesterday(date)) return `Yesterday — ${format(date, 'EEEE, MMMM d')}`
-  return format(date, 'EEEE, MMMM d, yyyy')
-}
-
 export default function TransactionsPage() {
+  const t = useTranslations('billing.transactions')
+  const tCommon = useTranslations('common')
+  const { formatDate, number } = useLocaleFormat()
+
+  const formatCurrency = (value: number, currency: string) => {
+    try {
+      return number(value, {
+        style: 'currency',
+        currency,
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })
+    } catch {
+      // Fallback if the currency code is invalid
+      return `${currency} ${value.toFixed(2)}`
+    }
+  }
+
+  // One amount per currency: never add different currencies together
+  const formatTotals = (totals: { currency: string; amount: number }[]) =>
+    totals.map((total) => formatCurrency(total.amount, total.currency)).join(' + ')
+
+  const dayLabel = (date: Date) => {
+    if (isToday(date)) return t('today', { date: formatDate(date, 'PPPP') })
+    if (isYesterday(date)) return t('yesterday', { date: formatDate(date, 'PPPP') })
+    return formatDate(date, 'PPPP')
+  }
+
   const { results, status, loadMore } = usePaginatedQuery(
     api.appointments.getTransactionsPaginated,
     {},
@@ -146,8 +165,8 @@ export default function TransactionsPage() {
 
     // Loaded past the target date (or everything) without finding it
     setJumpTarget(null)
-    setJumpMessage(`No transactions on ${format(jumpTarget, 'MMMM d, yyyy')}`)
-  }, [jumpTarget, status, results, loadMore])
+    setJumpMessage(t('noneOnDate', { date: formatDate(jumpTarget, 'PPP') }))
+  }, [jumpTarget, status, results, loadMore, t, formatDate])
 
   // Scroll to a day once it is rendered
   useEffect(() => {
@@ -170,12 +189,12 @@ export default function TransactionsPage() {
   return (
     <div className="container mx-auto py-6 space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Daily Transactions</h1>
+        <h1 className="text-2xl font-bold">{t('title')}</h1>
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="outline" className="justify-start text-left font-normal">
               <CalendarIcon className="mr-2 h-4 w-4" />
-              Jump to date
+              {t('jumpToDate')}
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-auto p-0" align="end">
@@ -203,7 +222,7 @@ export default function TransactionsPage() {
       {isJumping && (
         <div className="flex items-center gap-2 rounded-md border bg-muted px-4 py-3 text-sm text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin" />
-          Loading transactions up to {format(jumpTarget!, 'MMMM d, yyyy')}…
+          {t('loadingUpTo', { date: formatDate(jumpTarget!, 'PPP') })}
         </div>
       )}
 
@@ -212,7 +231,7 @@ export default function TransactionsPage() {
       ) : months.length === 0 ? (
         <Card>
           <CardContent className="py-12 text-center text-muted-foreground">
-            No transactions yet
+            {t('empty')}
           </CardContent>
         </Card>
       ) : (
@@ -221,7 +240,7 @@ export default function TransactionsPage() {
             <section key={month.key} className="space-y-3">
               <div className="sticky top-0 z-10 flex items-center justify-between bg-background/95 py-2 backdrop-blur supports-[backdrop-filter]:bg-background/75">
                 <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                  {format(month.date, 'MMMM yyyy')}
+                  {formatDate(month.date, 'LLLL yyyy')}
                 </h2>
                 <span className="text-sm font-semibold">{formatTotals(month.totals)}</span>
               </div>
@@ -251,8 +270,7 @@ export default function TransactionsPage() {
                           </div>
                           <div className="flex items-center gap-4 shrink-0">
                             <span className="text-sm text-muted-foreground">
-                              {day.transactions.length}{' '}
-                              {day.transactions.length === 1 ? 'transaction' : 'transactions'}
+                              {t('count', { count: day.transactions.length })}
                             </span>
                             <span className="font-semibold">{formatTotals(day.totals)}</span>
                           </div>
@@ -263,10 +281,10 @@ export default function TransactionsPage() {
                           <Table>
                             <TableHeader>
                               <TableRow>
-                                <TableHead className="w-20">Time</TableHead>
-                                <TableHead>Patient Name</TableHead>
-                                <TableHead>Service</TableHead>
-                                <TableHead className="text-right">Price</TableHead>
+                                <TableHead className="w-20">{t('time')}</TableHead>
+                                <TableHead>{t('patientName')}</TableHead>
+                                <TableHead>{t('service')}</TableHead>
+                                <TableHead className="text-right">{t('price')}</TableHead>
                               </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -303,10 +321,10 @@ export default function TransactionsPage() {
                 {status === 'LoadingMore' ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Loading…
+                    {tCommon('loading')}
                   </>
                 ) : (
-                  'Load earlier days'
+                  t('loadEarlier')
                 )}
               </Button>
             </div>

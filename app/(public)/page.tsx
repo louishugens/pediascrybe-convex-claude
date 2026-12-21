@@ -3,23 +3,26 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useForm } from 'react-hook-form';
 import { useRouter } from 'next/navigation';
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 import { toast } from 'sonner'
 import posthog from 'posthog-js';
 import { authClient } from '@/lib/auth-client';
+import { authErrorKey } from './auth-error';
 import { Stethoscope, Shield, Clock, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 
-const FormSchema = z.object({
-  email: z.email('Invalid email address'),
-  password: z.string({error: (issue) => issue.input === undefined ? 
-    "Please enter your password" :
-    "Not a string" 
-    }).min(4, 'Password must be more that 4 character'),
+type ValidationKey = 'invalidEmail' | 'passwordRequired' | 'passwordMin4';
+
+const makeFormSchema = (message: (key: ValidationKey) => string) => z.object({
+  email: z.email(message('invalidEmail')),
+  password: z.string(message('passwordRequired')).min(4, message('passwordMin4')),
 });
+
+type FormData = z.infer<ReturnType<typeof makeFormSchema>>
 
 export default function Home() {
   const [loading, setLoading] = useState(false);
@@ -28,10 +31,14 @@ export default function Home() {
 
   const router = useRouter()
 
-  type FormData = z.infer<typeof FormSchema>
+  const t = useTranslations('auth')
+  const formSchema = useMemo(
+    () => makeFormSchema((key) => t(`validation.${key}`)),
+    [t]
+  )
 
   const {register, handleSubmit, formState:{errors}, reset} = useForm<FormData>({
-    resolver: zodResolver(FormSchema),
+    resolver: zodResolver(formSchema),
   })
 
   const onSubmit = (data: FormData) => authenticateUser(data);
@@ -46,8 +53,10 @@ export default function Home() {
     })
     
     if (error) {
-      toast.error(error.message || 'Sign in failed')
-      setErrorMsg(error.message || 'Sign in failed')
+      const errorKey = authErrorKey(error)
+      const message = errorKey ? t(`errors.${errorKey}`) : error.message || t('signIn.failed')
+      toast.error(message)
+      setErrorMsg(message)
       setLoading(false)
       return
     }
@@ -59,7 +68,7 @@ export default function Home() {
       })
       posthog.capture('Login success')
       setLoading(false)
-      toast.success('Sign in successful')
+      toast.success(t('signIn.success'))
       reset()
       // Role-based redirect
       const userRole = (data.user as any).role
@@ -79,25 +88,25 @@ export default function Home() {
           {/* Header */}
           <div className="mb-10">
             <h1 className="text-4xl font-bold text-foreground mb-2">
-              Welcome back
+              {t('signIn.title')}
             </h1>
             <p className="text-muted-foreground">
-              Sign in to your Pediascrybe account
+              {t('signIn.subtitle')}
             </p>
           </div>
 
           {/* Mobile Notice */}
           <div className="md:hidden mb-8 p-4 rounded-xl bg-primary/5 border border-primary/10">
-            <p className="text-sm font-semibold text-foreground mb-2">🌟 Better on Desktop</p>
-            <p className="text-xs text-muted-foreground">For the best experience, access Pediascrybe from your laptop or desktop computer.</p>
+            <p className="text-sm font-semibold text-foreground mb-2">🌟 {t('signIn.desktopTitle')}</p>
+            <p className="text-xs text-muted-foreground">{t('signIn.desktopBody')}</p>
           </div>
 
           {/* Form */}
           <form className='flex flex-col gap-5' onSubmit={handleSubmit(onSubmit)}>
             <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground">Email</label>
+              <label className="text-sm font-medium text-foreground">{t('fields.email')}</label>
               <input 
-                placeholder='you@example.com' 
+                placeholder={t('fields.emailPlaceholder')} 
                 className='w-full px-4 py-3 rounded-xl border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all' 
                 type='email' 
                 {...register('email')}
@@ -106,10 +115,10 @@ export default function Home() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground">Password</label>
+              <label className="text-sm font-medium text-foreground">{t('fields.password')}</label>
               <div className="relative">
                 <input 
-                  placeholder='Enter your password' 
+                  placeholder={t('fields.passwordPlaceholder')} 
                   className='w-full px-4 py-3 pr-12 rounded-xl border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all' 
                   type={showPassword ? "text" : "password"}
                   {...register('password')}
@@ -127,7 +136,7 @@ export default function Home() {
 
             <div className="flex justify-end">
               <Link href={'/reset' as any} className="text-sm text-primary hover:text-primary/80 transition-colors">
-                Forgot password?
+                {t('signIn.forgotPassword')}
               </Link>
             </div>
 
@@ -137,7 +146,7 @@ export default function Home() {
               type='submit'
               disabled={loading}
             >
-            Sign In
+            {t('signIn.submit')}
             {loading ? <Spinner /> : <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />}
        
             </Button>
@@ -171,7 +180,7 @@ export default function Home() {
               <div className="relative w-48 h-64 rounded-2xl overflow-hidden shadow-2xl border-4 border-white/50 transform -rotate-3 hover:rotate-0 transition-transform duration-300">
                 <Image
                   src="/doctor-female-black.jpg"
-                  alt="Doctor"
+                  alt={t('doctorAlt')}
                   fill
                   className="object-cover"
                   unoptimized
@@ -182,7 +191,7 @@ export default function Home() {
               <div className="relative w-56 h-72 rounded-2xl overflow-hidden shadow-2xl border-4 border-white/50 transform rotate-2 hover:rotate-0 transition-transform duration-300">
                 <Image
                   src="/doctor-male-white.jpg"
-                  alt="Doctor"
+                  alt={t('doctorAlt')}
                   fill
                   className="object-cover"
                   unoptimized
@@ -194,7 +203,7 @@ export default function Home() {
             {/* Floating Badge */}
             <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 bg-white rounded-full px-6 py-3 shadow-lg flex items-center gap-2">
               <div className="w-2 h-2 bg-primary rounded-full animate-pulse" />
-              <span className="text-sm font-medium text-foreground">Built with pediatricians</span>
+              <span className="text-sm font-medium text-foreground">{t('signIn.badge')}</span>
             </div>
           </div>
 
@@ -205,8 +214,8 @@ export default function Home() {
                 <Stethoscope className="w-5 h-5 text-primary" />
               </div>
               <div>
-                <h3 className="font-semibold text-foreground text-sm">AI-Powered Insights</h3>
-                <p className="text-xs text-muted-foreground">Smart diagnostics assistance</p>
+                <h3 className="font-semibold text-foreground text-sm">{t('signIn.insightsTitle')}</h3>
+                <p className="text-xs text-muted-foreground">{t('signIn.insightsBody')}</p>
               </div>
             </div>
 
@@ -215,8 +224,8 @@ export default function Home() {
                 <Shield className="w-5 h-5 text-primary" />
               </div>
               <div>
-                <h3 className="font-semibold text-foreground text-sm">HIPAA Compliant</h3>
-                <p className="text-xs text-muted-foreground">Secure patient data management</p>
+                <h3 className="font-semibold text-foreground text-sm">{t('signIn.securityTitle')}</h3>
+                <p className="text-xs text-muted-foreground">{t('signIn.securityBody')}</p>
               </div>
             </div>
 
@@ -225,8 +234,8 @@ export default function Home() {
                 <Clock className="w-5 h-5 text-primary" />
               </div>
               <div>
-                <h3 className="font-semibold text-foreground text-sm">Save Hours Daily</h3>
-                <p className="text-xs text-muted-foreground">Streamlined documentation</p>
+                <h3 className="font-semibold text-foreground text-sm">{t('signIn.timeTitle')}</h3>
+                <p className="text-xs text-muted-foreground">{t('signIn.timeBody')}</p>
               </div>
             </div>
           </div>

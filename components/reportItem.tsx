@@ -1,16 +1,17 @@
 'use client'
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { PencilIcon, PrinterIcon, TrashIcon } from "@heroicons/react/24/outline";
 import { format } from "date-fns";
 import Link from "next/link";
 import { BeatLoader } from "react-spinners";
 import { useRouter } from "next/navigation";
-import { Id } from "@/convex/_generated/dataModel";
+import { Doc, Id } from "@/convex/_generated/dataModel";
 
 interface Report {
   _id: Id<"reports">;
   createdAt: number;
-  reportType: string;
+  reportType: Doc<"reports">["reportType"];
 }
 
 interface Props {
@@ -19,11 +20,13 @@ interface Props {
 }
 
 const ReportItem = ({report, patientId}: Props) => {
+  const t = useTranslations("reports");
+  const tCommon = useTranslations("common");
   const router = useRouter()
   const [loading, setLoading] = useState(false)
 
   const handleDelete = async () => {
-    if(window.confirm('Are you sure you want to delete this report?')){
+    if(window.confirm(t("list.confirmDelete"))){
       try{
         setLoading(true)
         const body = {reportId: report._id}
@@ -47,7 +50,7 @@ const ReportItem = ({report, patientId}: Props) => {
   return ( 
     <tr key={report._id} className="border-b text-sm font-light w-full bg-slate-50 shadow pt-12 rounded-full border-none border-spacing-x-2">
     <td className="px-4 py-2 rounded-l-full mt-2">{format(report.createdAt, 'yyy-MM-dd hh:mm:ss')}</td>
-    <td className="px-4 py-2">{report.reportType === 'ReferenceNote' ? 'Reference Note' : report.reportType}</td>
+    <td className="px-4 py-2">{t(`type.${report.reportType}`)}</td>
     <td className="px-4 py-2 rounded-r-full">
       {
         loading
@@ -55,7 +58,7 @@ const ReportItem = ({report, patientId}: Props) => {
         <BeatLoader
           color={'#16A349'}
           size={10}
-          aria-label="Loading Spinner"
+          aria-label={tCommon("loading")}
           data-testid="loader"
         />
         :

@@ -1,5 +1,6 @@
 import EditPatient from "@/components/editPatient";
 import { Suspense, ViewTransition } from "react";
+import { getTranslations } from "next-intl/server";
 import GenericFormSkeleton from "@/components/skeletons/generic-form-skeleton";
 import { getCurrentDoctor } from "@/lib/convex-data";
 import { fetchAuthQuery } from "@/lib/auth-server";
@@ -22,10 +23,11 @@ export default EditPatientPage
 
 async function EditPatientContainer({ params }: { params: Params }) {
   const { patientId } = await params;
+  const t = await getTranslations("patients.errors");
   const doctor = await getCurrentDoctor();
 
   if (!doctor) {
-    return <div>Doctor not found</div>
+    return <div>{t("doctorNotFound")}</div>
   }
 
   const patient = await fetchAuthQuery(api.patients.getPatient, { 
@@ -33,7 +35,7 @@ async function EditPatientContainer({ params }: { params: Params }) {
   });
 
   if (!patient) {
-    return <div>Patient not found</div>
+    return <div>{t("patientNotFound")}</div>
   }
 
   return (

@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from "next-intl"
 import { useEffect, useState, useMemo } from 'react'
 import { differenceInDays } from 'date-fns'
 import { WifiOff } from 'lucide-react'
@@ -106,6 +107,7 @@ function formatLengthBasedData(
 // ─── Main Component ───
 
 export function OfflinePatientDetail({ patientId }: OfflinePatientDetailProps) {
+  const t = useTranslations("offline")
   const [patient, setPatient] = useState<CachedPatient | null>(null)
   const [appointments, setAppointments] = useState<CachedAppointment[]>([])
   const [charts, setCharts] = useState<CachedChart[]>([])
@@ -195,7 +197,7 @@ export function OfflinePatientDetail({ patientId }: OfflinePatientDetailProps) {
   if (!patient) {
     return (
       <div className="text-center py-12 text-muted-foreground">
-        <p>Patient not found in offline cache.</p>
+        <p>{t("notFound.patient")}</p>
       </div>
     )
   }
@@ -233,7 +235,7 @@ export function OfflinePatientDetail({ patientId }: OfflinePatientDetailProps) {
           {/* Offline indicator */}
           <div className="flex justify-end">
             <Badge variant="outline" className="text-xs gap-1 text-amber-600 border-amber-300">
-              <WifiOff className="h-3 w-3" /> Offline
+              <WifiOff className="h-3 w-3" /> {t("offline")}
             </Badge>
           </div>
 

@@ -3,7 +3,9 @@ import { useState, useMemo } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import * as z from 'zod'
-import { format } from 'date-fns'
+import { useTranslations } from 'next-intl'
+import { useLocaleFormat } from '@/hooks/use-locale-format'
+import { useDoseLabels } from '@/components/patient/use-dose-labels'
 import { CalendarIcon, AlertTriangle, Clock, Sparkles, X, Plus, Syringe } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -17,7 +19,6 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { addVaccinationRecord } from '@/app/actions'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { numberToOrdinal } from '@/lib/utils'
 import { Spinner } from '@/components/ui/spinner'
 import { Id } from '@/convex/_generated/dataModel'
 import {
@@ -67,13 +68,13 @@ interface QueuedRecord {
   site: string;
 }
 
-const formSchema = z.object({
+const makeFormSchema = (messages: { lotNumber: string; manufacturer: string }) => z.object({
   vaccinId: z.string(),
-  lotNumber: z.string().min(1, 'Lot number is required'),
+  lotNumber: z.string().min(1, messages.lotNumber),
   patientId: z.string(),
   date: z.date(),
   notes: z.string().nullable(),
-  manufacturer: z.string().min(1, 'Manufacturer is required'),
+  manufacturer: z.string().min(1, messages.manufacturer),
   expiration: z.date(),
   doseId: z.string(),
   dosage: z.string(),
@@ -82,7 +83,7 @@ const formSchema = z.object({
 })
 
 // Infer the form values type from the schema
-type FormValues = z.infer<typeof formSchema>
+type FormValues = z.infer<ReturnType<typeof makeFormSchema>>
 
 interface AddVaccineFormProps {
   vaccines: Vaccin[];
@@ -92,6 +93,15 @@ interface AddVaccineFormProps {
 }
 
 export default function AddVaccineForm({ vaccines, patientId, birthdate, vaccinationRecords }: AddVaccineFormProps) {
+  const t = useTranslations('vaccines.form')
+  const tRecords = useTranslations('vaccines.records')
+  const tCommon = useTranslations('common')
+  const { formatDate } = useLocaleFormat()
+  const { typeLabel, ordinal, doseLabel, ageLabel, deltaLabel } = useDoseLabels()
+  const formSchema = useMemo(() => makeFormSchema({
+    lotNumber: t('validation.lotNumber'),
+    manufacturer: t('validation.manufacturer'),
+  }), [t])
   const [selectedVaccine, setSelectedVaccine] = useState<Vaccin | null>(null)
   const [selectedDose, setSelectedDose] = useState<Dose | null>(null)
   const [selectKey, setSelectKey] = useState(0)
@@ -116,29 +126,13 @@ export default function AddVaccineForm({ vaccines, patientId, birthdate, vaccina
     for (const vc of compliance.vaccines) {
       for (const ds of vc.doseStatuses) {
         if (ds.status !== 'overdue' && ds.status !== 'due') continue;
-        const doseCount = ds.dose.doseCount;
-        const ordinal = doseCount
-          ? `${numberToOrdinal(doseCount)} dose`
-          : 'Dose';
-        const typeSuffix = ds.dose.doseType !== 'regular' ? ` (${ds.dose.doseType})` : '';
-        const absMonths = Math.abs(ds.monthsDelta ?? 0);
-        let detail: string;
-        if (ds.status === 'overdue') {
-          detail = absMonths < 1
-            ? `${Math.round(absMonths * 30)} days overdue`
-            : `${Math.round(absMonths)} mo overdue`;
-        } else {
-          detail = absMonths < 1
-            ? `Due in ${Math.round(absMonths * 30)} days`
-            : `Due in ${Math.round(absMonths)} mo`;
-        }
         pending.push({
           vaccineId: vc.vaccine._id as string,
           vaccineName: vc.vaccine.name,
           doseId: ds.dose._id as string,
           status: ds.status as 'overdue' | 'due',
-          label: `${vc.vaccine.name} — ${ordinal}${typeSuffix}`,
-          detail,
+          label: t('pendingLabel', { vaccine: vc.vaccine.name, dose: doseLabel(ds.dose) }),
+          detail: deltaLabel(ds.status, ds.monthsDelta ?? 0),
           monthsDelta: ds.monthsDelta ?? 0,
         });
       }
@@ -148,7 +142,7 @@ export default function AddVaccineForm({ vaccines, patientId, birthdate, vaccina
     pending.sort((a, b) => a.monthsDelta - b.monthsDelta);
 
     return pending;
-  }, [vaccines, birthdate, vaccinationRecords]);
+  }, [vaccines, birthdate, vaccinationRecords, t, doseLabel, deltaLabel]);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -168,9 +162,19 @@ export default function AddVaccineForm({ vaccines, patientId, birthdate, vaccina
   })
 
   function getDoseLabel(dose: Dose): string {
-    const typeLabel = dose.doseType.charAt(0).toUpperCase() + dose.doseType.slice(1);
-    const countLabel = dose.doseCount ? ` - ${numberToOrdinal(dose.doseCount)}` : '';
-    return `${typeLabel}${countLabel}`;
+    const type = typeLabel(dose.doseType);
+    return dose.doseCount ? `${type} - ${ordinal(dose.doseCount)}` : type;
+  }
+
+  function getDoseOptionLabel(dose: Dose): string {
+    const parts = [t('optionType', { type: typeLabel(dose.doseType) })];
+    if (dose.doseCount) parts.push(t('optionCount', { ordinal: ordinal(dose.doseCount) }));
+    if (dose.maxAge != null) {
+      parts.push(t('optionMaxAge', {
+        age: dose.maxAge === 0 ? ageLabel(0) : t('ageInMonths', { count: dose.maxAge }),
+      }));
+    }
+    return parts.join(' - ');
   }
 
   function addToQueue(values: FormValues) {
@@ -214,7 +218,7 @@ export default function AddVaccineForm({ vaccines, patientId, birthdate, vaccina
     setDoseSelectKey(prev => prev + 1);
     setRecommendationsOpen('recommendations');
 
-    toast.success(`${selectedVaccine.name} added to queue`);
+    toast.success(t('addedToQueue', { vaccine: selectedVaccine.name }));
   }
 
   function removeFromQueue(id: string) {
@@ -256,7 +260,7 @@ export default function AddVaccineForm({ vaccines, patientId, birthdate, vaccina
     setIsLoading(false);
 
     if (errorCount === 0) {
-      toast.success(`${successCount} vaccination record${successCount > 1 ? 's' : ''} saved successfully`);
+      toast.success(t('saved', { count: successCount }));
 
       // Reset everything
       form.reset();
@@ -269,7 +273,7 @@ export default function AddVaccineForm({ vaccines, patientId, birthdate, vaccina
 
       router.push(`/user/patients/${patientId}/vaccines`);
     } else {
-      toast.error(`${errorCount} record${errorCount > 1 ? 's' : ''} failed to save. ${successCount} saved successfully.`);
+      toast.error(t('partlyFailed', { failed: errorCount, saved: successCount }));
       // Remove successful records from queue (keep failed ones for retry)
       // For simplicity, we'll just clear all since we can't track which failed
       setQueuedRecords([]);
@@ -319,7 +323,7 @@ export default function AddVaccineForm({ vaccines, patientId, birthdate, vaccina
             <div className='flex items-center gap-2'>
               <Syringe className='h-4 w-4 text-emerald-600 dark:text-emerald-400' />
               <span className='text-sm font-semibold text-emerald-800 dark:text-emerald-300'>
-                Queued Records ({queuedRecords.length})
+                {t('queued', { count: queuedRecords.length })}
               </span>
             </div>
             <Button
@@ -329,7 +333,7 @@ export default function AddVaccineForm({ vaccines, patientId, birthdate, vaccina
               disabled={isLoading}
               className='bg-primary disabled:bg-primary/50 text-primary-foreground'
             >
-              {isLoading ? <span className='flex items-center gap-2'><span>Saving records</span><Spinner aria-label='Saving' className='h-3 w-3' /></span> : `Save All (${queuedRecords.length})`}
+              {isLoading ? <span className='flex items-center gap-2'><span>{t('savingRecords')}</span><Spinner aria-label={tCommon('saving')} className='h-3 w-3' /></span> : t('saveAll', { count: queuedRecords.length })}
             </Button>
           </div>
           <div className='flex flex-col gap-2'>
@@ -343,12 +347,13 @@ export default function AddVaccineForm({ vaccines, patientId, birthdate, vaccina
                     {record.vaccineName}
                   </p>
                   <p className='text-xs text-muted-foreground'>
-                    {record.doseLabel} · {format(record.date, 'MMM d, yyyy')} · {record.manufacturer}
+                    {record.doseLabel} · {formatDate(record.date, 'PP')} · {record.manufacturer}
                   </p>
                 </div>
                 <button
                   type='button'
                   onClick={() => removeFromQueue(record.id)}
+                  aria-label={t('removeFromQueue')}
                   className='p-1 rounded-full hover:bg-red-100 dark:hover:bg-red-900/30 text-muted-foreground hover:text-red-600 transition-colors'
                 >
                   <X className='h-4 w-4' />
@@ -367,7 +372,7 @@ export default function AddVaccineForm({ vaccines, patientId, birthdate, vaccina
               <div className='flex items-center gap-2'>
                 <Sparkles className='h-4 w-4 text-amber-600 dark:text-amber-400' />
                 <span className='text-sm font-semibold text-amber-800 dark:text-amber-300'>
-                  Recommended — Pending Doses ({pendingDoses.length})
+                  {t('recommended', { count: pendingDoses.length })}
                 </span>
               </div>
             </AccordionTrigger>
@@ -409,7 +414,7 @@ export default function AddVaccineForm({ vaccines, patientId, birthdate, vaccina
 
       <Select key={selectKey} value={selectedVaccine?._id} onValueChange={(value) => selectVaccine(value)}>
         <SelectTrigger>
-          <SelectValue placeholder="Select a vaccine" />
+          <SelectValue placeholder={t('selectVaccine')} />
         </SelectTrigger>
         <SelectContent>
           {vaccines.map((vaccine) => (
@@ -424,11 +429,11 @@ export default function AddVaccineForm({ vaccines, patientId, birthdate, vaccina
         <>
           <Select key={doseSelectKey} value={selectedDose?._id} onValueChange={(value) => selectDose(value)}>
             <SelectTrigger>
-              <SelectValue placeholder="Select a dose" />
+              <SelectValue placeholder={t('selectDose')} />
             </SelectTrigger>
             <SelectContent>
               {selectedVaccine.doses.map((dose) => (
-                  <SelectItem key={dose._id} value={dose._id}>{`Dose Type: ${dose.doseType.charAt(0).toUpperCase() + dose.doseType.slice(1)} ${dose.doseCount ? `- Dose Count: ${numberToOrdinal(dose.doseCount)}` : ''} ${dose.maxAge !== null ? `- Max Age: ${dose.maxAge == 0 ? 'At birth' : `${dose.maxAge} months`}` : ''}`}</SelectItem>
+                  <SelectItem key={dose._id} value={dose._id}>{getDoseOptionLabel(dose)}</SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -441,7 +446,7 @@ export default function AddVaccineForm({ vaccines, patientId, birthdate, vaccina
                 name="date"
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
-                    <FormLabel>Date Administered</FormLabel>
+                    <FormLabel>{tRecords('dateAdministered')}</FormLabel>
                     <Popover>
                       <PopoverTrigger asChild>
                         <FormControl>
@@ -453,9 +458,9 @@ export default function AddVaccineForm({ vaccines, patientId, birthdate, vaccina
                             )}
                           >
                             {field.value ? (
-                              format(field.value, "PPP")
+                              formatDate(field.value, 'PPP')
                             ) : (
-                              <span>Pick a date</span>
+                              <span>{t('pickDate')}</span>
                             )}
                             <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                           </Button>
@@ -482,7 +487,7 @@ export default function AddVaccineForm({ vaccines, patientId, birthdate, vaccina
                 name="lotNumber"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Lot Number</FormLabel>
+                    <FormLabel>{tRecords('lotNumber')}</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -495,7 +500,7 @@ export default function AddVaccineForm({ vaccines, patientId, birthdate, vaccina
                 name="manufacturer"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Manufacturer</FormLabel>
+                    <FormLabel>{tRecords('manufacturer')}</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -508,7 +513,7 @@ export default function AddVaccineForm({ vaccines, patientId, birthdate, vaccina
                 name="dosage"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Vaccine Dosage</FormLabel>
+                    <FormLabel>{t('dosage')}</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -521,7 +526,7 @@ export default function AddVaccineForm({ vaccines, patientId, birthdate, vaccina
                 name="route"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Vaccine Administration Route</FormLabel>
+                    <FormLabel>{t('route')}</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -534,7 +539,7 @@ export default function AddVaccineForm({ vaccines, patientId, birthdate, vaccina
                 name="site"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Vaccine Administration Site</FormLabel>
+                    <FormLabel>{t('site')}</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -547,7 +552,7 @@ export default function AddVaccineForm({ vaccines, patientId, birthdate, vaccina
                 name="expiration"
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
-                    <FormLabel>Vaccine Expiration Date</FormLabel>
+                    <FormLabel>{tRecords('expirationDate')}</FormLabel>
                     <Popover>
                       <PopoverTrigger asChild>
                         <FormControl>
@@ -559,9 +564,9 @@ export default function AddVaccineForm({ vaccines, patientId, birthdate, vaccina
                             )}
                           >
                             {field.value ? (
-                              format(field.value, "PPP")
+                              formatDate(field.value, 'PPP')
                             ) : (
-                              <span>Pick a date</span>
+                              <span>{t('pickDate')}</span>
                             )}
                             <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                           </Button>
@@ -586,14 +591,14 @@ export default function AddVaccineForm({ vaccines, patientId, birthdate, vaccina
               />
 
               <div className='flex flex-col gap-2'>
-                <p className='text-sm font-medium'>Dose Type </p>
-                <p className='text-sm'>{selectedDose?.doseType.charAt(0).toUpperCase() + selectedDose?.doseType.slice(1)}</p>
+                <p className='text-sm font-medium'>{tRecords('doseType')}</p>
+                <p className='text-sm'>{typeLabel(selectedDose.doseType)}</p>
               </div>
 
               {
                 selectedDose?.doseCount && <div className='flex flex-col gap-2'>
-                  <p className='text-sm font-medium'>Dose Count </p>
-                  <p className='text-sm'>{numberToOrdinal(selectedDose.doseCount)}</p>
+                  <p className='text-sm font-medium'>{tRecords('doseCount')}</p>
+                  <p className='text-sm'>{ordinal(selectedDose.doseCount)}</p>
                 </div>
               }
 
@@ -602,7 +607,7 @@ export default function AddVaccineForm({ vaccines, patientId, birthdate, vaccina
                 name="notes"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Notes</FormLabel>
+                    <FormLabel>{t('notes')}</FormLabel>
                     <FormControl>
                       <Textarea
                         {...field}
@@ -618,7 +623,7 @@ export default function AddVaccineForm({ vaccines, patientId, birthdate, vaccina
               <div className='flex gap-3'>
                 <Button type="submit" variant="outline" className='flex items-center gap-2'>
                   <Plus className='h-4 w-4' />
-                  Add to Queue
+                  {t('addToQueue')}
                 </Button>
                 {/* {queuedRecords.length > 0 && (
                   <Button

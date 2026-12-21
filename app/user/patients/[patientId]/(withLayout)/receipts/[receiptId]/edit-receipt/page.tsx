@@ -2,6 +2,7 @@ import EditReceipt from "@/components/editReceipt";
 import ReceiptFormSkeleton from '@/components/skeletons/receipt-form-skeleton';
 import { Suspense, ViewTransition } from "react";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { ArrowUturnLeftIcon } from "@heroicons/react/24/outline";
 import { fetchAuthQuery } from "@/lib/auth-server";
 import { api } from "@/convex/_generated/api";
@@ -29,7 +30,8 @@ async function EditReceiptContainer({ params }: { params: Params }) {
   });
   
   if (!receipt) {
-    return <div>Receipt not found</div>;
+    const t = await getTranslations("billing.receipts");
+    return <div>{t("notFound")}</div>;
   }
   
   return (

@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { useQuery, useMutation } from "convex/react"
 import { api } from "@/convex/_generated/api"
@@ -14,6 +15,8 @@ import { Id } from "@/convex/_generated/dataModel"
 
 import TelehealthAppointmentsSkeleton, { TelehealthAppointmentCardsSkeleton } from "@/components/skeletons/telehealth-appointments-skeleton"
 export default function DoctorTelehealthAppointmentsPage() {
+  const t = useTranslations("telehealth")
+  const tCommon = useTranslations("common")
   const upcoming = useQuery(api.telehealth.getDoctorUpcoming)
   const history = useQuery(api.telehealth.getDoctorHistory)
   const confirmMutation = useMutation(api.telehealth.confirm)
@@ -33,45 +36,45 @@ export default function DoctorTelehealthAppointmentsPage() {
   const handleConfirm = async (id: Id<"telehealthAppointments">) => {
     try {
       await confirmMutation({ id })
-      toast.success("Appointment confirmed")
-    } catch (err: any) {
-      toast.error(err.message)
+      toast.success(t("toast.confirmed"))
+    } catch {
+      toast.error(t("toast.actionFailed"))
     }
   }
 
   const handleCancel = async (id: Id<"telehealthAppointments">) => {
     try {
       await cancelMutation({ id })
-      toast.success("Appointment cancelled")
-    } catch (err: any) {
-      toast.error(err.message)
+      toast.success(t("toast.cancelled"))
+    } catch {
+      toast.error(t("toast.actionFailed"))
     }
   }
 
   const handleMarkPaid = async (id: Id<"telehealthAppointments">) => {
     try {
       await markPaymentMutation({ id, paymentStatus: "paid" })
-      toast.success("Marked as paid")
-    } catch (err: any) {
-      toast.error(err.message)
+      toast.success(t("toast.markedPaid"))
+    } catch {
+      toast.error(t("toast.actionFailed"))
     }
   }
 
   const handleWaive = async (id: Id<"telehealthAppointments">) => {
     try {
       await markPaymentMutation({ id, paymentStatus: "waived" })
-      toast.success("Payment waived")
-    } catch (err: any) {
-      toast.error(err.message)
+      toast.success(t("toast.paymentWaived"))
+    } catch {
+      toast.error(t("toast.actionFailed"))
     }
   }
 
   const handleNoShow = async (id: Id<"telehealthAppointments">) => {
     try {
       await markNoShowMutation({ id })
-      toast.success("Marked as no-show")
-    } catch (err: any) {
-      toast.error(err.message)
+      toast.success(t("toast.markedNoShow"))
+    } catch {
+      toast.error(t("toast.actionFailed"))
     }
   }
 
@@ -80,8 +83,8 @@ export default function DoctorTelehealthAppointmentsPage() {
       <div className="flex items-center gap-3">
         <Video className="h-6 w-6 text-primary" />
         <div>
-          <h1 className="text-2xl font-bold">Telehealth Appointments</h1>
-          <p className="text-muted-foreground">Manage your video consultations.</p>
+          <h1 className="text-2xl font-bold">{t("appointments.title")}</h1>
+          <p className="text-muted-foreground">{t("appointments.description")}</p>
         </div>
       </div>
 
@@ -89,21 +92,21 @@ export default function DoctorTelehealthAppointmentsPage() {
         <TabsList>
           <TabsTrigger value="pending" className="gap-1.5">
             <Clock className="h-4 w-4" />
-            Pending {pending.length > 0 && `(${pending.length})`}
+            {t("appointments.tabPending", { count: pending.length })}
           </TabsTrigger>
           <TabsTrigger value="upcoming" className="gap-1.5">
             <CalendarCheck className="h-4 w-4" />
-            Upcoming {confirmed.length > 0 && `(${confirmed.length})`}
+            {t("appointments.tabUpcoming", { count: confirmed.length })}
           </TabsTrigger>
           <TabsTrigger value="past" className="gap-1.5">
             <History className="h-4 w-4" />
-            Past
+            {t("appointments.tabPast")}
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="pending" className="space-y-4 mt-4">
           {pending.length === 0 ? (
-            <p className="text-center text-muted-foreground py-8">No pending requests.</p>
+            <p className="text-center text-muted-foreground py-8">{t("appointments.emptyPending")}</p>
           ) : (
             pending.map((apt) => (
               <TelehealthAppointmentCard
@@ -113,17 +116,17 @@ export default function DoctorTelehealthAppointmentsPage() {
                 actions={
                   <>
                     <Button size="sm" onClick={() => handleConfirm(apt._id as Id<"telehealthAppointments">)}>
-                      Confirm
+                      {tCommon("confirm")}
                     </Button>
                     <Button
                       size="sm"
                       variant="outline"
                       onClick={() => setRescheduleApt({ id: apt._id as Id<"telehealthAppointments">, doctorId: apt.doctorId as Id<"doctors"> })}
                     >
-                      Reschedule
+                      {t("appointments.reschedule")}
                     </Button>
                     <Button size="sm" variant="destructive" onClick={() => handleCancel(apt._id as Id<"telehealthAppointments">)}>
-                      Decline
+                      {t("appointments.decline")}
                     </Button>
                   </>
                 }
@@ -134,7 +137,7 @@ export default function DoctorTelehealthAppointmentsPage() {
 
         <TabsContent value="upcoming" className="space-y-4 mt-4">
           {confirmed.length === 0 ? (
-            <p className="text-center text-muted-foreground py-8">No upcoming appointments.</p>
+            <p className="text-center text-muted-foreground py-8">{t("appointments.emptyUpcoming")}</p>
           ) : (
             confirmed.map((apt) => (
               <TelehealthAppointmentCard
@@ -146,10 +149,10 @@ export default function DoctorTelehealthAppointmentsPage() {
                     {apt.paymentStatus === "pending" && (
                       <>
                         <Button size="sm" variant="outline" onClick={() => handleMarkPaid(apt._id as Id<"telehealthAppointments">)}>
-                          Mark Paid
+                          {t("appointments.markPaid")}
                         </Button>
                         <Button size="sm" variant="outline" onClick={() => handleWaive(apt._id as Id<"telehealthAppointments">)}>
-                          Waive
+                          {t("appointments.waive")}
                         </Button>
                       </>
                     )}
@@ -157,15 +160,15 @@ export default function DoctorTelehealthAppointmentsPage() {
                       <Button size="sm" asChild>
                         <Link href={`/user/telehealth/call/${apt._id}` as any}>
                           <Video className="h-4 w-4 mr-1" />
-                          Join Call
+                          {t("appointments.joinCall")}
                         </Link>
                       </Button>
                     )}
                     <Button size="sm" variant="ghost" onClick={() => handleNoShow(apt._id as Id<"telehealthAppointments">)}>
-                      No Show
+                      {t("appointments.noShow")}
                     </Button>
                     <Button size="sm" variant="destructive" onClick={() => handleCancel(apt._id as Id<"telehealthAppointments">)}>
-                      Cancel
+                      {t("appointments.cancelAppointment")}
                     </Button>
                   </>
                 }
@@ -178,7 +181,7 @@ export default function DoctorTelehealthAppointmentsPage() {
           {history === undefined ? (
             <TelehealthAppointmentCardsSkeleton count={2} />
           ) : history.length === 0 ? (
-            <p className="text-center text-muted-foreground py-8">No past appointments.</p>
+            <p className="text-center text-muted-foreground py-8">{t("appointments.emptyPast")}</p>
           ) : (
             history.map((apt) => (
               <TelehealthAppointmentCard

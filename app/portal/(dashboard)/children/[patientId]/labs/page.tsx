@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl"
+import { useLocaleFormat } from "@/hooks/use-locale-format"
 import { useParams } from "next/navigation";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -7,10 +9,11 @@ import { Id } from "@/convex/_generated/dataModel";
 import { Badge } from "@/components/ui/badge";
 import { FlaskConical, Calendar, Clock, FileCheck2, AlertCircle } from "lucide-react";
 import Link from "next/link";
-import { format } from "date-fns";
 
 import PortalLabsSkeleton from "@/components/skeletons/portal-labs-skeleton"
 export default function PortalLabsPage() {
+  const t = useTranslations("portal")
+  const { formatDate } = useLocaleFormat()
   const params = useParams();
   const patientId = params.patientId as Id<"patients">;
 
@@ -30,9 +33,9 @@ export default function PortalLabsPage() {
       <div className="flex items-center gap-3">
         <FlaskConical className="h-5 w-5 text-primary" />
         <div>
-          <h2 className="text-xl font-bold">Lab orders &amp; results</h2>
+          <h2 className="text-xl font-bold">{t("labs.title")}</h2>
           <p className="text-sm text-muted-foreground">
-            Lab tests ordered for your child, with results once available.
+            {t("labs.description")}
           </p>
         </div>
       </div>
@@ -40,7 +43,7 @@ export default function PortalLabsPage() {
       {hasNothing ? (
         <div className="text-center py-16 rounded-xl border border-dashed">
           <FlaskConical className="h-10 w-10 mx-auto mb-3 text-muted-foreground/50" />
-          <p className="text-sm text-muted-foreground">No lab orders yet.</p>
+          <p className="text-sm text-muted-foreground">{t("labs.empty")}</p>
         </div>
       ) : (
         <>
@@ -50,7 +53,7 @@ export default function PortalLabsPage() {
               <div className="flex items-center gap-2">
                 <Clock className="h-4 w-4 text-amber-600" />
                 <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                  Pending ({overview.pending.length})
+                  {t("labs.pending", { count: overview.pending.length })}
                 </h3>
               </div>
               <ul className="space-y-3">
@@ -64,13 +67,13 @@ export default function PortalLabsPage() {
                         <p className="font-semibold">{order.examName}</p>
                         <div className="flex flex-wrap gap-2 mt-2">
                           <Badge variant={order.status === "ordered" ? "secondary" : "default"}>
-                            {order.status}
+                            {t(`labs.status.${order.status}`)}
                           </Badge>
                           {order.urgency && (
                             <Badge
                               variant={order.urgency === "stat" ? "destructive" : "secondary"}
                             >
-                              {order.urgency}
+                              {t(`labs.urgency.${order.urgency}`)}
                             </Badge>
                           )}
                         </div>
@@ -80,7 +83,7 @@ export default function PortalLabsPage() {
                           </p>
                         )}
                         <p className="text-xs text-muted-foreground mt-2">
-                          Ordered {format(order.orderedAt ?? order.createdAt, "MMM d, yyyy")}
+                          {t("labs.orderedOn", { date: formatDate(order.orderedAt ?? order.createdAt, "PP") })}
                         </p>
                       </div>
                       {order.appointmentId && (
@@ -89,7 +92,7 @@ export default function PortalLabsPage() {
                           className="inline-flex items-center gap-1 text-xs text-primary shrink-0"
                         >
                           <Calendar className="h-3 w-3" />
-                          Visit
+                          {t("viewVisit")}
                         </Link>
                       )}
                     </div>
@@ -105,7 +108,7 @@ export default function PortalLabsPage() {
               <div className="flex items-center gap-2">
                 <FileCheck2 className="h-4 w-4 text-emerald-600" />
                 <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                  Results ({overview.resulted.length})
+                  {t("labs.results", { count: overview.resulted.length })}
                 </h3>
               </div>
               <ul className="space-y-3">
@@ -119,7 +122,7 @@ export default function PortalLabsPage() {
                         <p className="font-semibold">{order.examName}</p>
                         <div className="flex flex-wrap gap-2 mt-2">
                           <Badge variant={order.status === "reviewed" ? "default" : "secondary"}>
-                            {order.status}
+                            {t(`labs.status.${order.status}`)}
                           </Badge>
                         </div>
                         {order.results.length > 0 && (
@@ -135,7 +138,7 @@ export default function PortalLabsPage() {
                                 )}
                                 {r.referenceRange && (
                                   <span className="text-xs text-muted-foreground">
-                                    (ref: {r.referenceRange})
+                                    {t("labs.reference", { range: r.referenceRange })}
                                   </span>
                                 )}
                                 {r.abnormalFlag && r.abnormalFlag !== "normal" && (
@@ -146,7 +149,7 @@ export default function PortalLabsPage() {
                                     className="text-[10px]"
                                   >
                                     <AlertCircle className="h-2.5 w-2.5 mr-1" />
-                                    {r.abnormalFlag}
+                                    {t(`labs.flag.${r.abnormalFlag}`)}
                                   </Badge>
                                 )}
                               </li>
@@ -155,8 +158,8 @@ export default function PortalLabsPage() {
                         )}
                         <p className="text-xs text-muted-foreground mt-2">
                           {order.resultedAt
-                            ? `Resulted ${format(order.resultedAt, "MMM d, yyyy")}`
-                            : `Ordered ${format(order.orderedAt ?? order.createdAt, "MMM d, yyyy")}`}
+                            ? t("labs.resultedOn", { date: formatDate(order.resultedAt, "PP") })
+                            : t("labs.orderedOn", { date: formatDate(order.orderedAt ?? order.createdAt, "PP") })}
                         </p>
                       </div>
                       {order.appointmentId && (
@@ -165,7 +168,7 @@ export default function PortalLabsPage() {
                           className="inline-flex items-center gap-1 text-xs text-primary shrink-0"
                         >
                           <Calendar className="h-3 w-3" />
-                          Visit
+                          {t("viewVisit")}
                         </Link>
                       )}
                     </div>

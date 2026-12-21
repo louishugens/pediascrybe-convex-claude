@@ -4,6 +4,7 @@ import ImmunizationStatusContainer from "@/components/dashboard/charts/Immunizat
 import CommonConditionsContainer from "@/components/dashboard/charts/CommonConditionsContainer";
 import DailyRevenueContainer from "@/components/dashboard/charts/DailyRevenueContainer";
 import { DashboardChartGate } from "@/components/dashboard/dashboard-chart-gate";
+import { DashboardText } from "@/components/dashboard/dashboard-text";
 import Greeter from "@/components/greeter";
 import TotalPatientStat from "@/components/dashboard/stats/totalPatientStat";
 import TotalRecordStat from "@/components/dashboard/stats/totalRecordStat";
@@ -23,18 +24,18 @@ export default async function Page() {
       <div className="flex items-center justify-between mb-4">
         <div>
           <Greeter />
-          <p className="text-sm text-muted-foreground mt-2">Welcome to your dashboard</p>
+          <p className="text-sm text-muted-foreground mt-2"><DashboardText id="welcome" /></p>
         </div>
         <Link href="/user/transactions">
           <Button variant="default" className="gap-2 rounded-full">
             <Receipt className="h-4 w-4" />
-            View Transactions
+            <DashboardText id="viewTransactions" />
           </Button>
         </Link>
       </div> 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <TodayRevenueStat />
-        <DashboardChartGate required="standard" title="Monthly revenue">
+        <DashboardChartGate required="standard" title={<DashboardText id="gate.monthlyRevenue" />}>
           <MonthlyRevenueStat />
         </DashboardChartGate>
         <TodayPatientsStat />
@@ -52,13 +53,13 @@ export default async function Page() {
       </div>
       <div className="grid gap-4 grid-cols-1 lg:grid-cols-2 mt-4">
         <AgeDistributionContainer />
-        <DashboardChartGate required="standard" title="Gender distribution">
+        <DashboardChartGate required="standard" title={<DashboardText id="gate.genderDistribution" />}>
           <GenderDistributionContainer />
         </DashboardChartGate>
-        <DashboardChartGate required="standard" title="Immunization status">
+        <DashboardChartGate required="standard" title={<DashboardText id="gate.immunizationStatus" />}>
           <ImmunizationStatusContainer />
         </DashboardChartGate>
-        <DashboardChartGate required="full" title="Common conditions">
+        <DashboardChartGate required="full" title={<DashboardText id="gate.commonConditions" />}>
           <CommonConditionsContainer />
         </DashboardChartGate>
       </div>

@@ -1,5 +1,6 @@
 import { DailyRevenueChart } from './DailyRevenueChart'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { DashboardText } from '@/components/dashboard/dashboard-text'
 import { Suspense } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ViewTransition } from 'react'
@@ -29,8 +30,8 @@ function DailyRevenueSkeleton() {
   return (
     <Card className="glass card-hover">
       <CardHeader>
-        <CardTitle className="text-sm font-bold">Daily Revenue</CardTitle>
-        <CardDescription>Revenue trends over time</CardDescription>
+        <CardTitle className="text-sm font-bold"><DashboardText id="charts.revenueTitle" /></CardTitle>
+        <CardDescription><DashboardText id="charts.revenueDescription" /></CardDescription>
       </CardHeader>
       <CardContent>
         <Skeleton className="h-[300px] w-full" />

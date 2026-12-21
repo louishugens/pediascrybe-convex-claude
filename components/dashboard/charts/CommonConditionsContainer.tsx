@@ -1,5 +1,6 @@
 import { CommonConditionsChart } from '@/components/dashboard/charts/CommonConditionsChart'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { DashboardText } from '@/components/dashboard/dashboard-text'
 import { Suspense } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ViewTransition } from 'react'
@@ -23,8 +24,8 @@ async function CommonConditionsContent() {
   return (
     <Card className="glass card-hover">
       <CardHeader>
-        <CardTitle className="text-sm font-bold">Common Conditions</CardTitle>
-        <CardDescription>Most frequent diagnoses</CardDescription>
+        <CardTitle className="text-sm font-bold"><DashboardText id="charts.conditionsTitle" /></CardTitle>
+        <CardDescription><DashboardText id="charts.conditionsDescription" /></CardDescription>
       </CardHeader>
       <CardContent>
         <CommonConditionsChart appointments={appointments} />
@@ -34,21 +35,21 @@ async function CommonConditionsContent() {
 }
 
 function CommonConditionsSkeleton() {
-  const conditions = ["Condition 1", "Condition 2", "Condition 3", "Condition 4", "Condition 5"]
+  const conditions = [1, 2, 3, 4, 5]
   const barWidths = ["w-4/5", "w-3/5", "w-2/5", "w-1/3", "w-1/4"]
   
   return (
     <Card className="glass card-hover">
       <CardHeader>
-        <CardTitle className="text-sm font-bold">Common Conditions</CardTitle>
-        <CardDescription>Most frequent diagnoses</CardDescription>
+        <CardTitle className="text-sm font-bold"><DashboardText id="charts.conditionsTitle" /></CardTitle>
+        <CardDescription><DashboardText id="charts.conditionsDescription" /></CardDescription>
       </CardHeader>
       <CardContent>
         <div className="h-[300px] w-full flex flex-col justify-center gap-4 p-4">
           {conditions.map((condition, index) => (
             <div key={condition} className="flex items-center gap-4">
               <span className="text-xs text-muted-foreground font-medium w-32 text-left truncate">
-                {condition}
+                <DashboardText id="charts.conditionPlaceholder" values={{ number: condition }} />
               </span>
               <Skeleton className={`h-8 ${barWidths[index]} rounded bg-primary/20`} />
             </div>

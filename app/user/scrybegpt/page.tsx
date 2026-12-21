@@ -8,19 +8,23 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { useTranslations } from "next-intl"
 import { DefaultChatTransport } from "ai"
 import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 import { useSubscriptionGuard } from "@/hooks/use-subscription-guard"
 
+// `prompt` is what the model receives and stays in English. Only the chip
+// label is translated.
 const SUGGESTIONS = [
-  "Who do I have today?",
-  "How many patients do I have?",
-  "Show me this week's schedule",
-  "How much did I make today?",
-]
+  { labelKey: "today", prompt: "Who do I have today?" },
+  { labelKey: "patientCount", prompt: "How many patients do I have?" },
+  { labelKey: "weekSchedule", prompt: "Show me this week's schedule" },
+  { labelKey: "todayRevenue", prompt: "How much did I make today?" },
+] as const
 
 export default function ScrybeGPTPage() {
+  const t = useTranslations("scrybegpt")
   const [input, setInput] = useState("")
   const scrollAreaRef = useRef<HTMLDivElement>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
@@ -79,7 +83,7 @@ export default function ScrybeGPTPage() {
         <div>
           <h1 className="text-lg font-semibold">ScrybeGPT</h1>
           <p className="text-xs text-muted-foreground">
-            Ask about patients, schedule, revenue, or anything clinical
+            {t("page.subtitle")}
           </p>
         </div>
       </div>
@@ -93,23 +97,22 @@ export default function ScrybeGPTPage() {
               </div>
               <div className="text-center space-y-2">
                 <h2 className="text-xl font-semibold">
-                  Welcome to ScrybeGPT
+                  {t("welcome")}
                 </h2>
                 <p className="text-muted-foreground max-w-md">
-                  Your AI medical assistant. Ask about patients, check your
-                  schedule, get clinical support, or track revenue.
+                  {t("page.intro")}
                 </p>
               </div>
               <div className="grid grid-cols-2 gap-2 max-w-md w-full">
                 {SUGGESTIONS.map((suggestion) => (
                   <Button
-                    key={suggestion}
+                    key={suggestion.labelKey}
                     variant="outline"
                     size="sm"
                     className="text-left h-auto py-2 px-3 text-xs whitespace-normal"
-                    onClick={() => handleSuggestion(suggestion)}
+                    onClick={() => handleSuggestion(suggestion.prompt)}
                   >
-                    {suggestion}
+                    {t(`suggestions.${suggestion.labelKey}`)}
                   </Button>
                 ))}
               </div>
@@ -191,7 +194,7 @@ export default function ScrybeGPTPage() {
           <Input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask ScrybeGPT anything..."
+            placeholder={t("page.placeholder")}
             disabled={isLoading}
             className="flex-1"
           />

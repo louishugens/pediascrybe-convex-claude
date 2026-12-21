@@ -1,1 +1,160 @@
-{}
+{
+  "patientNotFound": "Patient not found.",
+  "visitOrPatientNotFound": "Appointment or patient not found.",
+  "doctorNotFound": "Doctor not found",
+  "stat": "stat",
+  "toReviewCount": "{count, plural, one {# to review} other {# to review}}",
+  "pendingCount": "{count, plural, one {# pending} other {# pending}}",
+  "inbox": {
+    "title": "Labs inbox",
+    "description": "Patients with pending lab orders. Click a row to open that patient’s labs.",
+    "searchPlaceholder": "Search patient name…",
+    "ageYears": "{count}y",
+    "ageMonths": "{count}mo",
+    "empty": "No pending lab orders. You’re all caught up.",
+    "noMatch": "No patients match the current filter."
+  },
+  "filter": {
+    "all": "All",
+    "stat": "Stat only",
+    "awaiting": "Awaiting review"
+  },
+  "sort": {
+    "priority": "Priority",
+    "oldest": "Oldest pending",
+    "newest": "Newest first"
+  },
+  "status": {
+    "ordered": "ordered",
+    "collected": "collected",
+    "resulted": "resulted",
+    "reviewed": "reviewed",
+    "cancelled": "cancelled"
+  },
+  "urgency": {
+    "urgent": "urgent",
+    "stat": "stat"
+  },
+  "flag": {
+    "label": "Flag",
+    "normal": "Normal",
+    "low": "Low",
+    "high": "High",
+    "critical": "Critical"
+  },
+  "flagBadge": {
+    "normal": "normal",
+    "low": "low",
+    "high": "high",
+    "critical": "critical"
+  },
+  "list": {
+    "title": "Labs",
+    "hideReviewed": "Hide reviewed",
+    "showReviewed": "Show reviewed",
+    "newOrder": "New lab order",
+    "empty": "No lab orders for this patient yet.",
+    "emptyActive": "No active labs. Toggle ‘Show reviewed’ to see history.",
+    "standaloneOrder": "Standalone order",
+    "visit": "Visit",
+    "visitOn": "Visit · {date}",
+    "openVisit": "Open visit",
+    "uploadResult": "Upload result",
+    "enterResults": "Enter results",
+    "markAllCollected": "Mark all collected",
+    "markCollected": "Mark collected",
+    "markReviewed": "Mark reviewed",
+    "enter": "Enter",
+    "showValues": "Show values",
+    "hideValues": "Hide values",
+    "addValue": "Add value",
+    "cancelOrder": "Cancel"
+  },
+  "toast": {
+    "marked": {
+      "collected": "Marked collected",
+      "resulted": "Marked resulted",
+      "reviewed": "Marked reviewed",
+      "cancelled": "Marked cancelled"
+    },
+    "statusFailed": "Failed to update lab status",
+    "enterOneValue": "Enter at least one value.",
+    "enterOneValuePanel": "Enter at least one value across the panel.",
+    "recorded": "{count, plural, one {# result recorded} other {# results recorded}}",
+    "recordFailed": "Failed to record results"
+  },
+  "result": {
+    "value": "Value",
+    "valueNumber": "Value {number}",
+    "valuePlaceholder": "e.g. 12.4 or positive",
+    "valuePlaceholderShort": "12.4 or positive",
+    "unit": "Unit",
+    "referenceRange": "Reference range",
+    "referenceRangeShort": "Ref range",
+    "referenceRangePlaceholder": "e.g. 12-16",
+    "referenceInline": "(ref: {range})",
+    "notes": "Notes",
+    "notesOptional": "Notes (optional)",
+    "notesPlaceholder": "Interpretation, follow-up needed, …",
+    "removeValue": "Remove value",
+    "loading": "Loading results…",
+    "empty": "No results entered yet."
+  },
+  "entry": {
+    "title": "Enter results: {name}",
+    "description": "Add one row per measured value. Multi-component panels (e.g. CBC) can have several rows.",
+    "addAnother": "Add another value",
+    "save": "Save results",
+    "saveAll": "Save all results"
+  },
+  "upload": {
+    "title": "Upload result: {name}",
+    "pickFile": "Click to select a PDF or image",
+    "pickHint": "We’ll send it to AI to extract every value, then you review before saving.",
+    "orderedForVisit": "Ordered for this visit (used for matching):",
+    "reading": "Reading the document…",
+    "readingHint": "AI is extracting values, units, reference ranges, and flags.",
+    "matchedCount": "{count, plural, one {# matched} other {# matched}}",
+    "newOrderCount": "{count, plural, one {# new order} other {# new orders}}",
+    "reviewWarning": "Review every value before saving. AI extraction is fast but not infallible. You are accountable for what gets recorded in the chart.",
+    "matchesOrder": "matches order",
+    "newOrder": "new order",
+    "createNewOrder": "Create new order",
+    "matchOption": "Match: {name}",
+    "removeThisValue": "Remove this value",
+    "examNameForOrder": "Exam name (for new order)",
+    "savingResults": "Saving results…",
+    "uploadingFile": "Uploading the original file",
+    "recordingValues": "Recording values",
+    "extract": "Extract with AI",
+    "confirmCount": "{count, plural, one {Confirm · # result} other {Confirm · # results}}",
+    "saved": "{results, plural, one {Saved # result} other {Saved # results}}{orders, plural, =0 {} one { · # new order} other { · # new orders}}",
+    "saveFailed": "Failed to save results."
+  },
+  "extractError": {
+    "noValues": "No lab values could be extracted from this file.",
+    "noCredits": "Out of AI credits. Buy a credit pack or upgrade your plan.",
+    "tooManyRequests": "Too many requests. Please try again in a moment.",
+    "failed": "Failed to extract results."
+  },
+  "form": {
+    "title": "Add exams",
+    "attachToVisit": "Attach to consultation (optional)",
+    "standaloneOption": "Standalone (no consultation)",
+    "noSuggestions": "No exam suggestions could be generated for this patient.",
+    "scrybeThinking": "ScrybeGPT thinking",
+    "generateWithScrybe": "Generate with ScrybeGPT?",
+    "featureUnavailable": "Feature not available on your plan",
+    "proRequired": "AI features require a Pro subscription",
+    "upgrade": "Upgrade",
+    "exam": "Exam {number}",
+    "examPlaceholder": "Urines",
+    "saving": "Saving exams",
+    "save": "Save Exams",
+    "aiFeatureName": "AI Lab Exam Proposals"
+  },
+  "validation": {
+    "examRequired": "Please enter the exam",
+    "atLeastOne": "Please add at least one exam"
+  }
+}

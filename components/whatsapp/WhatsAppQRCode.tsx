@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from "next-intl"
 import { useState, useEffect } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { Clock, RefreshCw } from 'lucide-react'
@@ -28,6 +29,7 @@ export function WhatsAppQRCode({
   onExpired,
   onRefresh,
 }: WhatsAppQRCodeProps) {
+  const t = useTranslations("settings")
   const [secondsLeft, setSecondsLeft] = useState(() =>
     Math.max(0, Math.floor((expiresAt - Date.now()) / 1000))
   )
@@ -65,13 +67,13 @@ export function WhatsAppQRCode({
         <div className="w-64 h-64 rounded-2xl bg-muted/50 border-2 border-dashed border-muted-foreground/20 flex flex-col items-center justify-center gap-3">
           <Clock className="w-10 h-10 text-muted-foreground/40" />
           <p className="text-sm font-medium text-muted-foreground text-center px-4">
-            QR code expired
+            {t("whatsapp.qr.expired")}
           </p>
         </div>
         {onRefresh && (
           <Button variant="outline" onClick={onRefresh} className="gap-2">
             <RefreshCw className="w-4 h-4" />
-            Generate new code
+            {t("whatsapp.qr.generateNew")}
           </Button>
         )}
       </div>
@@ -93,7 +95,7 @@ export function WhatsAppQRCode({
 
       <div className="flex flex-col items-center gap-1 text-center">
         <p className="text-sm text-muted-foreground">
-          Scan with your phone camera
+          {t("whatsapp.qr.scan")}
         </p>
         <div
           className={cn(
@@ -104,7 +106,7 @@ export function WhatsAppQRCode({
           )}
         >
           <Clock className="w-3 h-3" />
-          Expires in {formatCountdown(secondsLeft)}
+          {t('whatsapp.qr.expiresIn', { time: formatCountdown(secondsLeft) })}
         </div>
       </div>
     </div>

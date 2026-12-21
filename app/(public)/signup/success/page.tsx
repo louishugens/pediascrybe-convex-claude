@@ -2,8 +2,10 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { CheckCircle2, Mail, ArrowRight, Sparkles } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 export default function SignupSuccess() {
+  const t = useTranslations('auth')
   return (
     <div className="min-h-screen flex">
       {/* Left Side - Content */}
@@ -21,10 +23,10 @@ export default function SignupSuccess() {
 
           {/* Header */}
           <h1 className="text-3xl font-bold text-foreground mb-4">
-            Welcome to Pediascrybe!
+            {t('signupSuccess.title')}
           </h1>
           <p className="text-muted-foreground mb-8">
-            Your account has been created successfully.
+            {t('signupSuccess.subtitle')}
           </p>
 
           {/* Email Verification Card */}
@@ -32,9 +34,9 @@ export default function SignupSuccess() {
             <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
               <Mail className="w-6 h-6 text-primary" />
             </div>
-            <h3 className="font-semibold text-foreground mb-2">Check your inbox</h3>
+            <h3 className="font-semibold text-foreground mb-2">{t('signupSuccess.inboxTitle')}</h3>
             <p className="text-sm text-muted-foreground">
-              We&apos;ve sent a verification email to your inbox. Please click the link in the email to verify your account and start using Pediascrybe.
+              {t('signupSuccess.inboxBody')}
             </p>
           </div>
 
@@ -43,15 +45,15 @@ export default function SignupSuccess() {
             href="/" 
             className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all group"
           >
-            Go to Login
+            {t('signupSuccess.goToLogin')}
             <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
           </Link>
 
           {/* Help Text */}
           <p className="text-sm text-muted-foreground mt-8">
-            Didn&apos;t receive the email?{' '}
+            {t('emailNotReceived')}{' '}
             <button className="text-primary font-medium hover:underline">
-              Resend verification
+              {t('signupSuccess.resend')}
             </button>
           </p>
         </div>
@@ -73,7 +75,7 @@ export default function SignupSuccess() {
               <div className="relative w-40 h-52 rounded-2xl overflow-hidden shadow-2xl border-4 border-white/50 transform -rotate-6 hover:rotate-0 transition-transform duration-300">
                 <Image
                   src="/doctor-female-black.jpg"
-                  alt="Doctor"
+                  alt={t('doctorAlt')}
                   fill
                   className="object-cover"
                   unoptimized
@@ -83,7 +85,7 @@ export default function SignupSuccess() {
               <div className="relative w-48 h-60 rounded-2xl overflow-hidden shadow-2xl border-4 border-white/50 transform rotate-3 hover:rotate-0 transition-transform duration-300">
                 <Image
                   src="/doctor-male-white.jpg"
-                  alt="Doctor"
+                  alt={t('doctorAlt')}
                   fill
                   className="object-cover"
                   unoptimized
@@ -95,15 +97,15 @@ export default function SignupSuccess() {
             {/* Success Badge */}
             <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 bg-white rounded-full px-6 py-3 shadow-lg flex items-center gap-2">
               <CheckCircle2 className="w-5 h-5 text-primary" />
-              <span className="text-sm font-medium text-foreground">Account Created!</span>
+              <span className="text-sm font-medium text-foreground">{t('signupSuccess.badge')}</span>
             </div>
           </div>
 
           {/* Text */}
           <div className="text-center max-w-xs mt-8">
-            <h3 className="text-xl font-bold text-foreground mb-2">You&apos;re all set!</h3>
+            <h3 className="text-xl font-bold text-foreground mb-2">{t('signupSuccess.readyTitle')}</h3>
             <p className="text-muted-foreground text-sm">
-              Join hundreds of pediatricians who are already using Pediascrybe to enhance their practice.
+              {t('signupSuccess.readyBody')}
             </p>
           </div>
         </div>

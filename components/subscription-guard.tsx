@@ -1,11 +1,13 @@
 'use client'
 
 import { ReactNode, useState, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 import { useQuery } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { UpgradeModal } from '@/components/upgrade-modal';
 import { Lock, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useFeatureLabel } from '@/hooks/use-subscription-guard';
 
 interface SubscriptionGuardProps {
   /** Feature key to check access for */
@@ -38,6 +40,8 @@ export function SubscriptionGuard({
   className,
 }: SubscriptionGuardProps) {
   const [showUpgrade, setShowUpgrade] = useState(false);
+  const t = useTranslations('billing.guard');
+  const featureLabel = useFeatureLabel();
   const hasAccess = useQuery(api.subscriptions.hasFeatureAccess, { feature });
 
   // Still loading
@@ -70,10 +74,10 @@ export function SubscriptionGuard({
             <div className="text-center p-4">
               <Lock className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
               <p className="text-sm font-medium text-foreground">
-                {featureDisplayName || feature.replace(/_/g, ' ')}
+                {featureDisplayName || featureLabel(feature)}
               </p>
               <p className="text-xs text-muted-foreground mt-1">
-                Upgrade to {requiredTier} to unlock
+                {t('upgradeTo', { plan: requiredTier })}
               </p>
             </div>
           </div>
@@ -86,7 +90,7 @@ export function SubscriptionGuard({
           open={showUpgrade}
           onOpenChange={setShowUpgrade}
           reason="feature_locked"
-          featureName={featureDisplayName || feature.replace(/_/g, ' ')}
+          featureName={featureDisplayName || featureLabel(feature)}
         />
       </>
     );
@@ -117,6 +121,7 @@ export function AIQueryGuard({
   aiFeature,
 }: AIQueryGuardProps) {
   const [showUpgrade, setShowUpgrade] = useState(false);
+  const featureLabel = useFeatureLabel();
   const [blockReason, setBlockReason] = useState<'feature' | 'limit' | null>(null);
   
   const canMakeQuery = useQuery(api.usage.canMakeAIQuery);
@@ -155,7 +160,7 @@ export function AIQueryGuard({
           open={showUpgrade}
           onOpenChange={setShowUpgrade}
           reason="feature_locked"
-          featureName={aiFeature.replace(/_/g, ' ')}
+          featureName={featureLabel(aiFeature)}
         />
       </>
     );
@@ -230,10 +235,17 @@ export function useAIQueryAccess(aiFeature?: string) {
     canQuery: canMakeQuery,
     hasFeature: aiFeature ? hasFeatureAccess : true,
     isLoading: canMakeQuery === undefined || (aiFeature && hasFeatureAccess === undefined),
+    // English on purpose: callers test this text (reason.includes('limit')).
+    // To show a message, translate from reasonCode instead.
     reason: !isAllowed 
       ? (aiFeature && !hasFeatureAccess 
           ? 'Feature not available on your plan' 
           : canMakeQuery?.reason)
       : undefined,
+    reasonCode: isAllowed
+      ? undefined
+      : aiFeature && !hasFeatureAccess
+        ? ('feature_locked' as const)
+        : ('ai_query_limit' as const),
   };
 }

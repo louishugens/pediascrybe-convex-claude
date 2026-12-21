@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from 'motion/react';
+import { useTranslations } from 'next-intl';
 import { SubscriptionLink } from '@/components/subscription-link';
 import { Shield, AlertTriangle, ChevronRight, CheckCircle2 } from 'lucide-react';
 import {
@@ -70,6 +71,7 @@ export default function VaccinationStatusCard({
   vaccines,
   records,
 }: VaccinationStatusCardProps) {
+  const t = useTranslations('vaccines.card');
   const ageInMonths = calculatePatientAgeInMonths(birthdate);
   const compliance = calculateOverallCompliance(vaccines, ageInMonths, records);
 
@@ -83,7 +85,7 @@ export default function VaccinationStatusCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: 0.15, ease: [0.25, 0.46, 0.45, 0.94] }}
     >
-      <SubscriptionLink feature="vaccination_management" featureDisplayName="Vaccination Management" href={`/user/patients/${patientId}/vaccines`} className="block w-full text-left">
+      <SubscriptionLink feature="vaccination_management" href={`/user/patients/${patientId}/vaccines`} className="block w-full text-left">
         <motion.div
           whileHover={{ y: -2, boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}
           transition={{ type: 'spring', stiffness: 400, damping: 25 }}
@@ -91,7 +93,7 @@ export default function VaccinationStatusCard({
         >
           <div className="flex items-center justify-between mb-3">
             <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Vaccination Status
+              {t('title')}
             </h4>
             <ChevronRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
           </div>
@@ -101,26 +103,26 @@ export default function VaccinationStatusCard({
 
             <div className="flex-1 min-w-0 space-y-1.5">
               <p className="text-sm font-medium text-foreground">
-                {compliance.completedDoses} of {compliance.expectedDoses} doses
+                {t('doses', { completed: compliance.completedDoses, expected: compliance.expectedDoses })}
               </p>
 
               <div className="flex flex-wrap gap-1.5">
                 {compliance.completionPercentage === 100 && compliance.expectedDoses > 0 && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400">
                     <CheckCircle2 className="h-3 w-3" />
-                    On Track
+                    {t('onTrack')}
                   </span>
                 )}
                 {compliance.overdueDoses > 0 && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-medium text-red-700 dark:bg-red-950/50 dark:text-red-400">
                     <AlertTriangle className="h-3 w-3" />
-                    {compliance.overdueDoses} overdue
+                    {t('overdue', { count: compliance.overdueDoses })}
                   </span>
                 )}
                 {compliance.dueDoses > 0 && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-950/50 dark:text-amber-400">
                     <Shield className="h-3 w-3" />
-                    {compliance.dueDoses} due
+                    {t('due', { count: compliance.dueDoses })}
                   </span>
                 )}
               </div>

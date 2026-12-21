@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/select";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 type AbnormalFlag = "normal" | "low" | "high" | "critical";
 
@@ -55,6 +56,8 @@ export function LabResultEntryDialog({
   labOrderId: Id<"labOrders">;
   examName: string;
 }) {
+  const t = useTranslations("labs");
+  const tCommon = useTranslations("common");
   const createResult = useMutation(api.appointments.createLabResult);
   const [rows, setRows] = useState<ResultRow[]>([{ ...emptyRow }]);
   const [submitting, setSubmitting] = useState(false);
@@ -72,7 +75,7 @@ export function LabResultEntryDialog({
   const handleSubmit = async () => {
     const validRows = rows.filter((r) => r.value.trim().length > 0);
     if (validRows.length === 0) {
-      toast.error("Enter at least one value.");
+      toast.error(t("toast.enterOneValue"));
       return;
     }
 
@@ -88,12 +91,12 @@ export function LabResultEntryDialog({
           notes: r.notes.trim() || undefined,
         });
       }
-      toast.success(`${validRows.length} result${validRows.length > 1 ? "s" : ""} recorded`);
+      toast.success(t("toast.recorded", { count: validRows.length }));
       reset();
       onOpenChange(false);
     } catch (err) {
       console.error(err);
-      toast.error("Failed to record results");
+      toast.error(t("toast.recordFailed"));
     } finally {
       setSubmitting(false);
     }
@@ -109,9 +112,9 @@ export function LabResultEntryDialog({
     >
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Enter results — {examName}</DialogTitle>
+          <DialogTitle>{t("entry.title", { name: examName })}</DialogTitle>
           <DialogDescription>
-            Add one row per measured value. Multi-component panels (e.g. CBC) can have several rows.
+            {t("entry.description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -123,7 +126,7 @@ export function LabResultEntryDialog({
             >
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                  Value {index + 1}
+                  {t("result.valueNumber", { number: index + 1 })}
                 </span>
                 {rows.length > 1 && (
                   <Button
@@ -141,17 +144,17 @@ export function LabResultEntryDialog({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor={`value-${index}`}>Value</Label>
+                  <Label htmlFor={`value-${index}`}>{t("result.value")}</Label>
                   <Input
                     id={`value-${index}`}
-                    placeholder="e.g. 12.4 or positive"
+                    placeholder={t("result.valuePlaceholder")}
                     value={row.value}
                     onChange={(e) => updateRow(index, { value: e.target.value })}
                     disabled={submitting}
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor={`unit-${index}`}>Unit</Label>
+                  <Label htmlFor={`unit-${index}`}>{t("result.unit")}</Label>
                   <Input
                     id={`unit-${index}`}
                     placeholder="g/dL, mg/L, …"
@@ -161,17 +164,17 @@ export function LabResultEntryDialog({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor={`ref-${index}`}>Reference range</Label>
+                  <Label htmlFor={`ref-${index}`}>{t("result.referenceRange")}</Label>
                   <Input
                     id={`ref-${index}`}
-                    placeholder="e.g. 12-16"
+                    placeholder={t("result.referenceRangePlaceholder")}
                     value={row.referenceRange}
                     onChange={(e) => updateRow(index, { referenceRange: e.target.value })}
                     disabled={submitting}
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor={`flag-${index}`}>Flag</Label>
+                  <Label htmlFor={`flag-${index}`}>{t("flag.label")}</Label>
                   <Select
                     value={row.abnormalFlag || "unset"}
                     onValueChange={(v) =>
@@ -182,25 +185,25 @@ export function LabResultEntryDialog({
                     disabled={submitting}
                   >
                     <SelectTrigger id={`flag-${index}`}>
-                      <SelectValue placeholder="—" />
+                      <SelectValue placeholder={tCommon("none")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="unset">— (none)</SelectItem>
-                      <SelectItem value="normal">Normal</SelectItem>
-                      <SelectItem value="low">Low</SelectItem>
-                      <SelectItem value="high">High</SelectItem>
-                      <SelectItem value="critical">Critical</SelectItem>
+                      <SelectItem value="unset">{tCommon("none")}</SelectItem>
+                      <SelectItem value="normal">{t("flag.normal")}</SelectItem>
+                      <SelectItem value="low">{t("flag.low")}</SelectItem>
+                      <SelectItem value="high">{t("flag.high")}</SelectItem>
+                      <SelectItem value="critical">{t("flag.critical")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor={`notes-${index}`}>Notes (optional)</Label>
+                <Label htmlFor={`notes-${index}`}>{t("result.notesOptional")}</Label>
                 <Textarea
                   id={`notes-${index}`}
                   rows={2}
-                  placeholder="Interpretation, follow-up needed, …"
+                  placeholder={t("result.notesPlaceholder")}
                   value={row.notes}
                   onChange={(e) => updateRow(index, { notes: e.target.value })}
                   disabled={submitting}
@@ -217,17 +220,17 @@ export function LabResultEntryDialog({
             disabled={submitting}
           >
             <Plus className="h-3.5 w-3.5 mr-1.5" />
-            Add another value
+            {t("entry.addAnother")}
           </Button>
         </div>
 
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting}>
-            Cancel
+            {tCommon("cancel")}
           </Button>
           <Button onClick={handleSubmit} disabled={submitting}>
             {submitting && <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />}
-            Save results
+            {t("entry.save")}
           </Button>
         </DialogFooter>
       </DialogContent>

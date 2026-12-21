@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, useCallback, createContext, useContext, ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
+import type enBilling from "@/messages/en/billing.json";
 
 // Mirror of FEATURE_ACCESS from convex/subscriptions.ts (client-side check)
 const ALL_PAID = ["essentials", "professional", "complete", "institution"];
@@ -33,14 +35,78 @@ const FEATURE_ACCESS: Record<string, string[]> = {
   staff_accounts: COMPLETE_UP,
 };
 
+/**
+ * Stable id of a guarded action. The dialog picks its icon and its translated
+ * text (billing.guard.actions.<id>) from this id, never from displayed text.
+ */
+export type SubscriptionAction = keyof typeof enBilling["guard"]["actions"];
+
+// English names still passed by callers that were written before the ids.
+// New code passes a SubscriptionAction.
+const LEGACY_ACTION_NAMES: Record<string, SubscriptionAction> = {
+  "use ScrybeGPT": "useScrybeGpt",
+  "add prescriptions": "addPrescriptions",
+  "add lab exams": "addLabExams",
+  "create reports": "createReports",
+  "update reports": "updateReports",
+  // Sidebar items (components/app-sidebar.tsx)
+  "Add Patient": "addPatients",
+  WhatsApp: "useWhatsapp",
+  Availability: "manageAvailability",
+  Appointments: "manageTelehealth",
+};
+
+const ACTION_IDS: Record<SubscriptionAction, true> = {
+  addPatients: true,
+  updatePatients: true,
+  addRecords: true,
+  updateRecords: true,
+  addRecommendations: true,
+  generateDiagnostics: true,
+  addPrescriptions: true,
+  addLabExams: true,
+  createReports: true,
+  updateReports: true,
+  updateReceipts: true,
+  useScrybeGpt: true,
+  useWhatsapp: true,
+  manageAvailability: true,
+  manageTelehealth: true,
+};
+
+/** Unknown names give null: the dialog then shows its generic text. */
+function resolveAction(action: string): SubscriptionAction | null {
+  if (Object.hasOwn(ACTION_IDS, action)) return action as SubscriptionAction;
+  return Object.hasOwn(LEGACY_ACTION_NAMES, action) ? LEGACY_ACTION_NAMES[action] : null;
+}
+
+// The union keeps editor completion while still accepting legacy names.
+type ActionArg = SubscriptionAction | (string & {});
+
+type FeatureLabelKey = keyof typeof enBilling["features"];
+
+/** Translated name of a plan feature key; unknown keys show with spaces. */
+export function useFeatureLabel() {
+  const t = useTranslations("billing.features");
+  return useCallback(
+    (feature: string) =>
+      t.has(feature as FeatureLabelKey)
+        ? t(feature as FeatureLabelKey)
+        : feature.replace(/_/g, " "),
+    [t]
+  );
+}
+
 interface SubscriptionGuardContextType {
   hasActiveSubscription: boolean;
   isLoading: boolean;
-  requireSubscription: (actionName: string) => boolean;
-  requireFeature: (feature: string, actionName: string) => boolean;
+  requireSubscription: (action: ActionArg) => boolean;
+  requireFeature: (feature: string, action: ActionArg) => boolean;
   tierName: string | null;
   dialogOpen: boolean;
-  blockedAction: string | null;
+  blockedAction: SubscriptionAction | null;
+  /** Set when the user has a plan, but it is too low for the feature */
+  requiredPlan: string | null;
   closeDialog: () => void;
 }
 
@@ -49,7 +115,8 @@ const SubscriptionGuardContext = createContext<SubscriptionGuardContextType | nu
 export function SubscriptionGuardProvider({ children }: { children: ReactNode }) {
   const subscription = useQuery(api.subscriptions.getCurrentSubscriptionDetails);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [blockedAction, setBlockedAction] = useState<string | null>(null);
+  const [blockedAction, setBlockedAction] = useState<SubscriptionAction | null>(null);
+  const [requiredPlan, setRequiredPlan] = useState<string | null>(null);
 
   const isLoading = subscription === undefined;
 
@@ -61,7 +128,7 @@ export function SubscriptionGuardProvider({ children }: { children: ReactNode })
 
   const tierName = hasActiveSubscription ? (subscription?.tier || null) : null;
 
-  const requireSubscription = useCallback((actionName: string): boolean => {
+  const requireSubscription = useCallback((action: ActionArg): boolean => {
     if (isLoading) {
       return false;
     }
@@ -70,18 +137,18 @@ export function SubscriptionGuardProvider({ children }: { children: ReactNode })
       return true;
     }
 
-    setBlockedAction(actionName);
+    setBlockedAction(resolveAction(action));
     setDialogOpen(true);
     return false;
   }, [hasActiveSubscription, isLoading]);
 
-  const requireFeature = useCallback((feature: string, actionName: string): boolean => {
+  const requireFeature = useCallback((feature: string, action: ActionArg): boolean => {
     if (isLoading) {
       return false;
     }
 
     if (!hasActiveSubscription) {
-      setBlockedAction(actionName);
+      setBlockedAction(resolveAction(action));
       setDialogOpen(true);
       return false;
     }
@@ -90,7 +157,8 @@ export function SubscriptionGuardProvider({ children }: { children: ReactNode })
     const allowedTiers = FEATURE_ACCESS[feature];
     if (!allowedTiers || !tierName || !allowedTiers.includes(tierName)) {
       const minTier = allowedTiers?.[0] || "Professional";
-      setBlockedAction(`${actionName} (requires ${minTier.charAt(0).toUpperCase() + minTier.slice(1)}+ plan)`);
+      setBlockedAction(resolveAction(action));
+      setRequiredPlan(minTier.charAt(0).toUpperCase() + minTier.slice(1));
       setDialogOpen(true);
       return false;
     }
@@ -101,6 +169,7 @@ export function SubscriptionGuardProvider({ children }: { children: ReactNode })
   const closeDialog = useCallback(() => {
     setDialogOpen(false);
     setBlockedAction(null);
+    setRequiredPlan(null);
   }, []);
 
   return (
@@ -113,6 +182,7 @@ export function SubscriptionGuardProvider({ children }: { children: ReactNode })
         tierName,
         dialogOpen,
         blockedAction,
+        requiredPlan,
         closeDialog,
       }}
     >
