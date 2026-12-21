@@ -1,5 +1,10 @@
 import posthog from "posthog-js"
 import { initBotId } from 'botid/client/core';
+import { installTranslateDomGuard } from "@/lib/translate-dom-guard"
+
+// Must run before React hydrates: page translation (Edge, Chrome) otherwise
+// crashes the page with a removeChild error.
+installTranslateDomGuard()
 
 posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY!, {
   api_host: "/ingest",
