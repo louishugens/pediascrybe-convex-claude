@@ -46,6 +46,13 @@
     "addRecord": "Enregistrer la consultation",
     "updateRecord": "Mettre à jour la consultation",
     "invalid": "La consultation n’a pas été enregistrée. Veuillez corriger les champs en rouge.",
+    "suggestion": {
+      "title": "Le champ Diagnostic contient déjà du texte",
+      "body": "Vous pouvez ajouter la suggestion de ScrybeGPT sous votre texte, ou remplacer votre texte par la suggestion.",
+      "append": "Ajouter sous mon texte",
+      "replace": "Remplacer mon texte",
+      "failed": "ScrybeGPT n’a pas pu rédiger de suggestion. Votre texte n’a pas été modifié."
+    },
     "noServices": {
       "title": "Aucun service trouvé",
       "body": "Avant de créer une consultation, ajoutez au moins un service à votre profil. Les services définissent les types de consultation possibles (par exemple : consultation, suivi).",

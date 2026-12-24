@@ -13,11 +13,11 @@ import {
 } from "@/components/appointment-form-schema"
 import { numberToInput } from "@/lib/form-number"
 import { useSafeForm } from "@/hooks/use-safe-form"
+import { useAiTextField } from "@/hooks/use-ai-text-field"
+import { AiReplaceDialog } from "@/components/ai-replace-dialog"
 import { toast } from "sonner"
 import { Spinner } from "@/components/ui/spinner"
 import { refresh } from "@/app/actions"
-import { generateDiagnosticPrompt } from "@/lib/prompts"
-import { useCompletion } from '@ai-sdk/react'
 import { Button } from "@/components/ui/button"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
@@ -45,8 +45,8 @@ interface AddAppointmentProps {
 }
 
 const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointmentProps) => {
-  const [generating, setGenerating] = useState(false)
-  const [suggestions, setSuggestions] = useState("")
+  // Prompt that waits for the answer: replace the text or add under it
+  const [waitingPrompt, setWaitingPrompt] = useState<string | null>(null)
   const [thinking, setThinking] = useState(false)
   const { mutate: offlineMutate } = useOfflineMutation({
     apiRoute: "/api/patients/addAppointment",
@@ -61,9 +61,6 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
     }),
   })
 
-  const { complete, completion, isLoading } = useCompletion({
-    api: "/api/ai/diagnostic",
-  })
   const router = useRouter()
   const { requireSubscription, isLoading: subscriptionLoading } = useSubscriptionGuard()
 
@@ -111,28 +108,25 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
     return () => clearTimeout(timeoutId)
   }, [symptoms])
 
-  const fetchDiagnosticSuggestions = async (patient: any, appointment: any) => {
+  const { generate, generating } = useAiTextField({
+    api: "/api/ai/diagnostic",
+    getText: () => form.getValues("findings"),
+    setText: (text) => form.setValue("findings", text, { shouldDirty: true }),
+    onFailed: () => toast.error(t("suggestion.failed")),
+  })
+
+  const fetchDiagnosticSuggestions = (patient: any, appointment: any) => {
     // Check subscription before AI generation
     if (!requireSubscription("generateDiagnostics")) return;
-    
-    if (symptoms) {
-      setGenerating(true)
+    if (!symptoms) return;
 
-      const { firstname, lastname, email, mothername, ...patientWithoutIdentity } = patient
+    const { firstname, lastname, email, mothername, ...patientWithoutIdentity } = patient
+    const prompt = `The patient's information is ${JSON.stringify(patientWithoutIdentity)}. The record information is ${JSON.stringify(appointment)}.`
 
-      const body = `The patient's information is ${JSON.stringify(patientWithoutIdentity)}. The record information is ${JSON.stringify(appointment)}.`
-
-      await complete(body)
-      setGenerating(false)
-    }
+    // Never write over the doctor's own text without asking
+    if (form.getValues("findings").trim()) setWaitingPrompt(prompt)
+    else void generate(prompt, "replace")
   }
-
-  useEffect(() => {
-    if (completion) {
-      setSuggestions(completion);
-      form.setValue("findings", completion);
-    }
-  }, [completion, form]);
 
   const { appointments, ...patientWithoutAppointments } = patient
 
@@ -543,19 +537,20 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
                                 type="button"
                                 size="sm"
                                 className="ml-2 py-0.5 px-3 text-xs h-auto"
+                                disabled={busy}
                                 onClick={() => fetchDiagnosticSuggestions(patientWithoutAppointments, {
                                   motif: symptoms,
-                                  height: height,
-                                  weight: weight,
-                                  head: head,
-                                  arm: arm,
-                                  thorax: thorax,
-                                  sao2: sao2,
-                                  pulse: pulse,
-                                  respiratory: respiratory,
-                                  systolic: systolic,
-                                  diastolic: diastolic,
-                                  temperature: temperature,
+                                  height: height || null,
+                                  weight: weight || null,
+                                  head: head || null,
+                                  arm: arm || null,
+                                  thorax: thorax || null,
+                                  sao2: sao2 || null,
+                                  pulse: pulse || null,
+                                  respiratory: respiratory || null,
+                                  systolic: systolic || null,
+                                  diastolic: diastolic || null,
+                                  temperature: temperature || null,
                                 })}
                               >
                                 {tCommon("yes")}
@@ -567,6 +562,7 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
                         <Textarea
                           placeholder={t("findingsPlaceholder")}
                           className="h-[120px] resize-none overflow-y-auto"
+                          readOnly={generating}
                           {...field}
                         />
                       </FormControl>
@@ -632,7 +628,7 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
               <div className="flex justify-center pt-4">
                 <Button
                   type="submit"
-                  disabled={busy}
+                  disabled={busy || generating}
                   className="w-full max-w-md text-lg font-semibold py-3 rounded-full"
                 >
                   {busy ? <span className="flex items-center gap-2"><span>{t("savingRecord")}</span><Spinner aria-label={tCommon("loading")} /></span> : t("addRecord")}
@@ -640,6 +636,11 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
               </div>
             </form>
           </Form>
+          <AiReplaceDialog
+            open={waitingPrompt !== null}
+            onOpenChange={(open) => !open && setWaitingPrompt(null)}
+            onChoose={(mode) => waitingPrompt !== null && void generate(waitingPrompt, mode)}
+          />
         </CardContent>
       </Card>
     </div>

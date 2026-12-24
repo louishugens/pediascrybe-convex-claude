@@ -46,6 +46,13 @@
     "addRecord": "Add Record",
     "updateRecord": "Update Record",
     "invalid": "The visit was not saved. Correct the fields in red.",
+    "suggestion": {
+      "title": "The diagnostic box already has text",
+      "body": "You can add the ScrybeGPT suggestion under your text, or replace your text with it.",
+      "append": "Add under my text",
+      "replace": "Replace my text",
+      "failed": "ScrybeGPT could not write a suggestion. Your text did not change."
+    },
     "noServices": {
       "title": "No Services Found",
       "body": "Before creating a record, you need to add at least one service to your profile. Services define the type of records you can create (e.g., Consultation, Follow-up, etc.).",

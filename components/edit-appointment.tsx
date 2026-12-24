@@ -13,10 +13,11 @@ import {
 } from "@/components/appointment-form-schema"
 import { numberToInput } from "@/lib/form-number"
 import { useSafeForm } from "@/hooks/use-safe-form"
+import { useAiTextField } from "@/hooks/use-ai-text-field"
+import { AiReplaceDialog } from "@/components/ai-replace-dialog"
 import { toast } from "sonner"
 import { Spinner } from "@/components/ui/spinner"
 import { refresh } from "@/app/actions"
-import { useCompletion } from '@ai-sdk/react'
 import { Button } from "@/components/ui/button"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
@@ -44,8 +45,8 @@ interface EditAppointmentProps {
 }
 
 const EditAppointment = ({ appointment, patientId, patient, services }: EditAppointmentProps) => {
-  const [generating, setGenerating] = useState(false)
-  const [suggestions, setSuggestions] = useState<string | null>(null)
+  // Prompt that waits for the answer: replace the text or add under it
+  const [waitingPrompt, setWaitingPrompt] = useState<string | null>(null)
   const [thinking, setThinking] = useState(false)
 
   const router = useRouter()
@@ -60,10 +61,6 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
       _cachedAt: Date.now(),
     }),
   })
-
-  const { complete, completion, isLoading } = useCompletion({
-    api: '/api/ai/diagnostic',
-  });
 
   const t = useTranslations("appointments.form")
   const tCommon = useTranslations("common")
@@ -106,29 +103,25 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
     return () => clearTimeout(timeoutId)
   }, [symptoms])
 
-  const fetchDiagnosticSuggestions = async (patient: any, appointment: any) => {
+  const { generate, generating } = useAiTextField({
+    api: "/api/ai/diagnostic",
+    getText: () => form.getValues("findings"),
+    setText: (text) => form.setValue("findings", text, { shouldDirty: true }),
+    onFailed: () => toast.error(t("suggestion.failed")),
+  })
+
+  const fetchDiagnosticSuggestions = (patient: any, appointment: any) => {
     // Check subscription before AI generation
     if (!requireSubscription("generateDiagnostics")) return;
-    
-    if (symptoms) {
-      setGenerating(true)
+    if (!symptoms) return;
 
-      const { firstname, lastname, email, mothername, ...patientWithoutIdentity } = patient
+    const { firstname, lastname, email, mothername, ...patientWithoutIdentity } = patient
+    const prompt = `The patient's information is ${JSON.stringify(patientWithoutIdentity)}. The record information is ${JSON.stringify(appointment)}.`
 
-      const body = `The patient's information is ${JSON.stringify(patientWithoutIdentity)}. The record information is ${JSON.stringify(appointment)}.`
-
-      await complete(body)
-      setGenerating(false)
-    }
+    // Never write over the doctor's own text without asking
+    if (form.getValues("findings").trim()) setWaitingPrompt(prompt)
+    else void generate(prompt, "replace")
   }
-
-  // Update findings when completion is received
-  useEffect(() => {
-    if (completion) {
-      setSuggestions(completion);
-      form.setValue("findings", completion);
-    }
-  }, [completion, form]);
 
   const { appointments, ...patientWithoutAppointments } = patient
 
@@ -492,7 +485,7 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
                         <FormLabel>{t("findings")}</FormLabel>
                         {thinking &&
                           symptoms &&
-                          (isLoading ? (
+                          (generating ? (
                             <span className="font-light text-primary flex items-center gap-2">
                               <span className="text-sm">{t("scrybeThinking")}</span>
                               <Spinner aria-label={tCommon("loading")} data-testid="loader" />
@@ -504,6 +497,7 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
                                 type="button"
                                 size="sm"
                                 className="ml-2 py-0.5 px-3 text-xs h-auto"
+                                disabled={busy}
                                 onClick={() => fetchDiagnosticSuggestions(patientWithoutAppointments, {
                                   motif: symptoms,
                                   height: height || null,
@@ -528,8 +522,8 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
                         <Textarea
                           placeholder={t("findingsPlaceholder")}
                           className="h-[120px] resize-none overflow-y-auto"
-                          value={completion || field.value}
-                          onChange={field.onChange}
+                          readOnly={generating}
+                          {...field}
                         />
                       </FormControl>
                       {patient.portalEnabled && (
@@ -594,7 +588,7 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
               <div className="flex justify-center pt-4">
                 <Button
                   type="submit"
-                  disabled={busy}
+                  disabled={busy || generating}
                   className="w-full max-w-md text-lg font-semibold py-3 rounded-full"
                 >
                   {busy ? (
@@ -606,6 +600,11 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
               </div>
             </form>
           </Form>
+          <AiReplaceDialog
+            open={waitingPrompt !== null}
+            onOpenChange={(open) => !open && setWaitingPrompt(null)}
+            onChoose={(mode) => waitingPrompt !== null && void generate(waitingPrompt, mode)}
+          />
         </CardContent>
       </Card>
     </div>
