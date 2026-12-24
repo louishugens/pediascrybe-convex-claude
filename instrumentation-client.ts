@@ -1,10 +1,14 @@
 import posthog from "posthog-js"
 import { initBotId } from 'botid/client/core';
 import { installTranslateDomGuard } from "@/lib/translate-dom-guard"
+import { installHistoryGuard } from "@/lib/unsaved-changes-history"
 
 // Must run before React hydrates: page translation (Edge, Chrome) otherwise
 // crashes the page with a removeChild error.
 installTranslateDomGuard()
+
+// Must run before Next.js adds its own Back/Forward listener.
+installHistoryGuard()
 
 posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY!, {
   api_host: "/ingest",

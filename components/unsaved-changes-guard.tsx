@@ -13,7 +13,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { isSamePage, leavesPage, unsavedChanges } from "@/lib/unsaved-changes"
+import { leavesPage, unsavedChanges } from "@/lib/unsaved-changes"
 
 /**
  * Mounted once in app/user/layout.tsx. Asks before the doctor leaves a form
@@ -21,9 +21,9 @@ import { isSamePage, leavesPage, unsavedChanges } from "@/lib/unsaved-changes"
  *
  * Next.js has only <Link onNavigate> to block a navigation, one link at a
  * time, and nothing for the Back button. So this listens on window, before
- * Next.js: link clicks (all <a>, also the plain ones), popstate (Back and
- * Forward) and beforeunload (reload, tab close, other site). router.push calls
- * cannot be seen from here: wrap them in confirmNavigation.
+ * Next.js: link clicks (all <a>, also the plain ones) and beforeunload (reload,
+ * tab close, other site). Back and Forward: lib/unsaved-changes-history.ts.
+ * router.push calls cannot be seen from here: wrap them in confirmNavigation.
  */
 export function UnsavedChangesGuard() {
   const t = useTranslations("common.unsaved")
@@ -31,13 +31,6 @@ export function UnsavedChangesGuard() {
   const asking = useSyncExternalStore(unsavedChanges.subscribe, unsavedChanges.isAsking, () => false)
 
   useEffect(() => {
-    // History entry of the page with the form. Popstate fires after the
-    // browser moved, so it must be known before.
-    let page = { state: window.history.state, url: window.location.href }
-    const rememberPage = () => {
-      page = { state: window.history.state, url: window.location.href }
-    }
-
     const onClick = (event: MouseEvent) => {
       if (event.defaultPrevented || !unsavedChanges.hasUnsavedChanges()) return
       const link = (event.target as Element | null)?.closest?.<HTMLAnchorElement>("a[href]")
@@ -67,33 +60,16 @@ export function UnsavedChangesGuard() {
       })
     }
 
-    const onPopState = (event: PopStateEvent) => {
-      if (!unsavedChanges.hasUnsavedChanges() || isSamePage(window.location.href, page.url)) return
-      event.stopImmediatePropagation()
-      // The page on screen did not change. Put its address back on top of the
-      // entry the browser moved to; "leave" then goes back to that entry.
-      window.history.pushState(page.state, "", page.url)
-      unsavedChanges.request(() => window.history.back())
-    }
-
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
       if (!unsavedChanges.hasUnsavedChanges()) return
       event.preventDefault()
       event.returnValue = ""
     }
 
-    const unsubscribe = unsavedChanges.subscribe(rememberPage)
-    window.addEventListener("pointerdown", rememberPage, true)
-    window.addEventListener("keydown", rememberPage, true)
     window.addEventListener("click", onClick, true)
-    window.addEventListener("popstate", onPopState, true)
     window.addEventListener("beforeunload", onBeforeUnload)
     return () => {
-      unsubscribe()
-      window.removeEventListener("pointerdown", rememberPage, true)
-      window.removeEventListener("keydown", rememberPage, true)
       window.removeEventListener("click", onClick, true)
-      window.removeEventListener("popstate", onPopState, true)
       window.removeEventListener("beforeunload", onBeforeUnload)
     }
   }, [router])
