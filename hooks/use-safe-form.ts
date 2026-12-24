@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition, type FormEvent } from "reac
 import { useFormState, type FieldValues, type UseFormReturn } from "react-hook-form"
 import { toast } from "sonner"
 import { useTranslations } from "next-intl"
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes"
 
 interface Saved<TInput> {
   /** Values the form keeps after the save (a new empty form, or what was saved). */
@@ -25,13 +26,18 @@ interface SafeFormOptions<TInput extends FieldValues, TOutput> {
   serverData?: unknown
   /** Form values for serverData, or the empty form. */
   initialValues: () => TInput
+  /** Unsaved work outside the form values, such as a selected file. */
+  otherChanges?: boolean
+  /** Clears that work when the doctor leaves without saving. */
+  onDiscard?: () => void
 }
 
 /**
  * Submit logic shared by the clinical forms, so a save cannot fail in silence:
  * - an invalid field gives a message, and the first one gets the focus;
  * - a failed save keeps the page and the typed values;
- * - one click gives one save, until the next page is shown.
+ * - one click gives one save, until the next page is shown;
+ * - with unsaved changes, leaving the page asks first (UnsavedChangesGuard).
  *
  * The <form> needs noValidate (or the browser blocks the submit by itself) and
  * ref={formRef}; each input needs aria-invalid (FormControl sets it).
@@ -42,6 +48,8 @@ export function useSafeForm<TInput extends FieldValues, TOutput>({
   invalidMessage,
   serverData,
   initialValues,
+  otherChanges = false,
+  onDiscard,
 }: SafeFormOptions<TInput, TOutput>) {
   const t = useTranslations("common.saveStatus")
   const formRef = useRef<HTMLFormElement>(null)
@@ -50,6 +58,11 @@ export function useSafeForm<TInput extends FieldValues, TOutput>({
   const [saving, setSaving] = useState(false)
   const [navigating, startNavigation] = useTransition()
   const { isDirty, submitCount, errors } = useFormState({ control: form.control })
+
+  const release = useUnsavedChanges(isDirty || otherChanges, () => {
+    onDiscard?.()
+    form.reset(initialValues())
+  })
 
   // The errors are on screen when submitCount changes.
   useEffect(() => {
@@ -83,6 +96,7 @@ export function useSafeForm<TInput extends FieldValues, TOutput>({
     try {
       const saved = await onSave(values)
       if (saved) {
+        release()
         form.reset(saved.resetTo)
         if (saved.navigate) {
           leaving.current = true
@@ -104,10 +118,7 @@ export function useSafeForm<TInput extends FieldValues, TOutput>({
 
   return {
     formRef,
-    isDirty,
     busy: saving || navigating,
     submit: (event?: FormEvent) => form.handleSubmit(run, onInvalid)(event),
-    /** Puts the saved values back. */
-    discard: () => form.reset(initialValues()),
   }
 }

@@ -281,6 +281,10 @@ const AddExams = ({patient, patientId, appointment}: { patient: any; patientId: 
     onSave,
     serverData: appointment,
     initialValues: () => toFormValues(appointment),
+    onDiscard: () => {
+      stop()
+      setSelectedAppointmentId(undefined)
+    },
   })
 
   return (

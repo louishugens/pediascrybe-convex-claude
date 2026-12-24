@@ -41,5 +41,11 @@
     "savedOffline": "Enregistré hors ligne. La synchronisation se fera au retour de la connexion.",
     "invalid": "Rien n’a été enregistré. Veuillez corriger les champs en rouge.",
     "notReady": "La page est encore en cours de chargement. Rien n’a été enregistré. Veuillez réessayer dans quelques secondes."
+  },
+  "unsaved": {
+    "title": "Quitter sans enregistrer ?",
+    "body": "Vos modifications sur cette page ne sont pas enregistrées.",
+    "stay": "Rester sur la page",
+    "leave": "Quitter sans enregistrer"
   }
 }

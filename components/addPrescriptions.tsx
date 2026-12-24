@@ -34,6 +34,7 @@ import {
 import { toast } from 'sonner';
 import { useSafeForm } from '@/hooks/use-safe-form';
 import { useSaveRequest } from '@/hooks/use-save-request';
+import { confirmNavigation } from '@/lib/unsaved-changes';
 import { numberToInput, parseDecimalInput } from '@/lib/form-number';
 
 type PatientType = Doc<"patients">;
@@ -351,17 +352,23 @@ const AddPrescriptions = ({patient, patientId, appointment}: {patient: PatientTy
     onSave,
     serverData: appointment,
     initialValues: () => toFormValues(appointment?.prescriptions),
+    onDiscard: () => {
+      stop()
+      setSelectedAppointmentId(undefined)
+    },
   })
 
   // console.log('errors :>> ', errors?.prescriptions?.[4].count);
 
 
   const handleBack = () => {
-    if (appointment?._id) {
-      router.push(`/user/patients/${patientId}/${appointment._id}`);
-    } else {
-      router.push(`/user/patients/${patientId}/prescriptions`);
-    }
+    confirmNavigation(() => {
+      if (appointment?._id) {
+        router.push(`/user/patients/${patientId}/${appointment._id}`);
+      } else {
+        router.push(`/user/patients/${patientId}/prescriptions`);
+      }
+    });
   };
 
   return (

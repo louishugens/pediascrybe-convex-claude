@@ -5,6 +5,7 @@ import { type ReactNode, useEffect, useState } from 'react'
 import { useNetworkStatus } from '@/lib/offline/hooks/useNetworkStatus'
 import { useOfflineRoute } from '@/lib/offline/context/OfflineRouteContext'
 import { offlineDb } from '@/lib/offline/db'
+import { useHasUnsavedChanges } from '@/hooks/use-unsaved-changes'
 import { Skeleton } from '@/components/ui/skeleton'
 import { OfflineDashboard } from './OfflineDashboard'
 import { OfflinePatientList } from './OfflinePatientList'
@@ -28,6 +29,13 @@ import EditDoctorComponent from '@/components/editDoctor'
 export function OfflineContentGuard({ children }: { children: ReactNode }) {
   const { isOnline } = useNetworkStatus()
   const offlineCtx = useOfflineRoute()
+
+  // The online page and the offline page are two different forms. Do not
+  // replace one with the other when the connection drops or returns while the
+  // doctor types: his text would be lost. Switch after he saves or leaves.
+  const hasUnsavedChanges = useHasUnsavedChanges()
+  const [showOffline, setShowOffline] = useState(!isOnline)
+  if (!hasUnsavedChanges && showOffline === isOnline) setShowOffline(!isOnline)
 
   // Intercept ALL link clicks when offline
   useEffect(() => {
@@ -56,7 +64,7 @@ export function OfflineContentGuard({ children }: { children: ReactNode }) {
     return () => document.removeEventListener('click', handleClick, true)
   }, [isOnline, offlineCtx])
 
-  if (!isOnline && offlineCtx) {
+  if (showOffline && offlineCtx) {
     return (
       <OfflineRouter
         route={offlineCtx.effectiveRoute}

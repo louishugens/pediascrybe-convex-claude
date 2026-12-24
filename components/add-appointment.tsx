@@ -108,7 +108,7 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
     return () => clearTimeout(timeoutId)
   }, [symptoms])
 
-  const { generate, generating } = useAiTextField({
+  const { generate, generating, cancel: cancelSuggestion } = useAiTextField({
     api: "/api/ai/diagnostic",
     getText: () => form.getValues("findings"),
     setText: (text) => form.setValue("findings", text, { shouldDirty: true }),
@@ -163,6 +163,7 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
     onSave,
     invalidMessage: t("invalid"),
     initialValues: () => appointmentToFormInput(),
+    onDiscard: cancelSuggestion,
   })
 
   const service = form.watch("serviceId")

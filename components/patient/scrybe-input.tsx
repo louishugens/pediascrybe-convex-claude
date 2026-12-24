@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Sparkles } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { confirmNavigation } from '@/lib/unsaved-changes';
 
 interface ScrybeInputProps {
   patientId: string;
@@ -20,7 +21,7 @@ export default function ScrybeInput({ patientId }: ScrybeInputProps) {
     setIsFocused(true);
     // Navigate to ScrybeGPT after a brief moment to show the focus animation
     setTimeout(() => {
-      router.push(`/user/patients/${patientId}/scrybegpt`);
+      confirmNavigation(() => router.push(`/user/patients/${patientId}/scrybegpt`));
     }, 150);
   };
 

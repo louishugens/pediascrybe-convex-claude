@@ -13,6 +13,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { confirmNavigation } from "@/lib/unsaved-changes";
 import { useSubscriptionGuard, type SubscriptionAction } from "@/hooks/use-subscription-guard";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -42,7 +43,7 @@ export function SubscriptionDialog() {
 
   const handleViewPlans = () => {
     closeDialog();
-    router.push("/user/pricing");
+    confirmNavigation(() => router.push("/user/pricing"));
   };
 
   return (

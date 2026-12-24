@@ -41,5 +41,11 @@
     "savedOffline": "Saved offline. Will sync when back online.",
     "invalid": "Nothing was saved. Correct the fields in red.",
     "notReady": "The page is still loading. Nothing was saved. Try again in a few seconds."
+  },
+  "unsaved": {
+    "title": "Leave without saving?",
+    "body": "Your changes on this page are not saved.",
+    "stay": "Stay on the page",
+    "leave": "Leave without saving"
   }
 }

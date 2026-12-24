@@ -4,6 +4,7 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { type LucideIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
+import { confirmNavigation } from "@/lib/unsaved-changes"
 import { useSubscriptionGuard } from "@/hooks/use-subscription-guard"
 
 import {
@@ -71,7 +72,7 @@ export function NavMain({
                   isActive={isActive}
                   onClick={() => {
                     if (requireFeature(item.feature!, item.actionName)) {
-                      router.push(item.url as any)
+                      confirmNavigation(() => router.push(item.url as any))
                     }
                   }}
                   // Stays a button so the feature check runs before any

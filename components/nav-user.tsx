@@ -28,6 +28,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
+import { confirmNavigation } from "@/lib/unsaved-changes"
 import { authClient } from "@/lib/auth-client"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
@@ -39,9 +40,11 @@ export function NavUser() {
   const { data: session } = authClient.useSession()
   const user = session?.user
 
-  const handleLogout = async () => {
-    await authClient.signOut()
-    router.push("/")
+  const handleLogout = () => {
+    confirmNavigation(async () => {
+      await authClient.signOut()
+      router.push("/")
+    })
   }
 
   const getInitials = (name: string) => {

@@ -35,6 +35,9 @@ export default function UploadForm({ patientId, appointmentId }: UploadFormProps
   const tCommon = useTranslations("common")
   const router = useRouter()
   const save = useSaveRequest()
+  // A file is selected in the drop zone but not uploaded yet
+  const [fileSelected, setFileSelected] = useState(false)
+  const [dropZoneKey, setDropZoneKey] = useState(0)
   const [fileMeta, setFileMeta] = useState<{ name: string; type: string } | null>(null)
 
   const schema = useMemo(() => z.object({
@@ -82,6 +85,12 @@ export default function UploadForm({ patientId, appointmentId }: UploadFormProps
     form,
     onSave,
     initialValues: emptyForm,
+    otherChanges: fileSelected,
+    onDiscard: () => {
+      setFileSelected(false)
+      setFileMeta(null)
+      setDropZoneKey((key) => key + 1) // empties the drop zone
+    },
   })
 
   return (
@@ -114,6 +123,8 @@ export default function UploadForm({ patientId, appointmentId }: UploadFormProps
               <FormItem>
                 <FormControl>
                   <FileUpoad
+                    key={dropZoneKey}
+                    onSelect={setFileSelected}
                     endpoint="appointmentFile"
                     value={field.value}
                     onChange={field.onChange}

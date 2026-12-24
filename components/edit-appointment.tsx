@@ -103,7 +103,7 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
     return () => clearTimeout(timeoutId)
   }, [symptoms])
 
-  const { generate, generating } = useAiTextField({
+  const { generate, generating, cancel: cancelSuggestion } = useAiTextField({
     api: "/api/ai/diagnostic",
     getText: () => form.getValues("findings"),
     setText: (text) => form.setValue("findings", text, { shouldDirty: true }),
@@ -160,6 +160,7 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
     invalidMessage: t("invalid"),
     serverData: appointment,
     initialValues: () => appointmentToFormInput(appointment),
+    onDiscard: cancelSuggestion,
   })
 
   return (

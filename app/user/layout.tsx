@@ -20,6 +20,7 @@ import { NetworkStatusBanner } from "@/components/offline/NetworkStatusBanner"
 import { OfflineCacheInitializer } from "@/components/offline/OfflineCacheInitializer"
 import { InstallPrompt } from "@/components/pwa/InstallPrompt"
 import { OfflineContentGuard } from "@/components/offline/OfflineContentGuard"
+import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard"
 import { OfflineRouteProvider } from "@/lib/offline/context/OfflineRouteContext"
 
 interface LayoutProps {
@@ -44,6 +45,7 @@ const Layout = ({ children }: LayoutProps) => {
             <AppSidebar />
             <SidebarInset>
             <OfflineRouteProvider>
+            <UnsavedChangesGuard />
             <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center justify-between gap-2 border-b bg-background transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
               <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden px-4">
                 <SidebarTrigger className="-ml-1 shrink-0" />
