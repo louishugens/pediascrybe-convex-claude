@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useRouter } from 'next/navigation';
 import useDoctor from '@/utils/hooks/useDoctor';
 import { useEffect, useMemo, useState } from "react";
@@ -43,6 +43,8 @@ import { useOfflineRoute } from "@/lib/offline/context/OfflineRouteContext"
 import { offlineDb } from "@/lib/offline/db"
 import type { CachedDoctor } from "@/lib/offline/types"
 import { useSafeForm } from "@/hooks/use-safe-form"
+import { useDraft } from "@/lib/drafts/use-draft"
+import { DraftRestoreBanner, DraftSavedIndicator } from "@/components/drafts/draft-controls"
 import { parseDecimalInput } from "@/lib/form-number"
 
 const emptyForm = () => ({
@@ -235,10 +237,27 @@ const AddPatient = () => {
     }
   }
 
+  const values = useWatch({ control: form.control }) as FormInput
+  const draft = useDraft<FormInput>({
+    formType: "patient_new",
+    patientId: "",
+    patientName: `${values.firstname ?? ""} ${values.lastname ?? ""}`.trim() || undefined,
+    values,
+    dirty: form.formState.isDirty,
+    // A kept date comes back as text
+    restore: ({ birthdate, ...kept }) =>
+      form.reset(
+        { ...emptyForm(), ...kept, birthdate: birthdate ? new Date(birthdate) : undefined },
+        { keepDefaultValues: true }
+      ),
+    startOver: () => form.reset(emptyForm()),
+  })
+
   const { formRef, busy, submit } = useSafeForm<FormInput, FormValues>({
     form,
     onSave,
     initialValues: emptyForm,
+    draft,
   })
 
   return (
@@ -262,6 +281,7 @@ const AddPatient = () => {
           </div>
         </CardHeader>
         <CardContent>
+          <DraftRestoreBanner draft={draft} formType="patient_new" />
           <Form {...form}>
             <form ref={formRef} noValidate onSubmit={submit} className="space-y-6">
               <div className="grid gap-6 grid-cols-1 md:grid-cols-2">
@@ -498,7 +518,7 @@ const AddPatient = () => {
                   )}  
                 />
 
-                <div className="flex justify-center pt-4 md:col-span-2">
+                <div className="flex flex-col items-center gap-2 pt-4 md:col-span-2">
                   <Button
                     type="submit"
                     disabled={busy || (!isOnline && !effectiveDoctor)}
@@ -512,6 +532,7 @@ const AddPatient = () => {
                       t("submitAdd")
                     )}
                   </Button>
+                  <DraftSavedIndicator draft={draft} />
                 </div>
               </div>
             </form>

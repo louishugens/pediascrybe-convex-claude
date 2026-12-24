@@ -33,6 +33,8 @@ import {
 
 import { toast } from 'sonner';
 import { useSafeForm } from '@/hooks/use-safe-form';
+import { useDraft } from '@/lib/drafts/use-draft';
+import { DraftRestoreBanner, DraftSavedIndicator } from '@/components/drafts/draft-controls';
 import { useSaveRequest } from '@/hooks/use-save-request';
 import { confirmNavigation } from '@/lib/unsaved-changes';
 import { numberToInput, parseDecimalInput } from '@/lib/form-number';
@@ -304,7 +306,7 @@ const AddPrescriptions = ({patient, patientId, appointment}: {patient: PatientTy
   });
   const {
     register,
-    formState: { errors },
+    formState: { errors, isDirty },
     control,
   } = form;
 
@@ -347,15 +349,39 @@ const AddPrescriptions = ({patient, patientId, appointment}: {patient: PatientTy
     }
   }
 
+  const values = useWatch({ control }) as PrescriptionsFormInput
+  const patientName = `${patient.firstname} ${patient.lastname}`
+  // The picked visit is part of the unfinished work
+  const draft = useDraft<PrescriptionsFormInput & { selectedAppointmentId?: string }>({
+    formType: 'prescription',
+    patientId,
+    targetId: appointment?._id,
+    patientName,
+    values: { ...values, selectedAppointmentId },
+    dirty: isDirty || selectedAppointmentId !== undefined,
+    base: appointment ? toFormValues(appointment?.prescriptions) : undefined,
+    restore: ({ selectedAppointmentId: visitId, prescriptions }) => {
+      form.reset(prescriptions ? { prescriptions } : toFormValues(appointment?.prescriptions), { keepDefaultValues: true })
+      setSelectedAppointmentId(visitId)
+    },
+    startOver: () => {
+      form.reset(toFormValues(appointment?.prescriptions))
+      setSelectedAppointmentId(undefined)
+    },
+    onLeave: stop,
+  })
+
   const { formRef, busy, submit: submitForm } = useSafeForm<PrescriptionsFormInput, PrescriptionsFormValues>({
     form,
     onSave,
     serverData: appointment,
     initialValues: () => toFormValues(appointment?.prescriptions),
+    otherChanges: selectedAppointmentId !== undefined,
     onDiscard: () => {
       stop()
       setSelectedAppointmentId(undefined)
     },
+    draft,
   })
 
   // console.log('errors :>> ', errors?.prescriptions?.[4].count);
@@ -385,6 +411,7 @@ const AddPrescriptions = ({patient, patientId, appointment}: {patient: PatientTy
           {t("form.return")}
         </button>
       </div>
+      <DraftRestoreBanner draft={draft} formType='prescription' patientName={patientName} />
       {isStandalone && (
         <div className="mt-2">
           <label className="flex flex-col gap-2">
@@ -477,6 +504,9 @@ const AddPrescriptions = ({patient, patientId, appointment}: {patient: PatientTy
               :
                 t("form.save")}
           </button>}
+        </div>
+        <div className='mt-2 text-right'>
+          <DraftSavedIndicator draft={draft} />
         </div>
       </form>
       

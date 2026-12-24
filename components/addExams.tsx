@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useTranslations } from 'next-intl'
-import { useForm, useFieldArray  } from 'react-hook-form';
+import { useForm, useFieldArray, useWatch  } from 'react-hook-form';
 import * as Yup from 'yup'
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useRouter } from 'next/navigation'
@@ -30,6 +30,8 @@ import {
 import type { Id } from '@/convex/_generated/dataModel';
 import { toast } from 'sonner';
 import { useSafeForm } from '@/hooks/use-safe-form';
+import { useDraft } from '@/lib/drafts/use-draft';
+import { DraftRestoreBanner, DraftSavedIndicator } from '@/components/drafts/draft-controls';
 import { useSaveRequest } from '@/hooks/use-save-request';
 
 type ExamsFormValues = { exams: { exam: string }[] }
@@ -237,7 +239,7 @@ const AddExams = ({patient, patientId, appointment}: { patient: any; patientId: 
   });
   const {
     register,
-    formState: { errors },
+    formState: { errors, isDirty },
     control,
   } = form;
 
@@ -276,21 +278,46 @@ const AddExams = ({patient, patientId, appointment}: { patient: any; patientId: 
     }
   }
 
+  const values = useWatch({ control }) as ExamsFormValues
+  const patientName = `${patient.firstname} ${patient.lastname}`
+  // The picked visit is part of the unfinished work
+  const draft = useDraft<ExamsFormValues & { selectedAppointmentId?: string }>({
+    formType: 'lab_order',
+    patientId,
+    targetId: appointment?._id,
+    patientName,
+    values: { ...values, selectedAppointmentId },
+    dirty: isDirty || selectedAppointmentId !== undefined,
+    base: appointment ? toFormValues(appointment) : undefined,
+    restore: ({ selectedAppointmentId: visitId, exams }) => {
+      form.reset(exams ? { exams } : toFormValues(appointment), { keepDefaultValues: true })
+      setSelectedAppointmentId(visitId)
+    },
+    startOver: () => {
+      form.reset(toFormValues(appointment))
+      setSelectedAppointmentId(undefined)
+    },
+    onLeave: stop,
+  })
+
   const { formRef, busy, submit: submitForm } = useSafeForm<ExamsFormValues, ExamsFormValues>({
     form,
     onSave,
     serverData: appointment,
     initialValues: () => toFormValues(appointment),
+    otherChanges: selectedAppointmentId !== undefined,
     onDiscard: () => {
       stop()
       setSelectedAppointmentId(undefined)
     },
+    draft,
   })
 
   return (
     <div className="pb-4">
     <div className="w-full h-auto shadow-md rounded-lg p-4 bg-slate-50 mt-4 text-sm">
       <p>{t("form.title")}</p>
+      <DraftRestoreBanner draft={draft} formType='lab_order' patientName={patientName} />
       {isStandalone && (
         <div className="mt-4">
           <label className="flex flex-col gap-2">
@@ -357,6 +384,9 @@ const AddExams = ({patient, patientId, appointment}: { patient: any; patientId: 
               :
                 t("form.save")}
           </button>}
+        </div>
+        <div className='mt-2 text-right'>
+          <DraftSavedIndicator draft={draft} />
         </div>
       </form>
       

@@ -1,9 +1,8 @@
 'use client'
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import useDoctor from '@/utils/hooks/useDoctor';
 import { useMemo, useState } from "react";
 import * as z from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -27,6 +26,11 @@ import { Editor } from '@/components/editor';
 import { refresh } from '@/app/actions';
 import { Id, Doc } from '@/convex/_generated/dataModel';
 import { useSubscriptionGuard } from '@/hooks/use-subscription-guard';
+import { useSafeForm } from '@/hooks/use-safe-form';
+import { useSaveRequest } from '@/hooks/use-save-request';
+import { useDraft } from '@/lib/drafts/use-draft';
+import { DraftRestoreBanner, DraftSavedIndicator } from '@/components/drafts/draft-controls';
+import { useAiReportText } from '@/hooks/use-ai-report-text';
 import { useAIQueryAccess } from '@/components/subscription-guard';
 import { UpgradeModal } from '@/components/upgrade-modal';
 import { ViewTransition } from 'react';
@@ -39,37 +43,38 @@ interface EditReportProps {
   records: Doc<"appointments">[];
 }
 
+const toFormValues = (report: Doc<"reports">) => ({
+  reportType: report.reportType as string,
+  content: report.content ?? '',
+})
+
 const EditReport = ({patientId, report, patient, records}: EditReportProps) => {
   const t = useTranslations('reports')
   const tCommon = useTranslations('common')
-  const [generating, setGenerating] = useState(false)
-  const [loading, setLoading] = useState(false)
-  const [id, setId] = useState(report._id)
+  const tSave = useTranslations('common.saveStatus')
   const [showUpgradeModal, setShowUpgradeModal] = useState(false)
   
   // Check for ai_report feature access
   const { isAllowed: canUseAIReport, reason: aiBlockReason, isLoading: checkingAccess } = useAIQueryAccess('ai_report');
 
   const schema = useMemo(() => z.object({
-    reportType: z.string({ error: t('validation.typeRequired') }),
-    content:  z.string({ error: t('validation.contentRequired') }),
+    reportType: z.string().min(1, t('validation.typeRequired')),
+    content: z.string().min(1, t('validation.contentRequired')),
   }), [t])
 
   type FormValues = z.infer<typeof schema>
 
   const form = useForm<FormValues>({
-    resolver: zodResolver(schema) as any,
-    defaultValues:{
-      reportType: report.reportType,
-      content: report.content ?? undefined
-    }
+    resolver: zodResolver(schema),
+    shouldFocusError: false,
+    defaultValues: toFormValues(report),
   })
 
   const reportType = form.watch('reportType')
 
-  const doctor = useDoctor()
   const router = useRouter()
-  const { requireSubscription } = useSubscriptionGuard()
+  const { requireSubscription, isLoading: subscriptionLoading } = useSubscriptionGuard()
+  const save = useSaveRequest()
 
   const fetchReportSuggestions = async () => {
     // Check if user can use AI Report feature
@@ -140,91 +145,77 @@ const EditReport = ({patientId, report, patient, records}: EditReportProps) => {
       }
     ]
 
-    setGenerating(true)
-    try {
-      const response = await fetch('/api/ai/report', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({messages})
-      })
-
-      if (!response.ok) {
-        throw new Error('Failed to generate report')
-      }
-
-      const reader = response.body?.getReader()
-      const decoder = new TextDecoder()
-      let content = ''
-
-      if (!reader) {
-        throw new Error('No reader available')
-      }
-
-      while (true) {
-        const { done, value } = await reader.read()
-        if (done) break
-
-        const chunk = decoder.decode(value)
-        content += chunk
-
-        // Update form as we receive chunks
-        // Remove markdown code blocks and body tags
-        const cleanContent = content
-          .replace(/^```html\n?/i, '')
-          .replace(/```$/g, '')
-          .replace(/<\/?body>/g, '')
-          .trim()
-        // Ensure the content is wrapped in a paragraph if it's plain text
-        const formattedContent = cleanContent.startsWith('<') ? cleanContent : `<p>${cleanContent}</p>`
-        
-        form.setValue('content', formattedContent, {
-          shouldValidate: true,
-          shouldDirty: true,
-          shouldTouch: true
-        })
-      }
-    } catch (error) {
-      console.error('Error generating report:', error)
-      toast.error(t('toast.generateFailed'))
-    } finally {
-      setGenerating(false)
-    }
+    await generate(messages)
   }
 
-  const onSubmit = async (values: FormValues) => {
+  const onSave = async ({ reportType, content }: FormValues) => {
+    if (subscriptionLoading) {
+      toast.error(tSave('notReady'))
+      return false
+    }
     // Check subscription before proceeding
-    if (!requireSubscription("update reports")) return;
-    
-    setLoading(true)
- 
-    try{
-      const {reportType, content} = values
-      const body = {reportType, content, patientId, id}
-      const res = await fetch(`/api/patients/edit-report`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-      })
-      const report = await res.json()
-      setLoading(false)
+    if (!requireSubscription("update reports")) return false
 
-      refresh([`/user/patients/${patientId}/reports/${id}`, `/user/patients/${patientId}/reports/${id}/edit-report`, `/user/patients/${patientId}/reports/`])
-      router.push(`/user/patients/${patientId}/reports/${report._id}`)
+    const result = await save('/api/patients/edit-report', { reportType, content, patientId, id: report._id })
+    if (!result.ok) return false
 
-    }
-    catch(err){
-      console.log(err)
-      setLoading(false)
-      toast.error(t('toast.saveFailed'))
+    const target = `/user/patients/${patientId}/reports/${report._id}` as const
+    void refresh([target, `${target}/edit-report`, `/user/patients/${patientId}/reports/`]).catch(console.error)
+    return {
+      resetTo: { reportType, content },
+      navigate: () => router.push(target),
     }
   }
+
+  const { generate, generating, typed: typedContent, cancel: cancelSuggestion } = useAiReportText({
+    getText: () => form.getValues('content'),
+    setText: (html) => form.setValue('content', html, { shouldDirty: true }),
+    onFailed: () => toast.error(t('toast.generateFailed')),
+  })
+
+  const values = useWatch({ control: form.control }) as FormValues
+  const patientName = `${patient.firstname} ${patient.lastname}`
+  const draft = useDraft<FormValues>({
+    formType: 'report_edit',
+    patientId,
+    targetId: report._id,
+    patientName,
+    // While ScrybeGPT writes, keep the doctor's own text
+    values: typedContent === null ? values : { ...values, content: typedContent },
+    dirty: form.formState.isDirty,
+    base: toFormValues(report),
+    restore: (kept) => form.reset({ ...toFormValues(report), ...kept }, { keepDefaultValues: true }),
+    startOver: () => form.reset(toFormValues(report)),
+    onLeave: cancelSuggestion,
+  })
+
+  const { formRef, busy, submit } = useSafeForm<FormValues, FormValues>({
+    form,
+    onSave,
+    serverData: report,
+    initialValues: () => toFormValues(report),
+    onDiscard: cancelSuggestion,
+    draft,
+  })
 
   return ( 
   <div className="flex flex-col w-full items-start">
     <p className='text-lg text-primary font-bold my-4'>{t('form.editTitle')}</p>
+    <div className='w-full'>
+      <DraftRestoreBanner
+        draft={draft}
+        formType='report_edit'
+        patientName={patientName}
+        describeValue={(field, value) =>
+          field === 'reportType' && typeof value === 'string' && t.has(`type.${value}` as never)
+            ? t(`type.${value}` as never)
+            : undefined
+        }
+      />
+    </div>
     <ViewTransition>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex bg-muted rounded-md p-4 flex-col w-full text-sm">
+        <form ref={formRef} noValidate onSubmit={submit} className="flex bg-muted rounded-md p-4 flex-col w-full text-sm">
           <div className="grid gap-x-8 gap-y-8 grid-cols-2">
             <FormField
               control={form.control}
@@ -232,7 +223,11 @@ const EditReport = ({patientId, report, patient, records}: EditReportProps) => {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>{t('form.type')}</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select 
+                    value={field.value}
+                    // Radix can send "" when the form is reset
+                    onValueChange={(value) => value && field.onChange(value)}
+                  >
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder={t('form.typePlaceholder')} />
@@ -277,15 +272,18 @@ const EditReport = ({patientId, report, patient, records}: EditReportProps) => {
                 </FormItem>
               )}  
             />
-          <button className="py-2 px-4 rounded-full bg-primary text-primary-foreground text-lg font-semibold w-1/2 center mt-8 mx-auto" type='submit'>
+          <button className="py-2 px-4 rounded-full bg-primary text-primary-foreground text-lg font-semibold w-1/2 center mt-8 mx-auto disabled:opacity-50" type='submit' disabled={busy || generating}>
             {
-              loading
+              busy
               ?
               <span className='flex flex-row gap-2 items-center justify-center'><span>{t('form.saving')}</span><Spinner aria-label={tCommon('loading')} data-testid="loader"/></span>
               :
                 t('form.save')
             }
           </button>
+          <div className='mt-2 text-center'>
+            <DraftSavedIndicator draft={draft} />
+          </div>
         </form>
       </Form>
     </ViewTransition>

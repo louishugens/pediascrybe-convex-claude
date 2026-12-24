@@ -1,6 +1,6 @@
 "use client"
 
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useRouter } from "next/navigation"
 import { useState, useEffect, useMemo } from "react"
@@ -13,6 +13,8 @@ import {
 } from "@/components/appointment-form-schema"
 import { numberToInput } from "@/lib/form-number"
 import { useSafeForm } from "@/hooks/use-safe-form"
+import { useDraft } from "@/lib/drafts/use-draft"
+import { DraftRestoreBanner, DraftSavedIndicator } from "@/components/drafts/draft-controls"
 import { useAiTextField } from "@/hooks/use-ai-text-field"
 import { AiReplaceDialog } from "@/components/ai-replace-dialog"
 import { toast } from "sonner"
@@ -108,7 +110,7 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
     return () => clearTimeout(timeoutId)
   }, [symptoms])
 
-  const { generate, generating, cancel: cancelSuggestion } = useAiTextField({
+  const { generate, generating, typed: typedFindings, cancel: cancelSuggestion } = useAiTextField({
     api: "/api/ai/diagnostic",
     getText: () => form.getValues("findings"),
     setText: (text) => form.setValue("findings", text, { shouldDirty: true }),
@@ -158,12 +160,27 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
     }
   }
 
+  const values = useWatch({ control: form.control }) as AppointmentFormInput
+  const patientName = `${patient.firstname} ${patient.lastname}`
+  const draft = useDraft<AppointmentFormInput>({
+    formType: "consultation_new",
+    patientId,
+    patientName,
+    // While ScrybeGPT writes, keep the doctor's own text
+    values: typedFindings === null ? values : { ...values, findings: typedFindings },
+    dirty: form.formState.isDirty,
+    restore: (kept) => form.reset({ ...appointmentToFormInput(), ...kept }, { keepDefaultValues: true }),
+    startOver: () => form.reset(appointmentToFormInput()),
+    onLeave: cancelSuggestion,
+  })
+
   const { formRef, busy, submit } = useSafeForm<AppointmentFormInput, AppointmentFormValues>({
     form,
     onSave,
     invalidMessage: t("invalid"),
     initialValues: () => appointmentToFormInput(),
     onDiscard: cancelSuggestion,
+    draft,
   })
 
   const service = form.watch("serviceId")
@@ -218,6 +235,11 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
           </div>
         </CardHeader>
         <CardContent>
+          <DraftRestoreBanner
+            draft={draft}
+            formType="consultation_new"
+            patientName={patientName}
+          />
           <Form {...form}>
             <form ref={formRef} noValidate onSubmit={submit} className="space-y-6">
               {/* Record Type (Service) Selection */}
@@ -626,7 +648,7 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
                 )}
               />
 
-              <div className="flex justify-center pt-4">
+              <div className="flex flex-col items-center gap-2 pt-4">
                 <Button
                   type="submit"
                   disabled={busy || generating}
@@ -634,6 +656,7 @@ const AddAppointment = ({ doctorId, patientId, patient, services }: AddAppointme
                 >
                   {busy ? <span className="flex items-center gap-2"><span>{t("savingRecord")}</span><Spinner aria-label={tCommon("loading")} /></span> : t("addRecord")}
                 </Button>
+                <DraftSavedIndicator draft={draft} />
               </div>
             </form>
           </Form>

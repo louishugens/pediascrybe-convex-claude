@@ -40,6 +40,8 @@ import { refresh } from '@/app/actions';
 import { useSubscriptionGuard } from '@/hooks/use-subscription-guard';
 import { toast } from 'sonner';
 import { useSafeForm } from '@/hooks/use-safe-form';
+import { useDraft } from '@/lib/drafts/use-draft';
+import { DraftRestoreBanner, DraftSavedIndicator } from '@/components/drafts/draft-controls';
 import { useSaveRequest } from '@/hooks/use-save-request';
 
 
@@ -145,11 +147,27 @@ const AddRecommendation = ({patient, patientId, appointment}) => {
     }
   }
 
+  const initialValues = () => ({ recommendation: appointment.recommendation || '' })
+  const values = useWatch({ control: form.control }) as FormValues
+  const patientName = `${patient.firstname} ${patient.lastname}`
+  const draft = useDraft<FormValues>({
+    formType: 'recommendation',
+    patientId,
+    targetId: appointment._id,
+    patientName,
+    values,
+    dirty: form.formState.isDirty,
+    base: initialValues(),
+    restore: (kept) => form.reset({ ...initialValues(), ...kept }, { keepDefaultValues: true }),
+    startOver: () => form.reset(initialValues()),
+  })
+
   const { formRef, busy, submit } = useSafeForm<FormValues, FormValues>({
     form,
     onSave,
     serverData: appointment,
-    initialValues: () => ({ recommendation: appointment.recommendation || '' }),
+    initialValues,
+    draft,
   })
 
   // console.log('errors :>> ', errors?.prescriptions?.[4].count);
@@ -224,6 +242,9 @@ const AddRecommendation = ({patient, patientId, appointment}) => {
           </button>}
         </div>
       </form> */}
+        <div className='mt-4 w-full'>
+          <DraftRestoreBanner draft={draft} formType='recommendation' patientName={patientName} />
+        </div>
         <Form {...form}>
           <form ref={formRef} noValidate onSubmit={submit} className="flex  rounded-md p-8 flex-col mt-8 w-2/3 text-sm">
             <FormField
@@ -253,6 +274,9 @@ const AddRecommendation = ({patient, patientId, appointment}) => {
                     t('send')
               }
             </button>
+            <div className='mt-2 text-center'>
+              <DraftSavedIndicator draft={draft} />
+            </div>
           </form>
         </Form>
       

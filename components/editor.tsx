@@ -15,7 +15,7 @@ import { ListNode, ListItemNode } from '@lexical/list';
 import { CodeNode } from '@lexical/code';
 import { LinkNode } from '@lexical/link';
 import { $generateHtmlFromNodes, $generateNodesFromDOM } from '@lexical/html';
-import { $getRoot, $insertNodes, EditorState, LexicalEditor } from 'lexical';
+import { $getRoot, $insertNodes, EditorState, HISTORY_MERGE_TAG, LexicalEditor } from 'lexical';
 import { cn } from '@/lib/utils';
 
 // Toolbar imports
@@ -237,6 +237,8 @@ function ToolbarPlugin() {
 function ExternalContentPlugin({ value }: { value: string }) {
   const [editor] = useLexicalComposerContext();
 
+  // The tag keeps OnChangePlugin quiet: text put here by the form is not an
+  // edit, even when Lexical writes the same HTML in another way.
   useEffect(() => {
     if (value) {
       editor.update(() => {
@@ -251,7 +253,14 @@ function ExternalContentPlugin({ value }: { value: string }) {
           root.clear();
           $insertNodes(nodes);
         }
-      });
+      }, { tag: HISTORY_MERGE_TAG });
+    } else {
+      // The form was reset to empty. A doctor who deletes his text leaves an
+      // empty paragraph, not an empty value.
+      editor.update(() => {
+        const root = $getRoot();
+        if (root.getTextContent() !== '') root.clear().append($createParagraphNode());
+      }, { tag: HISTORY_MERGE_TAG });
     }
   }, [editor, value]);
 
@@ -299,7 +308,7 @@ export const Editor = ({ onChange, value }: EditorProps) => {
         </div>
         <HistoryPlugin />
         <ListPlugin />
-        <OnChangePlugin onChange={handleChange} />
+        <OnChangePlugin onChange={handleChange} ignoreSelectionChange />
         <ExternalContentPlugin value={value} />
       </LexicalComposer>
     </div>

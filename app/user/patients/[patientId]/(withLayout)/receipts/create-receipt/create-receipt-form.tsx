@@ -4,9 +4,8 @@ import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
 
-import { useForm, useFieldArray } from 'react-hook-form';
+import { useForm, useFieldArray, useWatch } from 'react-hook-form';
 import { useRouter } from 'next/navigation';
-import useDoctor from '@/utils/hooks/useDoctor';
 import { useState } from "react";
 import BeatLoader from 'react-spinners/BeatLoader';
 import * as z from "zod"
@@ -39,7 +38,18 @@ import {
 } from "@/components/ui/command"
 import { XCircleIcon } from '@heroicons/react/24/outline';
 import { Spinner } from '@/components/ui/spinner';
+import { useSafeForm } from '@/hooks/use-safe-form';
+import { useSaveRequest } from '@/hooks/use-save-request';
+import { useDraft } from '@/lib/drafts/use-draft';
+import { DraftRestoreBanner, DraftSavedIndicator } from '@/components/drafts/draft-controls';
+import { refresh } from '@/app/actions';
 
+
+const emptyForm = () => ({
+  currency: "",
+  date: undefined as Date | undefined,
+  services: [] as { service: string; price: number }[],
+})
 
 export default function CreateReceiptForm({ patientId }: { patientId: string }) {
 
@@ -69,50 +79,54 @@ export default function CreateReceiptForm({ patientId }: { patientId: string }) 
   }), [t])
 
   type FormValues = z.infer<typeof schema>
+  type FormInput = Omit<FormValues, 'date'> & { date: Date | undefined }
 
-  let [loading, setLoading] = useState(false)
   const [currencyOpen, setCurrencyOpen] = useState(false)
 
-  const form = useForm<FormValues>({
+  const form = useForm<FormInput>({
     resolver: zodResolver(schema) as any,
-    defaultValues: {
-      currency: "",
-      date: undefined,
-      services: [],
-    },
+    shouldFocusError: false,
+    defaultValues: emptyForm(),
   })
 
-  console.log('form errors :>> ', form.formState.errors);
-
-  const doctor = useDoctor()
   const router = useRouter()
+  const save = useSaveRequest()
 
 
-  const onSubmit = async (values: FormValues) => {
-    setLoading(true)
+  const onSave = async ({ services, date, currency }: FormValues) => {
+    const result = await save('/api/patients/create-receipt', {
+      services, date, currency: currency.split('-')[0], patientId,
+    })
+    if (!result.ok) return false
 
-    try {
-      const { services, date, currency } = values
-      const myCurrency = currency.split('-')[0]
-      const body = { services, date, currency: myCurrency, patientId }
-      const res = await fetch('/api/patients/create-receipt', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-      })
-      const receipt = await res.json()
-
-      router.refresh()
-      router.push(`/user/patients/${patientId}/receipts/${receipt.id}`)
-
+    void refresh([`/user/patients/${patientId}/receipts`]).catch(console.error)
+    return {
+      resetTo: emptyForm(),
+      navigate: () => router.push(`/user/patients/${patientId}/receipts/${result.data.id}`),
     }
-    catch (err) {
-      console.log(err)
-      setLoading(false)
-      toast.error(t('somethingWrong'))
-    }
-    // router.push(`/user/patients`)
   }
+
+  const values = useWatch({ control: form.control }) as FormInput
+  const draft = useDraft<FormInput>({
+    formType: 'receipt_new',
+    patientId,
+    values,
+    dirty: form.formState.isDirty,
+    // A kept date comes back as text
+    restore: ({ date, ...kept }) =>
+      form.reset(
+        { ...emptyForm(), ...kept, date: date ? new Date(date) : undefined },
+        { keepDefaultValues: true }
+      ),
+    startOver: () => form.reset(emptyForm()),
+  })
+
+  const { formRef, busy, submit } = useSafeForm<FormInput, FormValues>({
+    form,
+    onSave,
+    initialValues: () => emptyForm(),
+    draft,
+  })
 
   const { fields, append, prepend, remove } = useFieldArray({
     name: "services",
@@ -126,8 +140,11 @@ export default function CreateReceiptForm({ patientId }: { patientId: string }) 
   return (
     <div className="flex flex-col w-full items-start">
       <p className='text-lg text-primary font-bold'>{t('create')}</p>
+      <div className='mt-4 w-full'>
+        <DraftRestoreBanner draft={draft} formType='receipt_new' />
+      </div>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex bg-muted rounded-md p-8 flex-col mt-4 w-full text-sm">
+        <form ref={formRef} noValidate onSubmit={submit} className="flex bg-muted rounded-md p-8 flex-col mt-4 w-full text-sm">
           <FormField
             control={form.control}
             name="date"
@@ -322,15 +339,18 @@ export default function CreateReceiptForm({ patientId }: { patientId: string }) 
           })}
           <p className='px-4 pt-1 text-sm text-red-600'>{form.formState.errors?.services?.message as React.ReactNode}</p>
 
-          <button className="py-2 px-4 rounded-full bg-primary text-primary-foreground text-lg font-semibold w-1/2 center mt-8 mx-auto" type='submit'>
+          <button className="py-2 px-4 rounded-full bg-primary text-primary-foreground text-lg font-semibold w-1/2 center mt-8 mx-auto disabled:opacity-50" type='submit' disabled={busy}>
             {
-              loading
+              busy
                 ?
                 <span className='flex flex-row gap-2 items-center justify-center'><span>{t('saving')}</span><Spinner aria-label={tCommon('loading')} data-testid="loader"/></span>
                 :
                 t('save')
             }
           </button>
+          <div className='mt-2 text-center'>
+            <DraftSavedIndicator draft={draft} />
+          </div>
         </form>
       </Form>
     </div>

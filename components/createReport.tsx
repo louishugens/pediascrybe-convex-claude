@@ -1,9 +1,8 @@
 'use client'
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import useDoctor from '@/utils/hooks/useDoctor';
 import { useMemo, useState } from "react";
 import BeatLoader  from 'react-spinners/BeatLoader';
 import * as z from "zod"
@@ -32,6 +31,12 @@ import EditDoctor from '@/components/editDoctor';
 import { Editor } from '@/components/editor';
 import { useCompletion } from '@ai-sdk/react';
 import { useSubscriptionGuard } from '@/hooks/use-subscription-guard';
+import { useSafeForm } from '@/hooks/use-safe-form';
+import { useSaveRequest } from '@/hooks/use-save-request';
+import { useDraft } from '@/lib/drafts/use-draft';
+import { DraftRestoreBanner, DraftSavedIndicator } from '@/components/drafts/draft-controls';
+import { useAiReportText } from '@/hooks/use-ai-report-text';
+import { refresh } from '@/app/actions';
 import { useAIQueryAccess } from '@/components/subscription-guard';
 import { UpgradeModal } from '@/components/upgrade-modal';
 import { ViewTransition } from 'react';
@@ -44,11 +49,13 @@ interface CreateReportProps {
   records: Doc<"appointments">[];
 }
 
+const emptyForm = () => ({ reportType: '', content: '' })
+
 const CreateReport = ({patientId, patient, records}: CreateReportProps) => {
 
   const t = useTranslations('reports')
   const tCommon = useTranslations('common')
-  const [generating, setGenerating] = useState(false)
+  const tSave = useTranslations('common.saveStatus')
   const [showUpgradeModal, setShowUpgradeModal] = useState(false)
   
   // Check for ai_report feature access
@@ -126,66 +133,16 @@ const CreateReport = ({patientId, patient, records}: CreateReportProps) => {
     ]
 
 
-    setGenerating(true)
-    try {
-      const response = await fetch('/api/ai/report', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({messages})
-      })
-
-      if (!response.ok) {
-        throw new Error('Failed to generate report')
-      }
-
-      const reader = response.body?.getReader()
-      const decoder = new TextDecoder()
-      let content = ''
-
-      if (!reader) {
-        throw new Error('No reader available')
-      }
-
-      while (true) {
-        const { done, value } = await reader.read()
-        if (done) break
-
-        const chunk = decoder.decode(value)
-        content += chunk
-
-        // Update form as we receive chunks
-        // Remove markdown code blocks and body tags
-        const cleanContent = content
-          .replace(/^```html\n?/i, '')
-          .replace(/```$/g, '')
-          .replace(/<\/?body>/g, '')
-          .trim()
-        // Ensure the content is wrapped in a paragraph if it's plain text
-        const formattedContent = cleanContent.startsWith('<') ? cleanContent : `<p>${cleanContent}</p>`
-        
-        form.setValue('content', formattedContent, {
-          shouldValidate: true,
-          shouldDirty: true,
-          shouldTouch: true
-        })
-      }
-    } catch (error) {
-      console.error('Error generating report:', error)
-      toast.error(t('toast.generateFailed'))
-    } finally {
-      setGenerating(false)
-    }
+    await generate(messages)
   }
 
   const schema = useMemo(() => z.object({
-    reportType: z.string({ error: t('validation.typeRequired') }),
-    content:  z.string({ error: t('validation.contentRequired') }),
+    reportType: z.string().min(1, t('validation.typeRequired')),
+    content: z.string().min(1, t('validation.contentRequired')),
   }), [t])
 
 
   
-  let [color, setColor] = useState("#ffffff")
-  let [loading, setLoading] = useState(false)
 
 
 
@@ -193,52 +150,78 @@ const CreateReport = ({patientId, patient, records}: CreateReportProps) => {
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
+    shouldFocusError: false,
+    defaultValues: emptyForm(),
   })
 
   const reportType = form.watch('reportType')
 
 
 
-  const doctor = useDoctor()
   const router = useRouter()
-  const { requireSubscription } = useSubscriptionGuard()
+  const { requireSubscription, isLoading: subscriptionLoading } = useSubscriptionGuard()
+  const save = useSaveRequest()
 
 
-  const onSubmit = async (values: FormValues) => {
+  const onSave = async ({ reportType, content }: FormValues) => {
+    if (subscriptionLoading) {
+      toast.error(tSave('notReady'))
+      return false
+    }
     // Check subscription before proceeding
-    if (!requireSubscription("create reports")) return;
-    
-    setLoading(true)
- 
-    try{
-      const {reportType, content} = values
-      const body = {reportType, content, patientId}
-      const res = await fetch('/api/patients/create-report', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-      })
-      const report = await res.json()
+    if (!requireSubscription("create reports")) return false
 
-      router.refresh()
-      router.push(`/user/patients/${patientId}/reports/${report._id}`)
+    const result = await save('/api/patients/create-report', { reportType, content, patientId })
+    if (!result.ok) return false
 
+    void refresh([`/user/patients/${patientId}/reports`]).catch(console.error)
+    return {
+      resetTo: emptyForm(),
+      navigate: () => router.push(`/user/patients/${patientId}/reports/${result.data._id}`),
     }
-    catch(err){
-      console.log(err)
-      setLoading(false)
-      toast.error(t('toast.saveFailed'))
-    }
-    // router.push(`/user/patients`)
   }
 
+  const { generate, generating, typed: typedContent, cancel: cancelSuggestion } = useAiReportText({
+    getText: () => form.getValues('content'),
+    setText: (html) => form.setValue('content', html, { shouldDirty: true }),
+    onFailed: () => toast.error(t('toast.generateFailed')),
+  })
+
+  const values = useWatch({ control: form.control }) as FormValues
+  const patientName = `${patient.firstname} ${patient.lastname}`
+  const draft = useDraft<FormValues>({
+    formType: 'report_new',
+    patientId,
+    patientName,
+    // While ScrybeGPT writes, keep the doctor's own text
+    values: typedContent === null ? values : { ...values, content: typedContent },
+    dirty: form.formState.isDirty,
+    restore: (kept) => form.reset({ ...emptyForm(), ...kept }, { keepDefaultValues: true }),
+    startOver: () => form.reset(emptyForm()),
+    onLeave: cancelSuggestion,
+  })
+
+  const { formRef, busy, submit } = useSafeForm<FormValues, FormValues>({
+    form,
+    onSave,
+    initialValues: () => emptyForm(),
+    onDiscard: cancelSuggestion,
+    draft,
+  })
 
   return ( 
   <div className="flex flex-col w-full items-start">
     <p className='text-lg text-primary font-bold my-4'>{t('form.createTitle')}</p>
+    <div className='w-full'>
+      <DraftRestoreBanner
+        draft={draft}
+        formType='report_new'
+        patientName={patientName}
+      />
+    </div>
     <ViewTransition>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex bg-muted rounded-md p-4 flex-col w-full text-sm">
+        <form ref={formRef} noValidate onSubmit={submit} className="flex bg-muted rounded-md p-4 flex-col w-full text-sm">
           <div className="grid gap-x-8 gap-y-8 grid-cols-2">
             <FormField
               control={form.control}
@@ -246,7 +229,11 @@ const CreateReport = ({patientId, patient, records}: CreateReportProps) => {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>{t('form.type')}</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select 
+                    value={field.value}
+                    // Radix can send "" when the form is reset
+                    onValueChange={(value) => value && field.onChange(value)}
+                  >
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder={t('form.typePlaceholder')} />
@@ -292,15 +279,18 @@ const CreateReport = ({patientId, patient, records}: CreateReportProps) => {
                 </FormItem>
               )}  
             />
-          <button className="py-2 px-4 rounded-full bg-primary text-primary-foreground text-lg font-semibold w-1/2 center mt-8 mx-auto" type='submit'>
+          <button className="py-2 px-4 rounded-full bg-primary text-primary-foreground text-lg font-semibold w-1/2 center mt-8 mx-auto disabled:opacity-50" type='submit' disabled={busy || generating}>
             {
-              loading
+              busy
               ?
               <span className='flex flex-row gap-2 items-center justify-center'><span>{t('form.saving')}</span><Spinner aria-label={tCommon('loading')} data-testid="loader"/></span>
               :
                 t('form.save')
             }
           </button>
+          <div className='mt-2 text-center'>
+            <DraftSavedIndicator draft={draft} />
+          </div>
         </form>
       </Form>
     </ViewTransition>
