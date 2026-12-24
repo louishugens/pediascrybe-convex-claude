@@ -1,5 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import drafts from "./draftsSchema";
 
 // ==================== Domain Tables ====================
 
@@ -813,7 +814,10 @@ const auditLogs = defineTable({
     v.literal("telehealth.join"),
     // Auth/admin actions
     v.literal("subscription.change"),
-    v.literal("doctor.update")
+    v.literal("doctor.update"),
+    // Unfinished work: metadata only (patient id, form type), never content
+    v.literal("draft.resume"),
+    v.literal("draft.discard")
   ),
   entityType: v.string(), // e.g., "patients", "appointments"
   entityId: v.string(), // ID of the affected record
@@ -892,5 +896,7 @@ export default defineSchema({
   clinicalDecisionLog,
   // Audit
   auditLogs,
+  // Unfinished work: autosaved forms, not part of the medical record
+  drafts,
 });
 

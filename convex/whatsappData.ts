@@ -2,6 +2,7 @@ import { internalQuery, internalMutation } from "./_generated/server";
 import { v } from "convex/values";
 import { Id } from "./_generated/dataModel";
 import { getTodayRange, getWeekRange } from "./timezone";
+import { deleteDraftsForPatient } from "./drafts";
 
 // ==================== Helper ====================
 
@@ -1326,6 +1327,7 @@ export const undoLastWriteAction = internalMutation({
           const patientId = lastAction.resultEntityId as Id<"patients">;
           const patient = await ctx.db.get(patientId);
           if (patient && patient.doctorId === args.doctorId) {
+            await deleteDraftsForPatient(ctx, patientId);
             await ctx.db.delete(patientId);
             await ctx.db.patch(lastAction._id, { status: "cancelled" });
             return { success: true, message: `Patient record deleted.` };

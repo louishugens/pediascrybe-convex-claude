@@ -1,6 +1,7 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
 import { verifyDoctorOwnsPatient, verifyDoctorOwnsAppointment } from "./authHelpers";
+import { clearDraftOnSave } from "./drafts";
 
 // Get all reports for a patient
 export const listByPatient = query({
@@ -36,11 +37,17 @@ export const create = mutation({
     content: v.string(),
   },
   handler: async (ctx, args) => {
-    await verifyDoctorOwnsPatient(ctx, args.patientId);
-    return await ctx.db.insert("reports", {
+    const { doctor } = await verifyDoctorOwnsPatient(ctx, args.patientId);
+    const reportId = await ctx.db.insert("reports", {
       ...args,
       createdAt: Date.now(),
     });
+    await clearDraftOnSave(ctx, {
+      authorUserId: doctor.authUserId,
+      patientId: args.patientId,
+      formType: "report_new",
+    });
+    return reportId;
   },
 });
 
@@ -56,13 +63,19 @@ export const update = mutation({
 
     const report = await ctx.db.get(args.reportId);
     if (!report) throw new Error("Report not found");
-    await verifyDoctorOwnsPatient(ctx, report.patientId);
+    const { doctor } = await verifyDoctorOwnsPatient(ctx, report.patientId);
 
     const filteredUpdates = Object.fromEntries(
       Object.entries(updates).filter(([_, v]) => v !== undefined)
     );
 
-    return await ctx.db.patch(reportId, filteredUpdates);
+    await ctx.db.patch(reportId, filteredUpdates);
+    await clearDraftOnSave(ctx, {
+      authorUserId: doctor.authUserId,
+      patientId: report.patientId,
+      formType: "report_edit",
+      targetId: String(reportId),
+    });
   },
 });
 

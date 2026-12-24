@@ -1,6 +1,7 @@
 import { query, mutation, MutationCtx } from "./_generated/server";
 import { v } from "convex/values";
 import { verifyDoctorOwnsPatient, verifyDoctorOwnsAppointment } from "./authHelpers";
+import { clearDraftOnSave } from "./drafts";
 import { Id } from "./_generated/dataModel";
 
 // Essentials tier can only view/print receipts — not manually create or edit.
@@ -64,12 +65,18 @@ export const create = mutation({
     date: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
-    await verifyDoctorOwnsPatient(ctx, args.patientId);
+    const { doctor } = await verifyDoctorOwnsPatient(ctx, args.patientId);
     await assertCanManageReceipts(ctx, args.patientId);
-    return await ctx.db.insert("receipts", {
+    const receiptId = await ctx.db.insert("receipts", {
       ...args,
       createdAt: Date.now(),
     });
+    await clearDraftOnSave(ctx, {
+      authorUserId: doctor.authUserId,
+      patientId: args.patientId,
+      formType: "receipt_new",
+    });
+    return receiptId;
   },
 });
 
@@ -92,14 +99,20 @@ export const update = mutation({
 
     const receipt = await ctx.db.get(args.receiptId);
     if (!receipt) throw new Error("Receipt not found");
-    await verifyDoctorOwnsPatient(ctx, receipt.patientId);
+    const { doctor } = await verifyDoctorOwnsPatient(ctx, receipt.patientId);
     await assertCanManageReceipts(ctx, receipt.patientId);
 
     const filteredUpdates = Object.fromEntries(
       Object.entries(updates).filter(([_, v]) => v !== undefined)
     );
 
-    return await ctx.db.patch(receiptId, filteredUpdates);
+    await ctx.db.patch(receiptId, filteredUpdates);
+    await clearDraftOnSave(ctx, {
+      authorUserId: doctor.authUserId,
+      patientId: receipt.patientId,
+      formType: "receipt_edit",
+      targetId: String(receiptId),
+    });
   },
 });
 

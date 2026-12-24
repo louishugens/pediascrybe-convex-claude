@@ -10,7 +10,8 @@ type AuditAction =
   | "invitation.create" | "invitation.accept"
   | "portal.file_upload"
   | "telehealth.book" | "telehealth.confirm" | "telehealth.cancel" | "telehealth.join"
-  | "subscription.change" | "doctor.update";
+  | "subscription.change" | "doctor.update"
+  | "draft.resume" | "draft.discard";
 
 type AuditRole = "patient" | "doctor" | "admin" | "system";
 

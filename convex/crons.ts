@@ -17,6 +17,13 @@ crons.weekly(
   internal.whatsappPreferences.consolidatePreferences,
 );
 
+// Unfinished work expires 30 days after its last edit. Batched.
+crons.daily(
+  "drafts-expiry-purge",
+  { hourUTC: 4, minuteUTC: 0 },
+  internal.drafts.purgeExpired,
+);
+
 // STANDALONE: billing removed — monthly usage reset and telehealth overage
 // billing crons dropped (usage is unlimited; there is nothing to bill).
 

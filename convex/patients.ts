@@ -3,6 +3,7 @@ import { v } from "convex/values";
 import { paginationOptsValidator, PaginationResult } from "convex/server";
 import { Doc, Id } from "./_generated/dataModel";
 import { getAuthenticatedDoctor, verifyDoctorOwnsPatient } from "./authHelpers";
+import { clearDraftOnSave, deleteDraftsForPatient } from "./drafts";
 
 // Max search matches sent to the patient list.
 const PATIENT_SEARCH_LIMIT = 50;
@@ -304,12 +305,15 @@ export const create = mutation({
 
     // STANDALONE: billing removed — no patient limit.
     const createdAt = Date.now();
-    return await ctx.db.insert("patients", {
+    const patientId = await ctx.db.insert("patients", {
       ...args,
       isCompleted: false,
       createdAt,
       updatedAt: createdAt,
     });
+    // Unfinished work: the add-patient form's unfinished copy is done
+    await clearDraftOnSave(ctx, { authorUserId: doctor.authUserId, formType: "patient_new" });
+    return patientId;
   },
 });
 
@@ -425,6 +429,9 @@ export const remove = mutation({
       await ctx.db.delete(receipt._id);
     }
     
+    // Delete unfinished work written for this patient
+    await deleteDraftsForPatient(ctx, args.patientId);
+
     // Finally delete patient
     await ctx.db.delete(args.patientId);
   },

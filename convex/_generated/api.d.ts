@@ -19,6 +19,8 @@ import type * as charts from "../charts.js";
 import type * as cleanupDuplicateDoctors from "../cleanupDuplicateDoctors.js";
 import type * as crons from "../crons.js";
 import type * as doctors from "../doctors.js";
+import type * as drafts from "../drafts.js";
+import type * as draftsSchema from "../draftsSchema.js";
 import type * as email from "../email.js";
 import type * as emails_magicLink from "../emails/magicLink.js";
 import type * as emails_portalInvitation from "../emails/portalInvitation.js";
@@ -93,6 +95,8 @@ declare const fullApi: ApiFromModules<{
   cleanupDuplicateDoctors: typeof cleanupDuplicateDoctors;
   crons: typeof crons;
   doctors: typeof doctors;
+  drafts: typeof drafts;
+  draftsSchema: typeof draftsSchema;
   email: typeof email;
   "emails/magicLink": typeof emails_magicLink;
   "emails/portalInvitation": typeof emails_portalInvitation;

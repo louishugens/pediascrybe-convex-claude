@@ -11,6 +11,8 @@ import {
   verifyDoctorOwnsPrescription,
   verifyDoctorOwnsLabOrder,
 } from "./authHelpers";
+import { clearDraftOnSave } from "./drafts";
+import type { DraftFormType } from "./draftsSchema";
 
 // Input shape for prescriptions submitted from the consultation form.
 const prescriptionInput = v.object({
@@ -227,6 +229,12 @@ export const createLabOrdersForPatient = mutation({
       });
       ids.push(id);
     }
+    await clearDraftOnSave(ctx, {
+      authorUserId: doctor.authUserId,
+      patientId: args.patientId,
+      formType: "lab_order",
+      targetId: args.appointmentId ? String(args.appointmentId) : undefined,
+    });
     return { ids, patientId: args.patientId };
   },
 });
@@ -271,6 +279,12 @@ export const createPrescriptionsForPatient = mutation({
       });
       ids.push(id);
     }
+    await clearDraftOnSave(ctx, {
+      authorUserId: doctor.authUserId,
+      patientId: args.patientId,
+      formType: "prescription",
+      targetId: args.appointmentId ? String(args.appointmentId) : undefined,
+    });
     return { ids, patientId: args.patientId };
   },
 });
@@ -644,11 +658,18 @@ export const create = mutation({
       throw new Error("Respiratory rate out of valid range");
     }
 
-    return await ctx.db.insert("appointments", {
+    const appointmentId = await ctx.db.insert("appointments", {
       ...args,
       startDate: Date.now(),
       status: "offline",
     });
+    // Unfinished work: the saved visit replaces the doctor's unfinished copy
+    await clearDraftOnSave(ctx, {
+      authorUserId: doctor.authUserId,
+      patientId: args.patientId,
+      formType: "consultation_new",
+    });
+    return appointmentId;
   },
 });
 
@@ -735,6 +756,23 @@ export const update = mutation({
         items: labOrders,
       });
       labOrdersChanged = result.changed;
+    }
+
+    // Unfinished work: each form that saves through this mutation clears its
+    // own unfinished copy only. A saved recommendation must not delete the
+    // unfinished edit of the same visit.
+    const savedForms: DraftFormType[] = [];
+    if (prescriptions !== undefined) savedForms.push("prescription");
+    if (labOrders !== undefined) savedForms.push("lab_order");
+    if (args.recommendation !== undefined) savedForms.push("recommendation");
+    if (savedForms.length === 0) savedForms.push("consultation_edit");
+    for (const formType of savedForms) {
+      await clearDraftOnSave(ctx, {
+        authorUserId: doctor.authUserId,
+        patientId: appointment.patientId,
+        formType,
+        targetId: String(appointmentId),
+      });
     }
 
     // Trigger portal notifications if patient has portal enabled.
