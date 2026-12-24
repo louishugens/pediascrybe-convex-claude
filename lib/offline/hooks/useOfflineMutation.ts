@@ -42,8 +42,8 @@ export function useOfflineMutation(options: OfflineMutationOptions) {
 
           if (!response.ok) {
             const errorText = await response.text();
-            // The forms that use this hook show nothing on a failed save, so
-            // say it here: the doctor must know the visit was not saved.
+            // Every failure of this hook gives a message here; the forms only
+            // stay open.
             toast.error(
               response.status === 401
                 ? t("sessionExpired")
@@ -56,9 +56,10 @@ export function useOfflineMutation(options: OfflineMutationOptions) {
           return { success: true, offline: false, data };
         } catch (err) {
           // Network error while supposedly online — fall through to offline path
-          if (err instanceof TypeError && err.message.includes("fetch")) {
-            // Actual network failure, queue it
-          } else {
+          // (fetch rejects with a TypeError; the text differs per browser, Safari
+          // says "Load failed")
+          if (!(err instanceof TypeError)) {
+            toast.error(t("failed"));
             return {
               success: false,
               offline: false,
@@ -97,6 +98,7 @@ export function useOfflineMutation(options: OfflineMutationOptions) {
         return { success: true, offline: true };
       } catch (err) {
         console.error("[Offline] Failed to queue mutation:", err);
+        toast.error(t("failed"));
         return {
           success: false,
           offline: true,

@@ -5,7 +5,15 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useRouter } from "next/navigation"
 import { useState, useEffect, useMemo } from "react"
 import { useTranslations } from "next-intl"
-import { makeAppointmentFormSchema, type AppointmentFormValues } from "@/components/appointment-form-schema"
+import {
+  appointmentToFormInput,
+  makeAppointmentFormSchema,
+  type AppointmentFormInput,
+  type AppointmentFormValues,
+} from "@/components/appointment-form-schema"
+import { numberToInput } from "@/lib/form-number"
+import { useSafeForm } from "@/hooks/use-safe-form"
+import { toast } from "sonner"
 import { Spinner } from "@/components/ui/spinner"
 import { refresh } from "@/app/actions"
 import { useCompletion } from '@ai-sdk/react'
@@ -28,11 +36,6 @@ interface Service {
   currency: string;
 }
 
-
-
-
-type FormValues = AppointmentFormValues
-
 interface EditAppointmentProps {
   appointment: any
   patientId: string
@@ -41,13 +44,12 @@ interface EditAppointmentProps {
 }
 
 const EditAppointment = ({ appointment, patientId, patient, services }: EditAppointmentProps) => {
-  const [loading, setLoading] = useState(false)
   const [generating, setGenerating] = useState(false)
   const [suggestions, setSuggestions] = useState<string | null>(null)
   const [thinking, setThinking] = useState(false)
 
   const router = useRouter()
-  const { requireSubscription } = useSubscriptionGuard()
+  const { requireSubscription, isLoading: subscriptionLoading } = useSubscriptionGuard()
   const { mutate: offlineMutate } = useOfflineMutation({
     apiRoute: "/api/patients/updateAppointment",
     optimisticTable: "appointments",
@@ -65,32 +67,16 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
 
   const t = useTranslations("appointments.form")
   const tCommon = useTranslations("common")
+  const tSave = useTranslations("common.saveStatus")
   const formSchema = useMemo(
     () => makeAppointmentFormSchema((key) => t(`validation.${key}`)),
     [t]
   )
 
-  const form = useForm<FormValues>({
+  const form = useForm<AppointmentFormInput>({
     resolver: zodResolver(formSchema) as any,
-    defaultValues: {
-      height: appointment.height || undefined,
-      weight: appointment.weight || undefined,
-      head: appointment.head || undefined,
-      motif: appointment.motif || "",
-      findings: appointment.findings || "",
-      otherRemarks: appointment.otherRemarks || "",
-      internalNotes: appointment.internalNotes || "",
-      arm: appointment.arm || undefined,
-      thorax: appointment.thorax || undefined,
-      sao2: appointment.sao2 || undefined,
-      temperature: appointment.temperature || undefined,
-      pulse: appointment.pulse || undefined,
-      respiratory: appointment.respiratory || undefined,
-      systolic: appointment.systolic || undefined,
-      diastolic: appointment.diastolic || undefined,
-      serviceId: appointment.serviceId || undefined,
-      cost: appointment.cost || undefined,
-    },
+    shouldFocusError: false,
+    defaultValues: appointmentToFormInput(appointment),
   })
 
   const symptoms = form.watch("motif")
@@ -146,34 +132,42 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
 
   const { appointments, ...patientWithoutAppointments } = patient
 
-  const onSubmit = async (values: FormValues) => {
+  const onSave = async (values: AppointmentFormValues) => {
+    if (subscriptionLoading) {
+      toast.error(tSave("notReady"))
+      return false
+    }
     // Check subscription before proceeding
-    if (!requireSubscription("updateRecords")) return;
-    
-    setLoading(true)
-    try {
-      const body = {
-        ...values,
-        appointmentId: appointment._id,
-      }
+    if (!requireSubscription("updateRecords")) return false
 
-      const result = await offlineMutate(body)
+    const result = await offlineMutate({
+      ...values,
+      serviceId: values.serviceId || undefined,
+      appointmentId: appointment._id,
+    })
+    if (!result.success) return false
 
-      if (!result.offline) {
-        refresh([
-          `/user/patients/${appointment.patientId}/`,
-          `/user/patients/${appointment.patientId}/${appointment._id}`,
-          `/user/patients/${appointment.patientId}/${appointment._id}/edit-appointment`,
-        ])
-      }
+    if (!result.offline) {
+      void refresh([
+        `/user/patients/${appointment.patientId}/`,
+        `/user/patients/${appointment.patientId}/${appointment._id}`,
+        `/user/patients/${appointment.patientId}/${appointment._id}/edit-appointment`,
+      ]).catch(console.error)
+    }
 
-      router.push(`/user/patients/${patientId}/${appointment._id}`)
-    } catch (err) {
-      console.log(err)
-    } finally {
-      setLoading(false)
+    return {
+      resetTo: form.getValues(),
+      navigate: () => router.push(`/user/patients/${patientId}/${appointment._id}`),
     }
   }
+
+  const { formRef, busy, submit } = useSafeForm<AppointmentFormInput, AppointmentFormValues>({
+    form,
+    onSave,
+    invalidMessage: t("invalid"),
+    serverData: appointment,
+    initialValues: () => appointmentToFormInput(appointment),
+  })
 
   return (
     <div className="py-4">
@@ -190,7 +184,7 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
         </CardHeader>
         <CardContent>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <form ref={formRef} noValidate onSubmit={submit} className="space-y-6">
               {/* Record Type (Service) Selection */}
               <div className="grid gap-6 grid-cols-1 md:grid-cols-2">
                 <FormField
@@ -201,10 +195,12 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
                       <FormLabel>{t("recordType")}</FormLabel>
                       <Select
                         onValueChange={(value) => {
+                          // Radix can send "" when the form is reset
+                          if (!value) return;
                           field.onChange(value);
                           const selectedService = services.find((s) => s._id === value);
                           if (selectedService) {
-                            form.setValue("cost", selectedService.price);
+                            form.setValue("cost", numberToInput(selectedService.price), { shouldDirty: true, shouldValidate: true });
                           }
                         }}
                         value={field.value}
@@ -235,11 +231,10 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
                       <FormLabel>{t("servicePrice")}</FormLabel>
                       <FormControl>
                         <Input
-                          type="number"
-                          step="0.01"
+                          type="text"
+                          inputMode="decimal"
                           placeholder={t("servicePricePlaceholder")}
                           {...field}
-                          value={field.value ?? ""}
                         />
                       </FormControl>
                       <FormMessage />
@@ -258,11 +253,10 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
                       <FormLabel>{t("height")}</FormLabel>
                       <FormControl>
                         <Input
-                          type="number"
-                          step="0.01"
+                          type="text"
+                          inputMode="decimal"
                           placeholder={t("heightPlaceholder")}
                           {...field}
-                          value={field.value || ""}
                         />
                       </FormControl>
                       <FormMessage />
@@ -278,11 +272,10 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
                       <FormLabel>{t("weight")}</FormLabel>
                       <FormControl>
                         <Input
-                          type="number"
-                          step="0.01"
+                          type="text"
+                          inputMode="decimal"
                           placeholder={t("weightPlaceholder")}
                           {...field}
-                          value={field.value || ""}
                         />
                       </FormControl>
                       <FormMessage />
@@ -298,11 +291,10 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
                       <FormLabel>{t("head")}</FormLabel>
                       <FormControl>
                         <Input
-                          type="number"
-                          step="0.01"
+                          type="text"
+                          inputMode="decimal"
                           placeholder={t("headPlaceholder")}
                           {...field}
-                          value={field.value || ""}
                         />
                       </FormControl>
                       <FormMessage />
@@ -318,11 +310,10 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
                       <FormLabel>{t("arm")}</FormLabel>
                       <FormControl>
                         <Input
-                          type="number"
-                          step="0.01"
+                          type="text"
+                          inputMode="decimal"
                           placeholder={t("armPlaceholder")}
                           {...field}
-                          value={field.value || ""}
                         />
                       </FormControl>
                       <FormMessage />
@@ -338,11 +329,10 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
                       <FormLabel>{t("thorax")}</FormLabel>
                       <FormControl>
                         <Input
-                          type="number"
-                          step="0.01"
+                          type="text"
+                          inputMode="decimal"
                           placeholder={t("thoraxPlaceholder")}
                           {...field}
-                          value={field.value || ""}
                         />
                       </FormControl>
                       <FormMessage />
@@ -358,11 +348,10 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
                       <FormLabel>{t("sao2")}</FormLabel>
                       <FormControl>
                         <Input
-                          type="number"
-                          step="0.01"
+                          type="text"
+                          inputMode="decimal"
                           placeholder={t("sao2Placeholder")}
                           {...field}
-                          value={field.value || ""}
                         />
                       </FormControl>
                       <FormMessage />
@@ -378,11 +367,10 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
                       <FormLabel>{t("temperature")}</FormLabel>
                       <FormControl>
                         <Input
-                          type="number"
-                          step="0.01"
+                          type="text"
+                          inputMode="decimal"
                           placeholder={t("temperaturePlaceholder")}
                           {...field}
-                          value={field.value || ""}
                         />
                       </FormControl>
                       <FormMessage />
@@ -398,11 +386,10 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
                       <FormLabel>{t("pulse")}</FormLabel>
                       <FormControl>
                         <Input
-                          type="number"
-                          step="1"
+                          type="text"
+                          inputMode="numeric"
                           placeholder={t("pulsePlaceholder")}
                           {...field}
-                          value={field.value || ""}
                         />
                       </FormControl>
                       <FormMessage />
@@ -418,11 +405,10 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
                       <FormLabel>{t("respiratory")}</FormLabel>
                       <FormControl>
                         <Input
-                          type="number"
-                          step="1"
+                          type="text"
+                          inputMode="numeric"
                           placeholder={t("respiratoryPlaceholder")}
                           {...field}
-                          value={field.value || ""}
                         />
                       </FormControl>
                       <FormMessage />
@@ -438,11 +424,10 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
                       <FormLabel>{t("systolic")}</FormLabel>
                       <FormControl>
                         <Input
-                          type="number"
-                          step="1"
+                          type="text"
+                          inputMode="numeric"
                           placeholder={t("systolicPlaceholder")}
                           {...field}
-                          value={field.value || ""}
                         />
                       </FormControl>
                       <FormMessage />
@@ -458,11 +443,10 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
                       <FormLabel>{t("diastolic")}</FormLabel>
                       <FormControl>
                         <Input
-                          type="number"
-                          step="1"
+                          type="text"
+                          inputMode="numeric"
                           placeholder={t("diastolicPlaceholder")}
                           {...field}
-                          value={field.value || ""}
                         />
                       </FormControl>
                       <FormMessage />
@@ -610,10 +594,10 @@ const EditAppointment = ({ appointment, patientId, patient, services }: EditAppo
               <div className="flex justify-center pt-4">
                 <Button
                   type="submit"
-                  disabled={loading}
+                  disabled={busy}
                   className="w-full max-w-md text-lg font-semibold py-3 rounded-full"
                 >
-                  {loading ? (
+                  {busy ? (
                     <span className="flex items-center gap-2"><span>{t("savingRecord")}</span><Spinner aria-label={tCommon("loading")} /></span>
                   ) : (
                     t("updateRecord")

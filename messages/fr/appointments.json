@@ -45,6 +45,7 @@
     "savingRecord": "Enregistrement de la consultation",
     "addRecord": "Enregistrer la consultation",
     "updateRecord": "Mettre à jour la consultation",
+    "invalid": "La consultation n’a pas été enregistrée. Veuillez corriger les champs en rouge.",
     "noServices": {
       "title": "Aucun service trouvé",
       "body": "Avant de créer une consultation, ajoutez au moins un service à votre profil. Les services définissent les types de consultation possibles (par exemple : consultation, suivi).",
@@ -56,14 +57,14 @@
       "headMin": "Le périmètre crânien ne peut pas être inférieur à 0",
       "armMin": "Le périmètre brachial ne peut pas être inférieur à 0",
       "thoraxMin": "Le périmètre thoracique ne peut pas être inférieur à 0",
-      "sao2Min": "La SaO2 ne peut pas être inférieure à 0 %",
-      "sao2Max": "La SaO2 ne peut pas dépasser 100 %",
-      "pulseMin": "Le pouls ne peut pas être inférieur à 0",
-      "respiratoryMin": "La fréquence respiratoire ne peut pas être inférieure à 0",
-      "systolicMin": "La tension systolique ne peut pas être inférieure à 0",
-      "diastolicMin": "La tension diastolique ne peut pas être inférieure à 0",
       "costMin": "Le prix ne peut pas être inférieur à 0",
-      "invalidNumber": "Saisissez un nombre valide"
+      "invalidNumber": "Saisissez un nombre valide",
+      "sao2Range": "La SaO2 doit être comprise entre 0 et 100 %",
+      "temperatureRange": "La température doit être comprise entre 30 et 45 °C",
+      "pulseRange": "Le pouls doit être compris entre 20 et 300 bpm",
+      "respiratoryRange": "La fréquence respiratoire doit être comprise entre 5 et 80 rpm",
+      "systolicRange": "La tension systolique doit être comprise entre 30 et 300 mmHg",
+      "diastolicRange": "La tension diastolique doit être comprise entre 20 et 200 mmHg"
     }
   },
   "edit": {

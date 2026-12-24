@@ -24,7 +24,8 @@ export async function POST(req: Request) {
       doctorId,
       patientId,
       serviceId: serviceId || undefined,
-      cost: cost || undefined,
+      // 0 is a real price (free visit)
+      cost: typeof cost === "number" ? cost : undefined,
       motif: motif || undefined,
       findings: findings || undefined,
       otherRemarks: otherRemarks || undefined,

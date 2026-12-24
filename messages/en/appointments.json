@@ -45,6 +45,7 @@
     "savingRecord": "Saving record",
     "addRecord": "Add Record",
     "updateRecord": "Update Record",
+    "invalid": "The visit was not saved. Correct the fields in red.",
     "noServices": {
       "title": "No Services Found",
       "body": "Before creating a record, you need to add at least one service to your profile. Services define the type of records you can create (e.g., Consultation, Follow-up, etc.).",
@@ -56,14 +57,14 @@
       "headMin": "Head circumference can’t be less than 0",
       "armMin": "Arm circumference can’t be less than 0",
       "thoraxMin": "Thoracic circumference can’t be less than 0",
-      "sao2Min": "SaO2 percentage can’t be less than 0",
-      "sao2Max": "SaO2 percentage can’t be more than 100",
-      "pulseMin": "Pulse can’t be less than 0",
-      "respiratoryMin": "Respiratory rate can’t be less than 0",
-      "systolicMin": "Systolic blood pressure can’t be less than 0",
-      "diastolicMin": "Diastolic blood pressure can’t be less than 0",
       "costMin": "Cost can’t be less than 0",
-      "invalidNumber": "Enter a valid number"
+      "invalidNumber": "Enter a valid number",
+      "sao2Range": "SaO2 must be between 0 and 100 %",
+      "temperatureRange": "Temperature must be between 30 and 45 °C",
+      "pulseRange": "Pulse must be between 20 and 300 bpm",
+      "respiratoryRange": "Respiratory rate must be between 5 and 80 rpm",
+      "systolicRange": "Systolic blood pressure must be between 30 and 300 mmHg",
+      "diastolicRange": "Diastolic blood pressure must be between 20 and 200 mmHg"
     }
   },
   "edit": {

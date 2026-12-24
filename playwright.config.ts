@@ -40,6 +40,11 @@ export default defineConfig({
     video: "off",
   },
   projects: [
+    // Pure logic, no browser and no server: npx playwright test --project=unit
+    {
+      name: "unit",
+      testMatch: /unit-.*\.spec\.ts/,
+    },
     // Public pages — no auth required.
     {
       name: "public",

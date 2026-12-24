@@ -38,6 +38,8 @@
   "saveStatus": {
     "sessionExpired": "Votre session a expiré. Reconnectez-vous dans un nouvel onglet, puis enregistrez.",
     "failed": "L’enregistrement a échoué. Rien n’a été enregistré. Veuillez réessayer.",
-    "savedOffline": "Enregistré hors ligne. La synchronisation se fera au retour de la connexion."
+    "savedOffline": "Enregistré hors ligne. La synchronisation se fera au retour de la connexion.",
+    "invalid": "Rien n’a été enregistré. Veuillez corriger les champs en rouge.",
+    "notReady": "La page est encore en cours de chargement. Rien n’a été enregistré. Veuillez réessayer dans quelques secondes."
   }
 }
