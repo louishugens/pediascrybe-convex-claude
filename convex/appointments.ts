@@ -614,6 +614,7 @@ export const create = mutation({
     respiratory: v.optional(v.number()),
     systolic: v.optional(v.number()),
     diastolic: v.optional(v.number()),
+    internalNotes: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const doctor = await getAuthenticatedDoctor(ctx);

@@ -17,7 +17,7 @@ export async function POST(req: Request) {
     const { 
       height, weight, head, motif, findings, arm, thorax, sao2, temperature,
       pulse, respiratory, systolic, diastolic, otherRemarks, 
-      doctorId, patientId, serviceId, cost 
+      doctorId, patientId, serviceId, cost, internalNotes
     } = await req.json();
 
     const appointmentId = await fetchAuthMutation(api.appointments.createAppointment, {
@@ -40,6 +40,7 @@ export async function POST(req: Request) {
       respiratory: respiratory || undefined,
       systolic: systolic || undefined,
       diastolic: diastolic || undefined,
+      internalNotes: internalNotes || undefined,
     });
 
     if (!appointmentId) {
