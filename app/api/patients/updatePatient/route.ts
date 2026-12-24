@@ -19,7 +19,8 @@ export async function POST(req: Request) {
       phone, id, allergies, history, bloodtype, electrophoresis
     } = await req.json();
 
-    const patient = await fetchAuthMutation(api.patients.updatePatient, {
+    // Returns nothing when it worked; it throws when the save failed.
+    await fetchAuthMutation(api.patients.updatePatient, {
       patientId: id,
       firstname: firstname || undefined,
       lastname: lastname || undefined,
@@ -36,19 +37,10 @@ export async function POST(req: Request) {
       electrophoresis: electrophoresis || undefined,
     });
 
-    if (patient) {
-      return new Response(JSON.stringify(patient), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' }
-      });
-    } else {
-      return new Response(
-        JSON.stringify({
-          error: { statusCode: 500, message: 'Patient was not updated' }
-        }),
-        { status: 500, headers: { 'Content-Type': 'application/json' } }
-      );
-    }
+    return new Response(JSON.stringify({ success: true, _id: id }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' }
+    });
   } catch (error: any) {
     console.error('Error updating patient:', error);
     return new Response(

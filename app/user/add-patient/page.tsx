@@ -42,12 +42,31 @@ import { useNetworkStatus } from "@/lib/offline/hooks/useNetworkStatus"
 import { useOfflineRoute } from "@/lib/offline/context/OfflineRouteContext"
 import { offlineDb } from "@/lib/offline/db"
 import type { CachedDoctor } from "@/lib/offline/types"
+import { useSafeForm } from "@/hooks/use-safe-form"
+import { parseDecimalInput } from "@/lib/form-number"
+
+const emptyForm = () => ({
+  firstname: "",
+  lastname: "",
+  email: "",
+  birthdate: undefined,
+  birthWeight: "",
+  mothername: "",
+  sex: "",
+  religion: "",
+  phone: "",
+  allergies: "",
+  history: "",
+  bloodtype: "",
+  electrophoresis: "",
+})
 
 const AddPatient = () => {
 
   const t = useTranslations("patients.form")
   const tSex = useTranslations("patients.sex")
   const tCommon = useTranslations("common")
+  const tSave = useTranslations("common.saveStatus")
   const { formatDate } = useLocaleFormat()
 
   const schema = useMemo(() => z.object({
@@ -55,7 +74,10 @@ const AddPatient = () => {
     lastname:  z.string().min(1, { error: t("validation.lastName") }),
     email: z.string().optional(),
     birthdate: z.date({ error: t("validation.birthDate") }),
-    birthWeight: z.number().positive(t("validation.birthWeightPositive")).max(10, t("validation.birthWeightMax")).optional(),
+    birthWeight: z.preprocess(
+      parseDecimalInput,
+      z.number({ error: t("validation.birthWeightPositive") }).positive(t("validation.birthWeightPositive")).max(10, t("validation.birthWeightMax")).optional()
+    ).optional(),
     mothername: z.string().optional(),
     sex: z.enum(["male", "female"], { error: t("validation.sex") }),
     religion: z.string().optional(),
@@ -66,24 +88,19 @@ const AddPatient = () => {
     electrophoresis: z.string().optional(),
   }), [t])
 
-  const [loading, setLoading] = useState(false)
   const [cachedDoctor, setCachedDoctor] = useState<CachedDoctor | null>(null)
 
   type FormValues = z.infer<typeof schema>
+  type FormInput = Omit<FormValues, "birthWeight" | "birthdate" | "sex"> & {
+    birthWeight: string
+    birthdate: Date | undefined
+    sex: string
+  }
 
-  const form = useForm<FormValues>({
-    resolver: zodResolver(schema),
-    defaultValues: {
-      firstname: "",
-      lastname: "",
-      email: "",
-      mothername: "",
-      phone: "",
-      religion: "",
-      allergies: "",
-      history: "",
-      electrophoresis: "",
-    },
+  const form = useForm<FormInput>({
+    resolver: zodResolver(schema) as any,
+    shouldFocusError: false,
+    defaultValues: emptyForm(),
   })
 
   const doctor = useDoctor()
@@ -104,14 +121,15 @@ const AddPatient = () => {
   const effectiveDoctor = doctor || cachedDoctor
 
 
-  // Helper: save the patient to IndexedDB + queue for sync
+  // Helper: save the patient to IndexedDB + queue for sync. Returns the page to
+  // open, or false when it was not saved (the doctor then has a message).
   const savePatientOffline = async (values: FormValues) => {
     const { firstname, lastname, email, birthdate, birthWeight, mothername, sex, religion, phone, allergies, history, bloodtype, electrophoresis } = values
     // birthWeight is entered in kg but stored in grams
     const birthWeightGrams = typeof birthWeight === "number" ? Math.round(birthWeight * 1000) : undefined
     if (!effectiveDoctor) {
       toast.error(t("toast.doctorOffline"))
-      return
+      return false
     }
 
     const tempId = `temp_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
@@ -160,57 +178,68 @@ const AddPatient = () => {
 
     toast.info(t("toast.savedOffline"))
 
-    if (offlineCtx) {
-      offlineCtx.navigate(`/user/patients/${tempId}`)
+    return {
+      resetTo: emptyForm(),
+      navigate: () => offlineCtx?.navigate(`/user/patients/${tempId}`),
     }
   }
 
-  const onSubmit = async (values: FormValues) => {
+  const saveOffline = async (values: FormValues) => {
+    try {
+      return await savePatientOffline(values)
+    } catch (err) {
+      console.error(err)
+      toast.error(t("toast.offlineFailed"))
+      return false
+    }
+  }
+
+  const onSave = async (values: FormValues) => {
     // If clearly offline, go straight to offline path
-    if (!isOnline || !navigator.onLine) {
-      setLoading(true)
-      try {
-        await savePatientOffline(values)
-      } catch (err) {
-        console.error(err)
-        toast.error(t("toast.offlineFailed"))
-      } finally {
-        setLoading(false)
-      }
-      return
+    if (!isOnline || !navigator.onLine) return saveOffline(values)
+
+    if (!doctor) {
+      toast.error(tSave("notReady"))
+      return false
     }
 
-    setLoading(true)
-
+    const { birthWeight, ...rest } = values
+    let response: Response
     try {
-      const { firstname, lastname, email, birthdate, birthWeight, mothername, sex, religion, phone, allergies, history, bloodtype, electrophoresis } = values
-      // birthWeight is entered in kg but stored in grams
-      const birthWeightGrams = typeof birthWeight === "number" ? Math.round(birthWeight * 1000) : undefined
-      const body = { firstname, lastname, email, birthdate, birthWeight: birthWeightGrams, mothername, sex, religion, phone, doctorId: doctor!._id, allergies, history, bloodtype, electrophoresis }
-
-      const response = await fetch('/api/patients/addPatient', {
+      response = await fetch('/api/patients/addPatient', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
+        body: JSON.stringify({
+          ...rest,
+          // birthWeight is entered in kg but stored in grams
+          birthWeight: typeof birthWeight === "number" ? Math.round(birthWeight * 1000) : undefined,
+          doctorId: doctor._id,
+        })
       })
-
-      if (!response.ok) throw new Error('Server error')
-
-      const patient = await response.json()
-      router.push(`/user/patients/${patient}`)
     } catch (err) {
-      // Network failure while supposedly online — fall back to offline save
+      // Network failure while supposedly online: fall back to offline save
       console.warn('Online save failed, falling back to offline:', err)
-      try {
-        await savePatientOffline(values)
-      } catch (offlineErr) {
-        console.error(offlineErr)
-        toast.error(t("toast.addFailed"))
-      }
-    } finally {
-      setLoading(false)
+      return saveOffline(values)
+    }
+
+    // The server refused the save: a copy in the offline queue would be refused too
+    if (!response.ok) {
+      toast.error(response.status === 401 ? tSave("sessionExpired") : t("toast.addFailed"))
+      return false
+    }
+
+    const patient = await response.json()
+    return {
+      resetTo: emptyForm(),
+      navigate: () => router.push(`/user/patients/${patient}`),
     }
   }
+
+  const { formRef, busy, submit } = useSafeForm<FormInput, FormValues>({
+    form,
+    onSave,
+    initialValues: emptyForm,
+  })
 
   return (
     <div className="py-4">
@@ -234,7 +263,7 @@ const AddPatient = () => {
         </CardHeader>
         <CardContent>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <form ref={formRef} noValidate onSubmit={submit} className="space-y-6">
               <div className="grid gap-6 grid-cols-1 md:grid-cols-2">
                 <FormField
                   control={form.control}
@@ -307,7 +336,7 @@ const AddPatient = () => {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>{t("sex")}</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select onValueChange={(value) => value && field.onChange(value)} value={field.value || ""}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder={t("sexPlaceholder")} />
@@ -387,19 +416,10 @@ const AddPatient = () => {
                       <FormLabel>{t("birthWeight")}</FormLabel>
                       <FormControl>
                         <Input
-                          type="number"
+                          type="text"
                           inputMode="decimal"
-                          min={0}
-                          step="any"
                           placeholder={t("birthWeightPlaceholder")}
-                          value={field.value ?? ""}
-                          onChange={(e) => {
-                            const n = e.target.valueAsNumber;
-                            field.onChange(e.target.value === "" || Number.isNaN(n) ? undefined : n);
-                          }}
-                          onBlur={field.onBlur}
-                          name={field.name}
-                          ref={field.ref}
+                          {...field}
                         />
                       </FormControl>
                       <FormMessage />
@@ -425,7 +445,7 @@ const AddPatient = () => {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>{t("bloodType")}</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select onValueChange={(value) => value && field.onChange(value)} value={field.value || ""}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder={t("bloodTypePlaceholder")} />
@@ -442,6 +462,7 @@ const AddPatient = () => {
                           <SelectItem value="O-">O-</SelectItem>
                         </SelectContent>
                       </Select>
+                      <FormMessage />
                     </FormItem>
                   )}
                 />
@@ -480,10 +501,10 @@ const AddPatient = () => {
                 <div className="flex justify-center pt-4 md:col-span-2">
                   <Button
                     type="submit"
-                    disabled={loading || (!isOnline && !effectiveDoctor)}
+                    disabled={busy || (!isOnline && !effectiveDoctor)}
                     className="w-full max-w-md bg-primary hover:bg-primary/80 text-lg font-semibold py-3 rounded-full"
                   >
-                    {loading ? (
+                    {busy ? (
                       <BeatLoader color="#ffffff" size={10} aria-label={tCommon("loading")} />
                     ) : !isOnline ? (
                       t("submitOffline")

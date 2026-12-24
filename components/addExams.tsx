@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { useTranslations } from 'next-intl'
 import { useForm, useFieldArray  } from 'react-hook-form';
 import * as Yup from 'yup'
@@ -28,6 +28,19 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import type { Id } from '@/convex/_generated/dataModel';
+import { toast } from 'sonner';
+import { useSafeForm } from '@/hooks/use-safe-form';
+import { useSaveRequest } from '@/hooks/use-save-request';
+
+type ExamsFormValues = { exams: { exam: string }[] }
+
+/** The visit's exams, or one empty row. */
+const toFormValues = (appointment?: any): ExamsFormValues => ({
+  exams:
+    Array.isArray(appointment?.labOrders) && appointment.labOrders.length > 0
+      ? appointment.labOrders.map((o: { examName: string }) => ({ exam: o.examName }))
+      : [{ exam: '' }],
+})
 
 const makeExamsSchema = (msg: (key: 'examRequired' | 'atLeastOne') => string) => Yup.object({
   exams: Yup.array().of(
@@ -41,9 +54,7 @@ const AddExams = ({patient, patientId, appointment}: { patient: any; patientId: 
   const tCommon = useTranslations('common')
   const { formatDate } = useLocaleFormat()
   const examsFormSchema = useMemo(() => makeExamsSchema((key) => t(`validation.${key}`)), [t])
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState(null)
-  const [color, setColor] = useState('#ffffff')
+  const tSave = useTranslations('common.saveStatus')
   const [showUpgradeModal, setShowUpgradeModal] = useState(false)
   const router = useRouter()
   // Standalone mode: no preset appointment — show the picker, default to "none".
@@ -56,11 +67,6 @@ const AddExams = ({patient, patientId, appointment}: { patient: any; patientId: 
   const selectedAppointment = isStandalone
     ? patientAppointments?.find((a) => a._id === selectedAppointmentId)
     : appointment
-  const [exams, setExams] = useState(
-    appointment && Array.isArray(appointment.labOrders) && appointment.labOrders.length > 0
-      ? appointment.labOrders.map((o: { examName: string }) => ({ exam: o.examName }))
-      : [{ exam: null }]
-  )
   const [thinking, setThinking] = useState(false)
   const [hasFetched, setHasFetched] = useState(false)
   const [noReturn, setNoReturn] = useState(false)
@@ -68,23 +74,30 @@ const AddExams = ({patient, patientId, appointment}: { patient: any; patientId: 
   // Subscription checks
   const { isAllowed: canUseAI, reason: aiBlockReason, isLoading: checkingAccess } = useAIQueryAccess('ai_lab_exam');
   const incrementAIQuery = useMutation(api.usage.incrementAIQuery);
-  const { requireSubscription } = useSubscriptionGuard();
+  const { requireSubscription, isLoading: subscriptionLoading } = useSubscriptionGuard();
+  const save = useSaveRequest();
 
   const { object, submit, isLoading, stop } = useObject({
     api: '/api/ai/exams',
     schema: z.object({ elements: z.array(examsSchema) }),
   });
 
+  // This effect runs again when Next.js shows the page again: do not put back
+  // suggestions that the doctor removed or already saved.
+  const handledObject = useRef<typeof object>(undefined);
+
   useEffect(() => {
     const exams = object?.elements;
     if (exams && Array.isArray(exams) && exams.length > 0) {
       setNoReturn(false);
+      if (handledObject.current === object) return;
+      handledObject.current = object;
       // Get current exam names for comparison
       const currentExamNames = fields.map(f => (f as { exam?: string }).exam?.trim().toLowerCase()).filter(Boolean);
       exams.forEach(exam => {
         const examName = exam?.exam?.trim().toLowerCase();
         if (examName && !currentExamNames.includes(examName)) {
-          prepend(exam); // Add new unique exams to the top
+          prepend({ exam: exam!.exam! }); // Add new unique exams to the top
         }
       });
       return;
@@ -217,18 +230,16 @@ const AddExams = ({patient, patientId, appointment}: { patient: any; patientId: 
 
   // console.log('user :>> ', user);
   // console.log('day :>> ', day);
+  const form = useForm<ExamsFormValues>({
+    resolver: yupResolver(examsFormSchema) as any,
+    shouldFocusError: false,
+    defaultValues: toFormValues(appointment),
+  });
   const {
     register,
-    handleSubmit,
     formState: { errors },
-    watch,
     control,
-  } = useForm({
-    resolver: yupResolver(examsFormSchema),
-    defaultValues: {
-      exams: exams,
-    },
-  });
+  } = form;
 
   const { fields, append, prepend, remove } = useFieldArray({
     name: "exams",
@@ -238,47 +249,39 @@ const AddExams = ({patient, patientId, appointment}: { patient: any; patientId: 
     }
   });
 
-  const onSubmit = async values => {
-    // Check subscription before proceeding
-    if (!requireSubscription("add lab exams")) return;
-    
-    setLoading(true)
- 
-    try{
-      const {exams } = values
-
-      // Pick the effective appointment: preset (in-visit) or user-picked (standalone).
-      const effectiveAppointmentId = appointment?._id ?? selectedAppointmentId ?? undefined
-      const body: Record<string, unknown> = { exams }
-      if (effectiveAppointmentId) {
-        body.appointmentId = effectiveAppointmentId
-      } else {
-        body.patientId = patientId
-      }
-
-      const myuser = await fetch('/api/patients/addExams', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-      })
-      const newuser = await myuser.json()
-
-      if (effectiveAppointmentId) {
-        refresh([`/user/patients/${patientId}/${effectiveAppointmentId}`, `/user/patients/${patientId}/${effectiveAppointmentId}/add-exams`])
-        router.push(`/user/patients/${patientId}/${effectiveAppointmentId}`)
-      } else {
-        refresh([`/user/patients/${patientId}/labs`])
-        router.push(`/user/patients/${patientId}/labs`)
-      }
-
+  const onSave = async ({ exams }: ExamsFormValues) => {
+    if (subscriptionLoading) {
+      toast.error(tSave("notReady"))
+      return false
     }
-    catch(err){
-      console.log(err)
-    } finally {
-      setLoading(false)
+    // Check subscription before proceeding
+    if (!requireSubscription("add lab exams")) return false
+
+    // Pick the effective appointment: preset (in-visit) or user-picked (standalone).
+    const effectiveAppointmentId = appointment?._id ?? selectedAppointmentId ?? undefined
+    const result = await save('/api/patients/addExams', {
+      exams,
+      ...(effectiveAppointmentId ? { appointmentId: effectiveAppointmentId } : { patientId }),
+    })
+    if (!result.ok) return false
+
+    setSelectedAppointmentId(undefined)
+    const target = effectiveAppointmentId
+      ? `/user/patients/${patientId}/${effectiveAppointmentId}` as const
+      : `/user/patients/${patientId}/labs` as const
+    void refresh(effectiveAppointmentId ? [target, `${target}/add-exams`] : [target]).catch(console.error)
+    return {
+      resetTo: isStandalone ? toFormValues() : { exams },
+      navigate: () => router.push(target),
     }
   }
 
+  const { formRef, busy, submit: submitForm } = useSafeForm<ExamsFormValues, ExamsFormValues>({
+    form,
+    onSave,
+    serverData: appointment,
+    initialValues: () => toFormValues(appointment),
+  })
 
   return (
     <div className="pb-4">
@@ -308,7 +311,7 @@ const AddExams = ({patient, patientId, appointment}: { patient: any; patientId: 
           </label>
         </div>
       )}
-      <form className='mt-4' onSubmit={handleSubmit(onSubmit)}>
+      <form ref={formRef} noValidate className='mt-4' onSubmit={submitForm}>
       {
         noReturn ? (
           <span className='font-light text-red-500'>{t("form.noSuggestions")}</span>
@@ -330,21 +333,21 @@ const AddExams = ({patient, patientId, appointment}: { patient: any; patientId: 
             <div className='w-full'>
               <label className="flex flex-col mb-4 h-16">
                 <span className='font-medium text-sm'>{t("form.exam", { number: index + 1 })}</span>
-                <input placeholder={t("form.examPlaceholder")} className='placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full text-sm py-1 px-4' type='text' {...register(`exams.${index}.exam`)}/>
+                <input placeholder={t("form.examPlaceholder")} className='placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full text-sm py-1 px-4' type='text' aria-invalid={!!errors?.exams?.[index]?.exam} {...register(`exams.${index}.exam`)}/>
                 <p className='px-4 pt-1 text-sm text-red-600'>{errors?.exams?.[index]?.exam?.message}</p>
               </label>
             </div>
           </section>
           )
         })}
-        <p className='px-4 pt-1 text-sm text-red-600'>{errors?.exams?.message?.toString()}</p>
+        <p className='px-4 pt-1 text-sm text-red-600'>{(errors?.exams?.root?.message ?? errors?.exams?.message)?.toString()}</p>
         <div className="flex flex-row justify-between">
           <button className='py-1 px-4 rounded-full bg-primary text-primary-foreground text-sm  mt-4' type='button' onClick={() => append({exam: ''})}>
             {tCommon("add")}
           </button>
-          {<button className='py-1 px-4 rounded-full bg-primary text-primary-foreground text-sm  mt-4' type='submit'>
+          {<button className='py-1 px-4 rounded-full bg-primary text-primary-foreground text-sm  mt-4 disabled:opacity-50' type='submit' disabled={busy}>
             {
-              loading
+              busy
               ?
               <span className='flex flex-row gap-2 items-center justify-center'><span>{t("form.saving")}</span><Spinner aria-label={tCommon("loading")} data-testid="loader"/></span>
               :

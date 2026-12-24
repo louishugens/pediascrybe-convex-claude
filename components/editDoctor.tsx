@@ -8,7 +8,9 @@ import { useRouter } from 'next/navigation';
 import { useState } from "react";
 import BeatLoader  from 'react-spinners/BeatLoader';
 import { refresh } from '@/app/actions';
-import toast from 'react-hot-toast';
+import { toast } from 'sonner';
+import { useSafeForm } from '@/hooks/use-safe-form';
+import { useSaveRequest } from '@/hooks/use-save-request';
 
 // Stored value = IANA zone name. Labels are translated at render.
 const TIMEZONE_GROUPS = [
@@ -88,63 +90,51 @@ const EditDoctor = ({doctor, detectedTimezone}: {doctor: any, detectedTimezone?:
   }).required();
   
   let [color, setColor] = useState("#ffffff")
-  let [loading, setLoading] = useState(false)
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm({
-    defaultValues:{
-      firstname: doctor.firstname || '',
-      lastname: doctor.lastname || '',
-      email: doctor.email || '',
-      phone: doctor.phone || '',
-      spec: doctor.spec || '',
-      address: doctor.address || '',
-      timezone: doctor.timezone || detectedTimezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
-    },
-    resolver: yupResolver(schema)
+  const toFormValues = () => ({
+    firstname: doctor.firstname || '',
+    lastname: doctor.lastname || '',
+    email: doctor.email || '',
+    phone: doctor.phone || '',
+    spec: doctor.spec || '',
+    address: doctor.address || '',
+    timezone: doctor.timezone || detectedTimezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
+  })
+  type FormValues = ReturnType<typeof toFormValues>
+
+  const form = useForm<FormValues>({
+    defaultValues: toFormValues(),
+    resolver: yupResolver(schema) as any,
+    shouldFocusError: false,
   });
+  const { register, formState: { errors } } = form;
 
   const router = useRouter()
 
 
-  const onSubmit = async (values) => {
-    setLoading(true)
- 
-    try {
-      const {firstname, lastname, email, phone, spec, address, timezone} = values
-      const body = {firstname, lastname, email, phone, spec, address, timezone, id: doctor._id}
-      
-      const res = await fetch('/api/doctor/edit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-      })
+  const save = useSaveRequest()
 
-      if (!res.ok) {
-        toast.error(t("edit.toast.updateFailed"))
-        setLoading(false)
-        return
-      }
+  const onSave = async (values: FormValues) => {
+    const result = await save('/api/doctor/edit', { ...values, id: doctor._id })
+    if (!result.ok) return false as const
 
-      toast.success(t("edit.toast.updated"))
-      setLoading(false)
-      // Revalidate cache and navigate
-      await refresh(['/user/profile', '/user/edit-profile'])
-      router.push('/user/profile')
-    } catch (err: any) {
-      console.error('Error submitting form:', err)
-      toast.error(t("edit.toast.error"))
-      setLoading(false)
-    }
+    toast.success(t("edit.toast.updated"))
+    // Revalidate cache and navigate
+    await refresh(['/user/profile', '/user/edit-profile']).catch(console.error)
+    return { resetTo: values, navigate: () => router.push('/user/profile') }
   }
+
+  const { formRef, busy, submit } = useSafeForm<FormValues, FormValues>({
+    form,
+    onSave,
+    serverData: doctor,
+    initialValues: toFormValues,
+  })
 
   return (
     <div className="flex flex-col w-full items-center">
       <p className=' text-2xl text-primary font-bold'>{t("edit.title")}</p>
-      <form className="flex flex-col mt-8 w-2/3 text-sm" onSubmit={handleSubmit(onSubmit)}>
+      <form ref={formRef} noValidate className="flex flex-col mt-8 w-2/3 text-sm" onSubmit={submit}>
         <div className="grid gap-x-8 gap-y-4 grid-cols-2 mt-4">
           <label className="flex flex-col mb-4 h-16">
             <span className="font-medium">{t("edit.firstname")}</span>
@@ -152,6 +142,7 @@ const EditDoctor = ({doctor, detectedTimezone}: {doctor: any, detectedTimezone?:
               placeholder={t("edit.firstnamePlaceholder")}
               className="placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full py-2 px-4 border-none"
               type="text"
+              aria-invalid={!!errors.firstname}
               {...register('firstname')}
             />
             <p className='px-4 pt-1 text-sm text-red-600'>{errors?.firstname?.message?.toString()}</p>
@@ -162,6 +153,7 @@ const EditDoctor = ({doctor, detectedTimezone}: {doctor: any, detectedTimezone?:
               placeholder={t("edit.lastnamePlaceholder")}
               className="placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full py-2 px-4 border-none"
               type="text"
+              aria-invalid={!!errors.lastname}
               {...register('lastname')}
             />
             <p className='px-4 pt-1 text-sm text-red-600'>{errors.lastname?.message?.toString()}</p>
@@ -172,6 +164,7 @@ const EditDoctor = ({doctor, detectedTimezone}: {doctor: any, detectedTimezone?:
               placeholder="+50937000000"
               className="placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full py-2 px-4 border-none"
               type="tel"
+              aria-invalid={!!errors.phone}
               {...register('phone')}
             />
             <p className='px-4 pt-1 text-sm text-red-600'>{errors.phone?.message?.toString()}</p>
@@ -182,6 +175,7 @@ const EditDoctor = ({doctor, detectedTimezone}: {doctor: any, detectedTimezone?:
               placeholder="johndoe@example.com"
               className="placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full py-2 px-4 border-none"
               type="email"
+              aria-invalid={!!errors.email}
               {...register('email')}
             />
             <p className='px-4 pt-1 text-sm text-red-600'>{errors.email?.message?.toString()}</p>
@@ -192,6 +186,7 @@ const EditDoctor = ({doctor, detectedTimezone}: {doctor: any, detectedTimezone?:
               placeholder={t("edit.specialtyPlaceholder")}
               className="placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full py-2 px-4 border-none"
               type="text"
+              aria-invalid={!!errors.spec}
               {...register('spec')}
             />
             <p className='px-4 pt-1 text-sm text-red-600'>{errors.spec?.message?.toString()}</p>
@@ -202,6 +197,7 @@ const EditDoctor = ({doctor, detectedTimezone}: {doctor: any, detectedTimezone?:
               placeholder={t("edit.addressPlaceholder")}
               className="placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full py-2 px-4 border-none"
               type="text"
+              aria-invalid={!!errors.address}
               {...register('address')}
             />
             <p className='px-4 pt-1 text-sm text-red-600'>{errors.address?.message?.toString()}</p>
@@ -210,6 +206,7 @@ const EditDoctor = ({doctor, detectedTimezone}: {doctor: any, detectedTimezone?:
             <span className="font-medium">{t("edit.timezone")}</span>
             <select
               className="placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full py-2 px-4 border-none"
+              aria-invalid={!!errors.timezone}
               {...register('timezone')}
             >
               {TIMEZONE_GROUPS.map((group) => (
@@ -226,9 +223,9 @@ const EditDoctor = ({doctor, detectedTimezone}: {doctor: any, detectedTimezone?:
           </label>
         </div>
 
-        <button className="py-2 px-4 rounded-full bg-primary text-primary-foreground text-lg font-semibold w-1/2 center mt-4 mx-auto" type='submit'>
+        <button className="py-2 px-4 rounded-full bg-primary text-primary-foreground text-lg font-semibold w-1/2 center mt-4 mx-auto disabled:opacity-50" type='submit' disabled={busy}>
           {
-              loading
+              busy
               ?
               <BeatLoader
                 color={color}

@@ -20,6 +20,10 @@ import {
 import { Input } from "@/components/ui/input"
 import FileUpoad from "@/components/fileUpload"
 import { refresh } from "@/app/actions"
+import { useSafeForm } from "@/hooks/use-safe-form"
+import { useSaveRequest } from "@/hooks/use-save-request"
+
+const emptyForm = () => ({ url: "", name: "" })
 
 interface UploadFormProps {
   patientId: string;
@@ -30,20 +34,22 @@ export default function UploadForm({ patientId, appointmentId }: UploadFormProps
   const t = useTranslations("appointments.upload")
   const tCommon = useTranslations("common")
   const router = useRouter()
-  const [loading, setLoading] = useState(false)
+  const save = useSaveRequest()
   const [fileMeta, setFileMeta] = useState<{ name: string; type: string } | null>(null)
 
   const schema = useMemo(() => z.object({
-    url: z.string({ error: t("fileRequired") }),
-    name: z.string({ error: t("nameRequired") }),
+    url: z.string().min(1, t("fileRequired")),
+    name: z.string().trim().min(1, t("nameRequired")),
   }), [t])
 
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
+    shouldFocusError: false,
+    // Text, not undefined, so the name box is emptied after a save
+    defaultValues: emptyForm(),
   })
 
-  async function onSubmit(data: z.infer<typeof schema>) {
-    setLoading(true)
+  async function onSave(data: z.infer<typeof schema>) {
     // v7 upload URLs have no extension — use the uploaded file's MIME type
     // (with the original filename's extension as a fallback).
     const mime = fileMeta?.type ?? ''
@@ -54,42 +60,49 @@ export default function UploadForm({ patientId, appointmentId }: UploadFormProps
       (mime === 'application/pdf' || extension === 'pdf') ? 'PDF' : 'IMAGE'
     const { url, name } = data
 
-    const res = await fetch(`/api/patients/saveFile`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        url,
-        name,
-        fileType,
-        appointmentId,
-        patientId
-      }),
+    const result = await save('/api/patients/saveFile', {
+      url,
+      name,
+      fileType,
+      appointmentId,
+      patientId,
     })
-    const file = await res.json()
-    if (file) {
-      toast.success(t("saved"))
-      refresh([`/user/patients/${patientId}/${appointmentId}`])
-      router.push(`/user/patients/${patientId}/${appointmentId}/`)
-      // Reset transient state so a cached/preserved instance of this page
-      // (Next keeps route segments in the client router cache) doesn't show the
-      // previous upload's preview, filename, or a stuck loading spinner next
-      // time. Reset to "" (not undefined) so the controlled name input clears.
-      form.reset({ url: "", name: "" })
-      setFileMeta(null)
-      setLoading(false)
-    } else {
-      toast.error(t("failed"))
-      setLoading(false)
-    }
+    if (!result.ok) return false
 
+    toast.success(t("saved"))
+    void refresh([`/user/patients/${patientId}/${appointmentId}`]).catch(console.error)
+    setFileMeta(null)
+    return {
+      resetTo: emptyForm(),
+      navigate: () => router.push(`/user/patients/${patientId}/${appointmentId}/`),
+    }
   }
+
+  const { formRef, busy, submit } = useSafeForm<z.infer<typeof schema>, z.infer<typeof schema>>({
+    form,
+    onSave,
+    initialValues: emptyForm,
+  })
 
   return (
     <div className="w-full h-[20rem] flex flex-col items-center justify-center p-8">
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="w-2/3 h-full">
+        <form
+          ref={formRef}
+          noValidate
+          onSubmit={(event) => {
+            // The "Choose file" button of the drop zone has no type, so it
+            // submits the form. That is not a save, but Enter in the name box is.
+            const button = (event.nativeEvent as SubmitEvent).submitter
+            const fromNameBox = document.activeElement?.getAttribute("name") === "name"
+            if (button?.hasAttribute("data-ut-element") && !fromNameBox) {
+              event.preventDefault()
+              return
+            }
+            submit(event)
+          }}
+          className="w-2/3 h-full"
+        >
           <h3 className="text-2xl font-bold mb-4 text-center">{t("title")}</h3>
           <p className="text-center text-muted-foreground mb-4">
             {t("formats")}
@@ -135,9 +148,9 @@ export default function UploadForm({ patientId, appointmentId }: UploadFormProps
             )}
           />
           <div className="flex flex-col items-center">
-            <button type="submit" className="mt-4 px-4 py-2 bg-primary rounded-full text-muted text-sm">
+            <button type="submit" disabled={busy} className="mt-4 px-4 py-2 bg-primary rounded-full text-muted text-sm disabled:opacity-50">
               {
-                loading
+                busy
                   ?
                   <BeatLoader
                     color={"#fff"}

@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { useTranslations } from 'next-intl'
 import { useForm, Control, useFieldArray, useWatch, FieldError  } from 'react-hook-form';
 import * as Yup from 'yup'
@@ -31,6 +31,11 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 
+import { toast } from 'sonner';
+import { useSafeForm } from '@/hooks/use-safe-form';
+import { useSaveRequest } from '@/hooks/use-save-request';
+import { numberToInput, parseDecimalInput } from '@/lib/form-number';
+
 type PatientType = Doc<"patients">;
 type AppointmentType = Doc<"appointments"> & {
   prescriptions?: Doc<"prescriptions">[];
@@ -56,9 +61,10 @@ const makeFormSchema = (msg: (key: ValidationKey) => string) =>
             .refine((value) => value.trim() !== "", {
               message: msg('drugRequired'),
             }),
-          count: z
-            .number({ error: msg('countMin') })
-            .min(1, { message: msg('countMin') }),
+          count: z.preprocess(
+            parseDecimalInput,
+            z.number({ error: msg('countMin') }).min(1, { message: msg('countMin') })
+          ),
           unit: z.string().min(1, { message: msg('unitRequired') }).default("flacon"),
           posology: z
             .string()
@@ -72,15 +78,33 @@ const makeFormSchema = (msg: (key: ValidationKey) => string) =>
   });
 
 
+type PrescriptionRow = { drug: string; count: string; unit: string; posology: string }
+type PrescriptionsFormInput = { prescriptions: PrescriptionRow[] }
+type PrescriptionsFormValues = z.infer<ReturnType<typeof makeFormSchema>>
+
+/** The visit's prescriptions (or the given rows) and one empty row to fill in. */
+const toFormValues = (
+  rows?: { drug: string; count: number; unit: string; posology: string }[]
+): PrescriptionsFormInput => ({
+  prescriptions: [
+    ...(Array.isArray(rows) ? rows : []).map((p) => ({
+      drug: p.drug,
+      count: numberToInput(p.count),
+      unit: p.unit,
+      posology: p.posology,
+    })),
+    { drug: '', count: '', unit: '', posology: '' },
+  ],
+})
+
 const AddPrescriptions = ({patient, patientId, appointment}: {patient: PatientType, patientId: string, appointment?: AppointmentType}) => {
   const t = useTranslations('prescriptions')
   const tCommon = useTranslations('common')
   const { formatDate } = useLocaleFormat()
   const formSchema = useMemo(() => makeFormSchema((key) => t(`validation.${key}`)), [t])
-  const [loading, setLoading] = useState(false)
+  const tSave = useTranslations('common.saveStatus')
   const [noReturn, setNoReturn] = useState(false)
   const [hasFetched, setHasFetched] = useState(false)
-  const [color, setColor] = useState('#ffffff')
   const [showUpgradeModal, setShowUpgradeModal] = useState(false)
   const router = useRouter()
   const isStandalone = !appointment
@@ -92,16 +116,6 @@ const AddPrescriptions = ({patient, patientId, appointment}: {patient: PatientTy
   const selectedAppointment = isStandalone
     ? patientAppointments?.find((a) => a._id === selectedAppointmentId)
     : appointment
-  const [prescriptions, setPrescriptions] = useState(
-    appointment && Array.isArray(appointment.prescriptions)
-      ? appointment.prescriptions.map((p) => ({
-          drug: p.drug,
-          count: p.count,
-          unit: p.unit,
-          posology: p.posology,
-        }))
-      : []
-  )
   // const [thinking, setThinking] = useState(false)
   let [generating, setGenerating] = useState(false)
 
@@ -109,7 +123,8 @@ const AddPrescriptions = ({patient, patientId, appointment}: {patient: PatientTy
   const { isAllowed: canUseAI, reason: aiBlockReason, isLoading: checkingAccess } = useAIQueryAccess('ai_prescription');
   const { hasAccess: hasPrescriptionAccess, isLoading: checkingPrescriptionAccess } = useSubscriptionCheck('ai_prescription');
   const incrementAIQuery = useMutation(api.usage.incrementAIQuery);
-  const { requireSubscription } = useSubscriptionGuard();
+  const { requireSubscription, isLoading: subscriptionLoading } = useSubscriptionGuard();
+  const save = useSaveRequest();
   const [showFeatureLockedModal, setShowFeatureLockedModal] = useState(false);
 
   const { object, submit, isLoading, stop } = useObject({
@@ -162,10 +177,16 @@ const AddPrescriptions = ({patient, patientId, appointment}: {patient: PatientTy
     submit(body)
   };
 
+  // This effect runs again when Next.js shows the page again: do not put back
+  // suggestions that the doctor removed or already saved.
+  const handledObject = useRef<typeof object>(undefined);
+
   useEffect(() => {
     const prescriptions = object?.elements;
     if (prescriptions && Array.isArray(prescriptions) && prescriptions.length > 0) {
       setNoReturn(false);
+      if (handledObject.current === object) return;
+      handledObject.current = object;
       // Get current drug names for comparison
       const currentDrugNames = fields.map(f => f.drug?.trim().toLowerCase());
       prescriptions.forEach(prescription => {
@@ -183,7 +204,7 @@ const AddPrescriptions = ({patient, patientId, appointment}: {patient: PatientTy
           ) {
             prepend({
               drug: prescription.drug,
-              count: prescription.count,
+              count: numberToInput(prescription.count),
               unit: prescription.unit,
               posology: prescription.posology,
             });
@@ -275,27 +296,16 @@ const AddPrescriptions = ({patient, patientId, appointment}: {patient: PatientTy
 
   // }, [patient.birthdate]);
 
-  type FormValues = z.infer<ReturnType<typeof makeFormSchema>>
-
+  const form = useForm<PrescriptionsFormInput>({
+    resolver: zodResolver(formSchema) as any,
+    shouldFocusError: false,
+    defaultValues: toFormValues(appointment?.prescriptions),
+  });
   const {
     register,
-    handleSubmit,
     formState: { errors },
-    watch,
     control,
-  } = useForm<FormValues>({
-    resolver: zodResolver(formSchema) as any,
-    defaultValues: {
-      prescriptions: [
-        ...(
-          Array.isArray(prescriptions)
-            ? prescriptions
-            : []
-        ),
-        { drug: '', count: undefined, unit: '', posology: '' }
-      ],
-    },
-  });
+  } = form;
 
   const { fields, append, prepend, remove } = useFieldArray({
     name: "prescriptions",
@@ -305,50 +315,43 @@ const AddPrescriptions = ({patient, patientId, appointment}: {patient: PatientTy
     }
   });
 
-  const onSubmit = async values => {
+  const onSave = async ({ prescriptions }: PrescriptionsFormValues) => {
+    if (checkingPrescriptionAccess || subscriptionLoading) {
+      toast.error(tSave("notReady"))
+      return false
+    }
     // Check prescription feature access
     if (!hasPrescriptionAccess) {
       setShowFeatureLockedModal(true);
-      return;
+      return false;
     }
     // Check subscription before proceeding
-    if (!requireSubscription("add prescriptions")) return;
-    
-    setLoading(true)
- 
-    try{
-      const {prescriptions } = values
+    if (!requireSubscription("add prescriptions")) return false;
 
-      const effectiveAppointmentId = appointment?._id ?? selectedAppointmentId ?? undefined
-      const body: Record<string, unknown> = { prescriptions }
-      if (effectiveAppointmentId) {
-        body.appointmentId = effectiveAppointmentId
-      } else {
-        body.patientId = patientId
-      }
+    const effectiveAppointmentId = appointment?._id ?? selectedAppointmentId ?? undefined
+    const result = await save('/api/patients/addPrescriptions', {
+      prescriptions,
+      ...(effectiveAppointmentId ? { appointmentId: effectiveAppointmentId } : { patientId }),
+    })
+    if (!result.ok) return false
 
-      const myuser = await fetch('/api/patients/addPrescriptions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-      })
-      const newuser = await myuser.json()
-
-      if (effectiveAppointmentId) {
-        refresh([`/user/patients/${patientId}/${effectiveAppointmentId}`, `/user/patients/${patientId}/${effectiveAppointmentId}/add-prescription`])
-        router.push(`/user/patients/${patientId}/${effectiveAppointmentId}`)
-      } else {
-        refresh([`/user/patients/${patientId}/prescriptions`])
-        router.push(`/user/patients/${patientId}/prescriptions`)
-      }
-
-    }
-    catch(err){
-      console.log(err)
-    } finally {
-      setLoading(false)
+    setSelectedAppointmentId(undefined)
+    const target = effectiveAppointmentId
+      ? `/user/patients/${patientId}/${effectiveAppointmentId}` as const
+      : `/user/patients/${patientId}/prescriptions` as const
+    void refresh(effectiveAppointmentId ? [target, `${target}/add-prescription`] : [target]).catch(console.error)
+    return {
+      resetTo: toFormValues(isStandalone ? undefined : prescriptions),
+      navigate: () => router.push(target),
     }
   }
+
+  const { formRef, busy, submit: submitForm } = useSafeForm<PrescriptionsFormInput, PrescriptionsFormValues>({
+    form,
+    onSave,
+    serverData: appointment,
+    initialValues: () => toFormValues(appointment?.prescriptions),
+  })
 
   // console.log('errors :>> ', errors?.prescriptions?.[4].count);
 
@@ -399,7 +402,7 @@ const AddPrescriptions = ({patient, patientId, appointment}: {patient: PatientTy
           </label>
         </div>
       )}
-      <form className='mt-4' onSubmit={handleSubmit(onSubmit)}>
+      <form ref={formRef} noValidate className='mt-4' onSubmit={submitForm}>
       {
         noReturn ? (
           <span className='font-light text-red-500'>{t("form.noSuggestions")}</span>
@@ -417,7 +420,7 @@ const AddPrescriptions = ({patient, patientId, appointment}: {patient: PatientTy
               <div className="col-span-4">
                 <label className="flex flex-col mb-4 h-16">
                   <span className='font-medium text-sm'>{t("form.drug", { number: index + 1 })}</span>
-                  <input placeholder='Paracetamol' className='placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full text-sm py-1 px-4' type='text' {...register(`prescriptions.${index}.drug`)}/>
+                  <input placeholder='Paracetamol' className='placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full text-sm py-1 px-4' type='text' aria-invalid={!!errors?.prescriptions?.[index]?.drug} {...register(`prescriptions.${index}.drug`)}/>
                   <p className='px-4 pt-1 text-sm text-red-600'>{errors?.prescriptions?.[index]?.drug?.message}</p>
                 </label>
               </div>
@@ -426,10 +429,10 @@ const AddPrescriptions = ({patient, patientId, appointment}: {patient: PatientTy
                   <span className='font-medium text-sm'>{t("form.count")}</span>
                   <input  
                     className='placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full text-sm py-1 px-4' 
-                    type='number' 
-                    {...register(`prescriptions.${index}.count`, {
-                      setValueAs: (value) => Number(value),
-                    })}
+                    type='text'
+                    inputMode='numeric'
+                    aria-invalid={!!errors?.prescriptions?.[index]?.count}
+                    {...register(`prescriptions.${index}.count`)}
                   />
                   <p className='px-4 pt-1 text-sm text-red-600'>{errors?.prescriptions?.[index]?.count?.message}</p>
                 </label>
@@ -437,14 +440,14 @@ const AddPrescriptions = ({patient, patientId, appointment}: {patient: PatientTy
               <div className="col-span-2">
                 <label className="flex flex-col mb-4 h-16">
                   <span className='font-medium text-sm'>{t("form.unit")}</span>
-                  <input placeholder={t("form.unitPlaceholder")} className='placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full text-sm py-1 px-4' type='text' {...register(`prescriptions.${index}.unit`)}/>
+                  <input placeholder={t("form.unitPlaceholder")} className='placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full text-sm py-1 px-4' type='text' aria-invalid={!!errors?.prescriptions?.[index]?.unit} {...register(`prescriptions.${index}.unit`)}/>
                   <p className='px-4 pt-1 text-sm text-red-600'>{errors?.prescriptions?.[index]?.unit?.message}</p>
                 </label>
               </div>
               <div className="col-span-4">
                 <label className="flex flex-col mb-4 h-16">
                   <span className='font-medium text-sm'>{t("form.posology")}</span>
-                  <input placeholder={t("form.posologyPlaceholder")} className='placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full text-sm py-1 px-4' type='text' {...register(`prescriptions.${index}.posology`)}/>
+                  <input placeholder={t("form.posologyPlaceholder")} className='placeholder:italic placeholder:text-sm bg-white shadow-md rounded-full text-sm py-1 px-4' type='text' aria-invalid={!!errors?.prescriptions?.[index]?.posology} {...register(`prescriptions.${index}.posology`)}/>
                   <p className='px-4 pt-1 text-sm text-red-600'>{errors?.prescriptions?.[index]?.posology?.message}</p>
                 </label>
               </div>
@@ -453,15 +456,15 @@ const AddPrescriptions = ({patient, patientId, appointment}: {patient: PatientTy
           </div>
           )
         })}
-        <p className='px-4 pt-1 text-sm text-red-600'>{errors?.prescriptions?.root?.message as React.ReactNode}</p>
+        <p className='px-4 pt-1 text-sm text-red-600'>{errors?.prescriptions?.root?.message ?? errors?.prescriptions?.message}</p>
         <div className="flex flex-row justify-between">
-          <button className='py-1 px-4 rounded-full bg-primary/70 hover:bg-primary text-primary-foreground text-sm  mt-4 flex flex-row gap-2 items-center justify-center' type='button' onClick={() => append({drug: '', count: 1, unit: 'flacon', posology: ''})}>
+          <button className='py-1 px-4 rounded-full bg-primary/70 hover:bg-primary text-primary-foreground text-sm  mt-4 flex flex-row gap-2 items-center justify-center' type='button' onClick={() => append({drug: '', count: '1', unit: 'flacon', posology: ''})}>
             <PlusIcon className='h-4 w-4' />
             {t("form.addMedicine")}
           </button>
-          {<button className='py-1 px-4 rounded-full bg-primary text-primary-foreground text-sm  mt-4 flex flex-row gap-2 items-center justify-center' type='submit'>
+          {<button className='py-1 px-4 rounded-full bg-primary text-primary-foreground text-sm  mt-4 flex flex-row gap-2 items-center justify-center disabled:opacity-50' type='submit' disabled={busy}>
             {
-              loading
+              busy
               ?
               <span className='flex flex-row gap-2 items-center justify-center'><span>{t("form.saving")}</span><Spinner aria-label={tCommon("loading")} data-testid="loader"/></span>
               :

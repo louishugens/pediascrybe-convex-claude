@@ -23,8 +23,10 @@ interface FileUploadProps {
   value: string,
   onChange: (url?: string) => void,
   onUpload?: (meta: { url: string; name: string; type: string }) => void,
+  /** A file is selected but not uploaded yet */
+  onSelect?: (selected: boolean) => void,
 }
-export default function FileUpoad({endpoint, value, onChange, onUpload}: FileUploadProps) {
+export default function FileUpoad({endpoint, value, onChange, onUpload, onSelect}: FileUploadProps) {
   const t = useTranslations('appointments.upload');
   const tCommon = useTranslations('common');
   // UploadThing v7 file URLs no longer contain a file extension, so prefer the
@@ -120,19 +122,22 @@ export default function FileUpoad({endpoint, value, onChange, onUpload}: FileUpl
     <>
     <UploadDropzone
       endpoint={endpoint}
+      onChange={(files) => onSelect?.(files.length > 0)}
       className="w-full h-full mb-4"
       content={{
         label: ({ ready }) => (ready ? t('dropLabel') : tCommon('loading')),
         allowedContent: t('allowed'),
         // null keeps the built-in progress display while a file uploads
-        button: ({ ready, isUploading }) =>
-          isUploading ? null : ready ? t('chooseFile') : tCommon('loading'),
+        // With a file selected, this button sends it
+        button: ({ ready, isUploading, files }) =>
+          isUploading ? null : !ready ? tCommon('loading') : files.length > 0 ? tCommon('upload') : t('chooseFile'),
       }}
       onClientUploadComplete={(res) => {
         const f = res?.[0];
         if (f) {
           onChange(f.url);
           setUploadedType(f.type ?? null);
+          onSelect?.(false);
           onUpload?.({ url: f.url, name: f.name, type: f.type });
         }
         toast.success(t('uploaded'))

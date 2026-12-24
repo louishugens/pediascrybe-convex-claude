@@ -38,6 +38,9 @@ import {
 } from "@/components/ui/popover"
 import { refresh } from '@/app/actions';
 import { useSubscriptionGuard } from '@/hooks/use-subscription-guard';
+import { toast } from 'sonner';
+import { useSafeForm } from '@/hooks/use-safe-form';
+import { useSaveRequest } from '@/hooks/use-save-request';
 
 
 
@@ -51,13 +54,12 @@ const AddRecommendation = ({patient, patientId, appointment}) => {
   const t = useTranslations('appointments.recommendation')
   const tCommon = useTranslations('common')
   const formSchema = useMemo(() => makeFormSchema(t('required')), [t])
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState(null)
+  const tSave = useTranslations('common.saveStatus')
   const [color, setColor] = useState('#ffffff')
   const router = useRouter()
-  const [recommendation, setRecommendation] = useState(appointment.recommendation || '')
   const [thinking, setThinking] = useState(false)
-  const { requireSubscription } = useSubscriptionGuard()
+  const { requireSubscription, isLoading: subscriptionLoading } = useSubscriptionGuard()
+  const save = useSaveRequest()
 
   // useEffect(() => {
   //   const fetchPrescriptionsSuggestions = async () => {
@@ -107,9 +109,8 @@ const AddRecommendation = ({patient, patientId, appointment}) => {
 
   const form  = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-     recommendation: recommendation,
-    },
+    shouldFocusError: false,
+    defaultValues: { recommendation: appointment.recommendation || '' },
   });
 
   // const { fields, append, prepend, remove } = useFieldArray({
@@ -120,34 +121,36 @@ const AddRecommendation = ({patient, patientId, appointment}) => {
   //   }
   // });
 
-  const onSubmit = async values => {
-    // Check subscription before proceeding
-    if (!requireSubscription("addRecommendations")) return;
-    
-    setLoading(true)
- 
-    try{
-      const {recommendation } = values
-
-      const body = {recommendation, appointmentId: appointment._id}
-      const myuser = await fetch('/api/patients/addRecommendation', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-      })
-      const newuser = await myuser.json()
-
-  
-      refresh([`/user/patients/${appointment.patientId}/${appointment._id}`, `/user/patients/${appointment.patientId}/${appointment._id}/add-recommendation`])
-
-      
-      router.push(`/user/patients/${patientId}/${appointment._id}`)
-
+  const onSave = async ({ recommendation }: FormValues) => {
+    if (subscriptionLoading) {
+      toast.error(tSave("notReady"))
+      return false
     }
-    catch(err){
-      console.log(err)
+    // Check subscription before proceeding
+    if (!requireSubscription("addRecommendations")) return false
+
+    const result = await save('/api/patients/addRecommendation', {
+      recommendation,
+      appointmentId: appointment._id,
+    })
+    if (!result.ok) return false
+
+    void refresh([
+      `/user/patients/${appointment.patientId}/${appointment._id}`,
+      `/user/patients/${appointment.patientId}/${appointment._id}/add-recommendation`,
+    ]).catch(console.error)
+    return {
+      resetTo: { recommendation },
+      navigate: () => router.push(`/user/patients/${patientId}/${appointment._id}`),
     }
   }
+
+  const { formRef, busy, submit } = useSafeForm<FormValues, FormValues>({
+    form,
+    onSave,
+    serverData: appointment,
+    initialValues: () => ({ recommendation: appointment.recommendation || '' }),
+  })
 
   // console.log('errors :>> ', errors?.prescriptions?.[4].count);
 
@@ -222,7 +225,7 @@ const AddRecommendation = ({patient, patientId, appointment}) => {
         </div>
       </form> */}
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex  rounded-md p-8 flex-col mt-8 w-2/3 text-sm">
+          <form ref={formRef} noValidate onSubmit={submit} className="flex  rounded-md p-8 flex-col mt-8 w-2/3 text-sm">
             <FormField
                 control={form.control}
                 name="recommendation"
@@ -236,9 +239,9 @@ const AddRecommendation = ({patient, patientId, appointment}) => {
                   </FormItem>
                 )}  
               />
-            <button className="py-2 px-4 rounded-full bg-primary text-primary-foreground text-lg font-semibold w-1/2 center mt-8 mx-auto" type='submit'>
+            <button className="py-2 px-4 rounded-full bg-primary text-primary-foreground text-lg font-semibold w-1/2 center mt-8 mx-auto disabled:opacity-50" type='submit' disabled={busy}>
               {
-                  loading
+                  busy
                   ?
                   <BeatLoader
                     color={color}
