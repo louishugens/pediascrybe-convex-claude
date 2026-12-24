@@ -7,30 +7,31 @@ import { unsavedChanges } from "@/lib/unsaved-changes"
  * Asks before the doctor leaves the page while isDirty is true. onDiscard runs
  * when he chooses to leave: put the saved values back there, because Next.js
  * keeps recent pages alive and shows the same form when he returns.
+ * asks = false: the form keeps its text in Unfinished, so nothing is asked.
  * Returns release(): call it after a successful save, before navigating.
  */
-export function useUnsavedChanges(isDirty: boolean, onDiscard: () => void) {
+export function useUnsavedChanges(isDirty: boolean, onDiscard: () => void, asks = true) {
   const id = useId()
-  const discard = useRef(onDiscard)
+  const latest = useRef({ onDiscard, asks })
 
   useEffect(() => {
-    discard.current = onDiscard
+    latest.current = { onDiscard, asks }
   })
 
   // Next.js runs this cleanup when it hides the page, so a hidden form never
   // blocks another page.
   useEffect(() => {
     if (!isDirty) return
-    return unsavedChanges.register(id, () => discard.current())
+    return unsavedChanges.register(id, () => latest.current.onDiscard(), () => latest.current.asks)
   }, [id, isDirty])
 
   return useCallback(() => unsavedChanges.release(id), [id])
 }
 
-export function useHasUnsavedChanges() {
+export function useHasOpenWork() {
   return useSyncExternalStore(
     unsavedChanges.subscribe,
-    unsavedChanges.hasUnsavedChanges,
+    unsavedChanges.hasOpenWork,
     () => false
   )
 }

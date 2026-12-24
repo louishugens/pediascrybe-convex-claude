@@ -6,32 +6,42 @@
 type Action = () => void
 
 export function createUnsavedChangesStore() {
-  const forms = new Map<string, Action>()
+  const forms = new Map<string, { onDiscard: Action; asks: () => boolean }>()
   const listeners = new Set<Action>()
   let waiting: Action | null = null
 
   const emit = () => listeners.forEach((listener) => listener())
+
+  const mustAsk = () => [...forms.values()].some((form) => form.asks())
 
   const release = (id: string) => {
     if (forms.delete(id)) emit()
   }
 
   return {
-    /** A form has unsaved changes. onDiscard puts its saved values back. */
-    register(id: string, onDiscard: Action) {
-      forms.set(id, onDiscard)
+    /**
+     * A form has unsaved changes. onDiscard puts its saved values back. asks()
+     * is false while the form keeps its text in Unfinished: leaving loses
+     * nothing then.
+     */
+    register(id: string, onDiscard: Action, asks: () => boolean = () => true) {
+      const form = { onDiscard, asks }
+      forms.set(id, form)
       emit()
       return () => {
-        if (forms.get(id) === onDiscard) release(id)
+        if (forms.get(id) === form) release(id)
       }
     },
     /** The form was saved. */
     release,
-    hasUnsavedChanges: () => forms.size > 0,
+    /** A form on screen holds typed text, kept in Unfinished or not. */
+    hasOpenWork: () => forms.size > 0,
+    /** Leaving now would lose typed text. */
+    hasUnsavedChanges: mustAsk,
     isAsking: () => waiting !== null,
     /** Runs the navigation now, or holds it and asks when a form is unsaved. */
     request(navigate: Action) {
-      if (forms.size === 0) {
+      if (!mustAsk()) {
         navigate()
         return
       }
@@ -45,11 +55,11 @@ export function createUnsavedChangesStore() {
     },
     leave() {
       const navigate = waiting
-      const discards = [...forms.values()]
+      const discards = [...forms].filter(([, form]) => form.asks())
       waiting = null
-      forms.clear()
+      discards.forEach(([id]) => forms.delete(id))
       emit()
-      discards.forEach((discard) => discard())
+      discards.forEach(([, form]) => form.onDiscard())
       navigate?.()
     },
     subscribe(listener: Action) {

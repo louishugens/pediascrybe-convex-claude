@@ -5,7 +5,7 @@ import { type ReactNode, useEffect, useState } from 'react'
 import { useNetworkStatus } from '@/lib/offline/hooks/useNetworkStatus'
 import { useOfflineRoute } from '@/lib/offline/context/OfflineRouteContext'
 import { offlineDb } from '@/lib/offline/db'
-import { useHasUnsavedChanges } from '@/hooks/use-unsaved-changes'
+import { useHasOpenWork } from '@/hooks/use-unsaved-changes'
 import { Skeleton } from '@/components/ui/skeleton'
 import { OfflineDashboard } from './OfflineDashboard'
 import { OfflinePatientList } from './OfflinePatientList'
@@ -33,9 +33,9 @@ export function OfflineContentGuard({ children }: { children: ReactNode }) {
   // The online page and the offline page are two different forms. Do not
   // replace one with the other when the connection drops or returns while the
   // doctor types: his text would be lost. Switch after he saves or leaves.
-  const hasUnsavedChanges = useHasUnsavedChanges()
+  const hasOpenWork = useHasOpenWork()
   const [showOffline, setShowOffline] = useState(!isOnline)
-  if (!hasUnsavedChanges && showOffline === isOnline) setShowOffline(!isOnline)
+  if (!hasOpenWork && showOffline === isOnline) setShowOffline(!isOnline)
 
   // Intercept ALL link clicks when offline
   useEffect(() => {

@@ -7,7 +7,8 @@ import { applySuggestion, type SuggestionMode } from "@/lib/ai-text"
 /**
  * Streams an AI suggestion into a form field. The form value is the only copy
  * of the text: the doctor sees, edits and saves the same thing. Keep the box
- * read-only while generating is true.
+ * read-only while generating is true. typed is the doctor's own text during
+ * that time: a half-written suggestion is not worth keeping in Unfinished.
  */
 export function useAiTextField({
   api,
@@ -21,7 +22,7 @@ export function useAiTextField({
   onFailed: () => void
 }) {
   const { complete, completion, stop } = useCompletion({ api })
-  const [generating, setGenerating] = useState(false)
+  const [typed, setTyped] = useState<string | null>(null)
   const current = useRef<{ typed: string; mode: SuggestionMode } | null>(null)
 
   useEffect(() => {
@@ -34,7 +35,7 @@ export function useAiTextField({
     if (current.current) return
     const request = { typed: getText(), mode }
     current.current = request
-    setGenerating(true)
+    setTyped(request.typed)
     let suggestion: string | null | undefined
     try {
       suggestion = await complete(prompt)
@@ -44,16 +45,18 @@ export function useAiTextField({
     if (current.current !== request) return // cancelled
     current.current = null
     setText(applySuggestion(request.typed, suggestion, mode))
-    setGenerating(false)
+    setTyped(null)
     if (!suggestion?.trim()) onFailed()
   }
 
+  /** Stops the suggestion and puts the doctor's own text back. */
   const cancel = () => {
     if (!current.current) return
+    setText(current.current.typed)
     current.current = null
     stop()
-    setGenerating(false)
+    setTyped(null)
   }
 
-  return { generate, generating, cancel }
+  return { generate, generating: typed !== null, typed, cancel }
 }

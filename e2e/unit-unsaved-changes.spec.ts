@@ -51,6 +51,32 @@ test.describe("unsaved changes", () => {
     store.request(() => {});
     expect(store.isAsking()).toBe(true);
   });
+
+  test("a form that keeps its text in Unfinished does not ask", () => {
+    const store = createUnsavedChangesStore();
+    const log: string[] = [];
+    let kept = true;
+    store.register("visit", () => log.push("discard"), () => !kept);
+    store.request(() => log.push("go"));
+    expect(log).toEqual(["go"]);
+    // The offline guard still knows that typed text is on screen
+    expect(store.hasOpenWork()).toBe(true);
+    // Nothing could store the text: the question is back
+    kept = false;
+    store.request(() => log.push("go"));
+    expect(store.isAsking()).toBe(true);
+  });
+
+  test("leave discards only the forms that asked", () => {
+    const store = createUnsavedChangesStore();
+    const log: string[] = [];
+    store.register("kept", () => log.push("kept"), () => false);
+    store.register("asks", () => log.push("asks"));
+    store.request(() => log.push("go"));
+    store.leave();
+    expect(log).toEqual(["asks", "go"]);
+    expect(store.hasOpenWork()).toBe(true);
+  });
 });
 
 test.describe("link clicks", () => {

@@ -263,8 +263,8 @@ export const remove = mutation({
     if (existing && deletable) await ctx.db.delete(existing._id);
     if (args.reason === "discarded") {
       await logAudit(ctx, {
-      actorAuthUserId: author.authUserId,
-      actorRole: "doctor",
+        actorAuthUserId: author.authUserId,
+        actorRole: "doctor",
         action: "draft.discard",
         entityType: "drafts",
         entityId: existing ? String(existing._id) : String(args.patientId ?? args.formType),

@@ -5,6 +5,7 @@ import { useFormState, type FieldValues, type UseFormReturn } from "react-hook-f
 import { toast } from "sonner"
 import { useTranslations } from "next-intl"
 import { useUnsavedChanges } from "@/hooks/use-unsaved-changes"
+import type { DraftController } from "@/lib/drafts/use-draft"
 
 interface Saved<TInput> {
   /** Values the form keeps after the save (a new empty form, or what was saved). */
@@ -30,6 +31,8 @@ interface SafeFormOptions<TInput extends FieldValues, TOutput> {
   otherChanges?: boolean
   /** Clears that work when the doctor leaves without saving. */
   onDiscard?: () => void
+  /** Keeps the typed text in Unfinished (lib/drafts/use-draft.ts). */
+  draft?: Pick<DraftController<any>, "autosaving" | "clear">
 }
 
 /**
@@ -37,7 +40,9 @@ interface SafeFormOptions<TInput extends FieldValues, TOutput> {
  * - an invalid field gives a message, and the first one gets the focus;
  * - a failed save keeps the page and the typed values;
  * - one click gives one save, until the next page is shown;
- * - with unsaved changes, leaving the page asks first (UnsavedChangesGuard).
+ * - with unsaved changes, leaving the page asks first (UnsavedChangesGuard),
+ *   except when the form keeps them in Unfinished (draft);
+ * - a successful save, and nothing else, deletes the copy in Unfinished.
  *
  * The <form> needs noValidate (or the browser blocks the submit by itself) and
  * ref={formRef}; each input needs aria-invalid (FormControl sets it).
@@ -50,6 +55,7 @@ export function useSafeForm<TInput extends FieldValues, TOutput>({
   initialValues,
   otherChanges = false,
   onDiscard,
+  draft,
 }: SafeFormOptions<TInput, TOutput>) {
   const t = useTranslations("common.saveStatus")
   const formRef = useRef<HTMLFormElement>(null)
@@ -62,7 +68,7 @@ export function useSafeForm<TInput extends FieldValues, TOutput>({
   const release = useUnsavedChanges(isDirty || otherChanges, () => {
     onDiscard?.()
     form.reset(initialValues())
-  })
+  }, !draft?.autosaving)
 
   // The errors are on screen when submitCount changes.
   useEffect(() => {
@@ -97,6 +103,7 @@ export function useSafeForm<TInput extends FieldValues, TOutput>({
       const saved = await onSave(values)
       if (saved) {
         release()
+        void draft?.clear()
         form.reset(saved.resetTo)
         if (saved.navigate) {
           leaving.current = true
