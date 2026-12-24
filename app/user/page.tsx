@@ -13,6 +13,7 @@ import TodayRevenueStat from "@/components/dashboard/stats/todayRevenueStat";
 import MonthlyRevenueStat from "@/components/dashboard/stats/monthlyRevenueStat";
 import TodayPatientsStat from "@/components/dashboard/stats/todayPatientsStat";
 import LabAttentionStat from "@/components/dashboard/stats/labAttentionStat";
+import { DraftsStat } from "@/components/drafts/drafts-stat";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Receipt } from "lucide-react";
@@ -48,6 +49,7 @@ export default async function Page() {
       <div className="mt-4">
         <LabAttentionStat />
       </div>
+      <DraftsStat />
       <div className="mt-4">
         <DailyRevenueContainer />
       </div>

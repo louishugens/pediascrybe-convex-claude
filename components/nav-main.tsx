@@ -27,12 +27,15 @@ export interface NavItem {
   url: string
   icon?: LucideIcon
   feature?: string // If set, requires this feature to navigate
+  /** Live count at the end of the row */
+  badge?: React.ComponentType
 }
 
 type SidebarItemKey =
   | "dashboard"
   | "patients"
   | "labsInbox"
+  | "unfinished"
   | "addPatient"
   | "profile"
   | "editProfile"
@@ -98,6 +101,7 @@ export function NavMain({
                 <Link href={item.url as any}>
                   {item.icon && <item.icon />}
                   <span>{title}</span>
+                  {item.badge && <item.badge />}
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

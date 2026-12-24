@@ -1,6 +1,5 @@
 "use client"
 
-import { useRouter } from "next/navigation"
 import {
   BadgeCheck,
   ChevronsUpDown,
@@ -30,21 +29,19 @@ import {
 } from "@/components/ui/sidebar"
 import { confirmNavigation } from "@/lib/unsaved-changes"
 import { authClient } from "@/lib/auth-client"
+import { useSignOut } from "@/hooks/use-sign-out"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
 
 export function NavUser() {
   const { isMobile } = useSidebar()
   const t = useTranslations("shell.userMenu")
-  const router = useRouter()
+  const { signOut, dialog } = useSignOut()
   const { data: session } = authClient.useSession()
   const user = session?.user
 
   const handleLogout = () => {
-    confirmNavigation(async () => {
-      await authClient.signOut()
-      router.push("/")
-    })
+    confirmNavigation(() => void signOut())
   }
 
   const getInitials = (name: string) => {
@@ -124,6 +121,7 @@ export function NavUser() {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        {dialog}
       </SidebarMenuItem>
     </SidebarMenu>
   )

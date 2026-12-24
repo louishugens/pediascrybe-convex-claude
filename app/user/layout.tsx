@@ -20,6 +20,7 @@ import { NetworkStatusBanner } from "@/components/offline/NetworkStatusBanner"
 import { OfflineCacheInitializer } from "@/components/offline/OfflineCacheInitializer"
 import { InstallPrompt } from "@/components/pwa/InstallPrompt"
 import { OfflineContentGuard } from "@/components/offline/OfflineContentGuard"
+import { DraftsSync } from "@/components/drafts/drafts-sync"
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard"
 import { OfflineRouteProvider } from "@/lib/offline/context/OfflineRouteContext"
 
@@ -40,6 +41,7 @@ const Layout = ({ children }: LayoutProps) => {
         <DoctorRoleGuard>
         <SyncStatusProvider>
           <OfflineCacheInitializer />
+          <DraftsSync />
         <SubscriptionGuardProvider>
           <SidebarProvider>
             <AppSidebar />

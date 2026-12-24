@@ -1,0 +1,89 @@
+{
+  "formTypes": {
+    "consultation_new": "Nouvelle consultation",
+    "consultation_edit": "Modification de consultation",
+    "prescription": "Ordonnance",
+    "lab_order": "Demande d’examens",
+    "report_new": "Nouveau rapport",
+    "report_edit": "Modification de rapport",
+    "recommendation": "Recommandations",
+    "patient_new": "Nouveau patient",
+    "receipt_new": "Nouveau reçu",
+    "receipt_edit": "Modification de reçu"
+  },
+  "indicator": {
+    "saved": "Enregistré dans Inachevé à {time}",
+    "savedDevice": "Enregistré sur cet appareil à {time}, dans Inachevé"
+  },
+  "restore": {
+    "title": "Inachevé depuis {date}",
+    "body": "Ce formulaire a été quitté avant d’être enregistré.",
+    "restore": "Restaurer",
+    "startFresh": "Repartir de zéro"
+  },
+  "conflict": {
+    "title": "Ce dossier a changé depuis votre départ",
+    "description": "Ces champs ont été enregistrés depuis que vous avez commencé. Comparez-les avant d’appliquer votre version inachevée.",
+    "savedVersion": "Version enregistrée (actuelle)",
+    "yourDraft": "Votre version inachevée",
+    "empty": "(vide)",
+    "apply": "Appliquer ma version",
+    "keepSaved": "Conserver la version enregistrée"
+  },
+  "fields": {
+    "reportType": "Type de rapport",
+    "content": "Contenu",
+    "recommendation": "Recommandations",
+    "services": "Services",
+    "currency": "Devise",
+    "date": "Date",
+    "exams": "Examens",
+    "prescriptions": "Médicaments",
+    "other": "Autre champ"
+  },
+  "discard": {
+    "title": "Supprimer ce travail inachevé ?",
+    "body": "Le formulaire « {form} » non enregistré pour {patientName} sera supprimé sur tous vos appareils. Cette action est irréversible.",
+    "bodyNoPatient": "Le formulaire « {form} » non enregistré sera supprimé sur tous vos appareils. Cette action est irréversible.",
+    "confirm": "Supprimer",
+    "cancel": "Annuler",
+    "done": "Supprimé"
+  },
+  "page": {
+    "title": "Travail inachevé",
+    "subtitle": "Les formulaires commencés et non enregistrés. Vous seul pouvez les voir. Chacun est supprimé 30 jours après sa dernière modification.",
+    "privacy": "Conservés chiffrés sur cet appareil et sur le serveur, pour vous seul. Jamais montrés aux parents, jamais envoyés à ScrybeGPT.",
+    "lastEdit": "Dernière modification {time}",
+    "expires": "Supprimé le {date}",
+    "deviceOnly": "Sur cet appareil uniquement",
+    "resume": "Reprendre",
+    "discard": "Supprimer",
+    "unknownPatient": "Patient",
+    "newPatient": "Nouveau patient, pas encore enregistré",
+    "emptyTitle": "Rien d’inachevé",
+    "emptyBody": "Une consultation, une ordonnance, une demande d’examens, un rapport, un reçu ou un nouveau patient quitté avant l’enregistrement apparaît ici."
+  },
+  "banner": {
+    "title": "Inachevé : {form} · {date}",
+    "more": "{count, plural, one {et # autre} other {et # autres}}",
+    "resume": "Reprendre",
+    "discard": "Supprimer"
+  },
+  "stat": {
+    "title": "Travail inachevé",
+    "label": "{count, plural, one {formulaire à terminer} other {formulaires à terminer}}",
+    "open": "Ouvrir la liste"
+  },
+  "errors": {
+    "DRAFT_NOT_AUTHOR": "Seul le médecin qui l’a rédigé peut l’ouvrir.",
+    "DRAFT_PATIENT_NOT_OWNED": "Ce patient ne fait pas partie de votre cabinet.",
+    "DRAFT_PATIENT_REQUIRED": "Ce formulaire nécessite un patient.",
+    "generic": "Une erreur est survenue. Veuillez réessayer."
+  },
+  "signOut": {
+    "title": "Se déconnecter avec un travail inachevé sur cet appareil ?",
+    "body": "{count, plural, one {# formulaire inachevé n’existe que sur cet appareil et sera supprimé à la déconnexion.} other {# formulaires inachevés n’existent que sur cet appareil et seront supprimés à la déconnexion.}} Reconnectez-vous d’abord à Internet pour garder une copie sur le serveur.",
+    "cancel": "Annuler",
+    "confirm": "Se déconnecter quand même"
+  }
+}

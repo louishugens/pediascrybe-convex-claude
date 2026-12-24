@@ -13,12 +13,14 @@ import {
   MessageCircle,
   Sparkles,
   FlaskConical,
+  FilePen,
 } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { NavMain, type NavItem } from "@/components/nav-main"
 import { NavUser } from "@/components/nav-user"
+import { DraftsBadge } from "@/components/drafts/drafts-badge"
 import {
   Sidebar,
   SidebarContent,
@@ -48,6 +50,13 @@ const baseNavItems: NavItem[] = [
     actionName: "Labs inbox",
     url: "/user/labs",
     icon: FlaskConical,
+  },
+  {
+    titleKey: "unfinished",
+    actionName: "Unfinished",
+    url: "/user/drafts",
+    icon: FilePen,
+    badge: DraftsBadge,
   },
   {
     titleKey: "addPatient",

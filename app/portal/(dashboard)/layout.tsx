@@ -10,6 +10,7 @@ import { LocaleSwitcher } from "@/components/locale/locale-switcher"
 import { ClientAuthBoundary } from "@/lib/auth-client"
 import { PortalBreadcrumbNav } from "@/components/portal/portal-breadcrumb-nav"
 import { PortalRoleGuard } from "@/components/portal/portal-role-guard"
+import { DraftDeviceClaim } from "@/components/drafts/drafts-sync"
 import AppShellSkeleton, { GenericPageSkeleton } from "@/components/skeletons/app-shell-skeleton"
 
 interface LayoutProps {
@@ -23,6 +24,8 @@ const PortalLayout = ({ children }: LayoutProps) => {
   return (
     <Suspense fallback={<AppShellSkeleton rows={4} />}>
       <ClientAuthBoundary>
+        {/* A parent on the doctor's computer: wipe the unfinished work left there */}
+        <DraftDeviceClaim />
         <PortalRoleGuard>
           <SidebarProvider>
             <PortalSidebar />

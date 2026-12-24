@@ -16,6 +16,7 @@ import profile from "./profile.json";
 import settings from "./settings.json";
 import scrybegpt from "./scrybegpt.json";
 import telehealth from "./telehealth.json";
+import drafts from "./drafts.json";
 import portal from "./portal.json";
 import offline from "./offline.json";
 import auth from "./auth.json";
@@ -39,6 +40,7 @@ const messages = {
   settings,
   scrybegpt,
   telehealth,
+  drafts,
   portal,
   offline,
   auth,

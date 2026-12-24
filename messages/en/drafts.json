@@ -1,0 +1,89 @@
+{
+  "formTypes": {
+    "consultation_new": "New consultation",
+    "consultation_edit": "Consultation changes",
+    "prescription": "Prescription",
+    "lab_order": "Lab orders",
+    "report_new": "New report",
+    "report_edit": "Report changes",
+    "recommendation": "Recommendations",
+    "patient_new": "New patient",
+    "receipt_new": "New receipt",
+    "receipt_edit": "Receipt changes"
+  },
+  "indicator": {
+    "saved": "Saved in Unfinished at {time}",
+    "savedDevice": "Saved on this device at {time}, in Unfinished"
+  },
+  "restore": {
+    "title": "Unfinished from {date}",
+    "body": "This form was left before it was saved.",
+    "restore": "Restore",
+    "startFresh": "Start fresh"
+  },
+  "conflict": {
+    "title": "This record changed after you left it",
+    "description": "These fields were saved since you started. Compare them before applying your unfinished version.",
+    "savedVersion": "Saved version (now)",
+    "yourDraft": "Your unfinished version",
+    "empty": "(empty)",
+    "apply": "Apply my version",
+    "keepSaved": "Keep the saved version"
+  },
+  "fields": {
+    "reportType": "Report type",
+    "content": "Content",
+    "recommendation": "Recommendations",
+    "services": "Services",
+    "currency": "Currency",
+    "date": "Date",
+    "exams": "Exams",
+    "prescriptions": "Medicines",
+    "other": "Other field"
+  },
+  "discard": {
+    "title": "Discard this unfinished work?",
+    "body": "The unsaved {form} for {patientName} will be deleted on every device. This cannot be undone.",
+    "bodyNoPatient": "The unsaved {form} will be deleted on every device. This cannot be undone.",
+    "confirm": "Discard",
+    "cancel": "Cancel",
+    "done": "Discarded"
+  },
+  "page": {
+    "title": "Unfinished work",
+    "subtitle": "Forms you started and did not save. Only you can see them. Each one is deleted 30 days after its last edit.",
+    "privacy": "Kept encrypted on this device and on the server for you alone. Never shown to parents, never sent to ScrybeGPT.",
+    "lastEdit": "Last edit {time}",
+    "expires": "Deleted on {date}",
+    "deviceOnly": "On this device only",
+    "resume": "Resume",
+    "discard": "Discard",
+    "unknownPatient": "Patient",
+    "newPatient": "New patient, not saved yet",
+    "emptyTitle": "Nothing unfinished",
+    "emptyBody": "When you leave a consultation, prescription, lab order, report, receipt or new patient before saving it, it appears here."
+  },
+  "banner": {
+    "title": "Unfinished: {form} · {date}",
+    "more": "{count, plural, one {and # more} other {and # more}}",
+    "resume": "Resume",
+    "discard": "Discard"
+  },
+  "stat": {
+    "title": "Unfinished work",
+    "label": "{count, plural, one {form to finish} other {forms to finish}}",
+    "open": "Open the list"
+  },
+  "errors": {
+    "DRAFT_NOT_AUTHOR": "Only the doctor who wrote it can open it.",
+    "DRAFT_PATIENT_NOT_OWNED": "This patient is not in your practice.",
+    "DRAFT_PATIENT_REQUIRED": "This form needs a patient.",
+    "generic": "Something went wrong. Try again."
+  },
+  "signOut": {
+    "title": "Log out with unfinished work on this device?",
+    "body": "{count, plural, one {# unfinished form exists only on this device and will be deleted when you log out.} other {# unfinished forms exist only on this device and will be deleted when you log out.}} Reconnect first to keep a copy on the server.",
+    "cancel": "Cancel",
+    "confirm": "Log out anyway"
+  }
+}
