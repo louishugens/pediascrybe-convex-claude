@@ -57,6 +57,8 @@ The question comes back when the text is not kept:
 - the restore banner waits for an answer;
 - neither the device nor the server could store the text.
 
+Limit: a tab closed less than about 1 second after the last key can lose the last words.
+
 Next.js keeps recent pages alive with their typed text. So the form looks for its unfinished copy each time it is shown. Text that was discarded or saved elsewhere in the meantime does not come back.
 
 ## The device copy
