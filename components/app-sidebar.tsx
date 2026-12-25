@@ -14,10 +14,13 @@ import {
   Sparkles,
   FlaskConical,
   FilePen,
+  ShieldCheck,
 } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
+import { useQuery } from "convex/react"
+import { api } from "@/convex/_generated/api"
 import { NavMain, type NavItem } from "@/components/nav-main"
 import { NavUser } from "@/components/nav-user"
 import { DraftsBadge } from "@/components/drafts/drafts-badge"
@@ -79,6 +82,14 @@ const baseNavItems: NavItem[] = [
   },
 ]
 
+// Shown to the admin role only. The admin area has its own sidebar.
+const adminNavItem: NavItem = {
+  titleKey: "admin",
+  actionName: "Admin",
+  url: "/admin",
+  icon: ShieldCheck,
+}
+
 const scrybegptNavItems: NavItem[] = [
   {
     titleKey: "chat",
@@ -114,6 +125,8 @@ const telehealthNavItems: NavItem[] = [
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const t = useTranslations("shell")
+  const appUser = useQuery(api.appUsers.getCurrentAppUser)
+  const navItems = appUser?.role === "admin" ? [...baseNavItems, adminNavItem] : baseNavItems
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
@@ -144,7 +157,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={baseNavItems} label={t("sidebar.groups.navigation")} />
+        <NavMain items={navItems} label={t("sidebar.groups.navigation")} />
         <NavMain items={scrybegptNavItems} label={t("sidebar.groups.scrybegpt")} />
         <NavMain items={telehealthNavItems} label={t("sidebar.groups.telehealth")} />
       </SidebarContent>

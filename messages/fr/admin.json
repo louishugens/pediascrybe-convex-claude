@@ -1,0 +1,259 @@
+{
+  "brand": "Administration",
+  "nav": {
+    "platform": "Plateforme",
+    "directory": "Répertoire",
+    "dashboard": "Tableau de bord",
+    "audit": "Journal d’audit",
+    "accounts": "Comptes",
+    "patients": "Patients",
+    "parents": "Parents",
+    "appointments": "Consultations",
+    "back": "Retour au cabinet"
+  },
+  "common": {
+    "loadMore": "Afficher plus",
+    "none": "Aucun",
+    "unknown": "Inconnu"
+  },
+  "dashboard": {
+    "title": "Tableau de bord",
+    "countedAt": "Chiffres du {date}. Ils sont mis à jour une fois par jour.",
+    "counting": "Comptage en cours...",
+    "refresh": "Mettre à jour les chiffres",
+    "refreshError": "Impossible de mettre à jour les chiffres. Veuillez réessayer.",
+    "emptyTitle": "Aucun chiffre pour le moment",
+    "emptyBody": "Le premier comptage a lieu cette nuit. Vous pouvez aussi le lancer maintenant.",
+    "cards": {
+      "doctors": "Médecins",
+      "doctorsDetail": "{count, plural, one {dont # administrateur} other {dont # administrateurs}}",
+      "patients": "Patients",
+      "patientsDetail": "{count, plural, one {# avec le portail Parents} other {# avec le portail Parents}}",
+      "visits": "Consultations",
+      "visitsDetail": "{count, plural, one {# au cours des 30 derniers jours} other {# au cours des 30 derniers jours}}",
+      "parents": "Comptes de parents",
+      "parentsDetail": "{count, plural, one {# lien avec un enfant} other {# liens avec un enfant}}",
+      "files": "Fichiers",
+      "filesDetail": "{count, plural, one {# importé par un parent} other {# importés par des parents}}",
+      "videoVisits": "Téléconsultations",
+      "videoVisitsDetail": "{count, plural, one {# annulée} other {# annulées}}"
+    },
+    "trend": {
+      "title": "Activité des 6 derniers mois",
+      "description": "Consultations et nouveaux patients par mois.",
+      "visits": "Consultations",
+      "newPatients": "Nouveaux patients"
+    },
+    "activity": {
+      "title": "Activité récente",
+      "empty": "Rien d’enregistré pour le moment.",
+      "seeAll": "Ouvrir le journal d’audit"
+    }
+  },
+  "audit": {
+    "title": "Journal d’audit",
+    "subtitle": "Qui a modifié quoi, et quand. Aucun nom de patient ni contenu médical n’est enregistré ici. Les entrées sont supprimées après un an.",
+    "filters": {
+      "action": "Action",
+      "allActions": "Toutes les actions",
+      "entity": "Type d’élément",
+      "allEntities": "Tous les types d’élément",
+      "clear": "Effacer les filtres"
+    },
+    "columns": {
+      "date": "Date",
+      "actor": "Compte",
+      "action": "Action",
+      "entity": "Élément",
+      "details": "Détails"
+    },
+    "empty": "Aucune entrée pour le moment.",
+    "emptyFiltered": "Aucune entrée ne correspond à ces filtres.",
+    "view": "Voir l’entrée",
+    "detail": {
+      "title": "Entrée du journal",
+      "code": "Code de l’action",
+      "actorId": "Identifiant du compte",
+      "entityId": "Identifiant de l’élément",
+      "details": "Détails",
+      "noDetails": "Aucun autre détail."
+    },
+    "roles": {
+      "doctor": "Médecin",
+      "admin": "Administrateur",
+      "patient": "Parent",
+      "system": "Système"
+    },
+    "actions": {
+      "patient": {
+        "create": "Patient ajouté",
+        "update": "Patient modifié",
+        "delete": "Patient supprimé"
+      },
+      "appointment": {
+        "create": "Consultation ajoutée",
+        "update": "Consultation modifiée",
+        "delete": "Consultation supprimée"
+      },
+      "prescription": {
+        "create": "Ordonnance ajoutée",
+        "update": "Ordonnances d’une consultation modifiées",
+        "discontinue": "Ordonnance arrêtée",
+        "renew": "Ordonnance renouvelée",
+        "delete": "Ordonnance supprimée"
+      },
+      "labOrder": {
+        "create": "Examen demandé",
+        "update": "Demande d’examen modifiée",
+        "cancel": "Demande d’examen annulée",
+        "delete": "Demande d’examen supprimée"
+      },
+      "labResult": {
+        "create": "Résultat d’examen ajouté",
+        "update": "Résultat d’examen modifié",
+        "delete": "Résultat d’examen supprimé"
+      },
+      "vaccine": {
+        "create": "Vaccination ajoutée",
+        "update": "Vaccination modifiée",
+        "delete": "Vaccination supprimée"
+      },
+      "report": {
+        "create": "Rapport ajouté",
+        "update": "Rapport modifié",
+        "delete": "Rapport supprimé"
+      },
+      "receipt": {
+        "create": "Reçu ajouté",
+        "update": "Reçu modifié",
+        "delete": "Reçu supprimé"
+      },
+      "file": {
+        "create": "Fichier importé",
+        "delete": "Fichier supprimé"
+      },
+      "invitation": {
+        "create": "Parent invité",
+        "accept": "Invitation acceptée",
+        "revoke": "Invitation révoquée"
+      },
+      "portal": {
+        "file_upload": "Fichier importé par un parent"
+      },
+      "telehealth": {
+        "book": "Téléconsultation demandée",
+        "confirm": "Téléconsultation confirmée",
+        "cancel": "Téléconsultation annulée",
+        "join": "Téléconsultation rejointe"
+      },
+      "subscription": {
+        "change": "Abonnement modifié"
+      },
+      "doctor": {
+        "update": "Profil ou paramètres modifiés"
+      },
+      "auth": {
+        "sign_in_failed": "Connexion refusée"
+      },
+      "admin": {
+        "role_change": "Rôle du compte modifié"
+      },
+      "draft": {
+        "resume": "Travail inachevé repris",
+        "discard": "Travail inachevé supprimé"
+      }
+    },
+    "entities": {
+      "patients": "Patient",
+      "appointments": "Consultation",
+      "prescriptions": "Ordonnance",
+      "labOrders": "Demande d’examen",
+      "labResults": "Résultat d’examen",
+      "vaccinationRecords": "Vaccination",
+      "reports": "Rapport",
+      "receipts": "Reçu",
+      "files": "Fichier de consultation",
+      "patientFiles": "Fichier de parent",
+      "patientInvitations": "Invitation au portail",
+      "telehealthAppointments": "Téléconsultation",
+      "telehealthAvailability": "Horaires de téléconsultation",
+      "telehealthExceptions": "Date bloquée",
+      "doctors": "Profil du médecin",
+      "services": "Service",
+      "vaccins": "Liste des vaccins",
+      "whatsappLinks": "Liaison WhatsApp",
+      "drafts": "Travail inachevé",
+      "appUsers": "Compte",
+      "auth": "Connexion"
+    }
+  },
+  "accounts": {
+    "title": "Comptes",
+    "subtitle": "Tous les comptes qui peuvent se connecter.",
+    "account": "Compte",
+    "role": "Rôle",
+    "created": "Créé le",
+    "lastSignIn": "Dernière connexion",
+    "signedOut": "Aucune session ouverte",
+    "noProfile": "Sans profil de médecin",
+    "empty": "Aucun compte."
+  },
+  "patients": {
+    "title": "Patients",
+    "subtitle": "Du plus récent au plus ancien. Les dossiers médicaux restent dans l’espace du cabinet.",
+    "name": "Nom",
+    "birthdate": "Date de naissance",
+    "sex": "Sexe",
+    "male": "Masculin",
+    "female": "Féminin",
+    "doctor": "Médecin",
+    "portal": "Portail",
+    "portalOn": "Actif",
+    "added": "Ajouté le",
+    "empty": "Aucun patient."
+  },
+  "appointments": {
+    "title": "Consultations",
+    "subtitle": "De la plus récente à la plus ancienne. Le motif n’est pas affiché.",
+    "date": "Date",
+    "patient": "Patient",
+    "doctor": "Médecin",
+    "payment": "Paiement",
+    "status": {
+      "paid": "Payé",
+      "pending": "En attente",
+      "offline": "Hors ligne"
+    },
+    "empty": "Aucune consultation."
+  },
+  "parents": {
+    "title": "Parents",
+    "subtitle": "Une ligne par enfant : un parent de deux enfants apparaît deux fois.",
+    "parent": "Parent",
+    "child": "Enfant",
+    "relationship": "Lien",
+    "relationships": {
+      "parent": "Parent",
+      "guardian": "Tuteur"
+    },
+    "primary": "Principal",
+    "joined": "Inscrit le",
+    "deleted": "Compte supprimé",
+    "empty": "Aucun compte de parent pour le moment.",
+    "invitations": {
+      "title": "Invitations au portail",
+      "email": "E-mail",
+      "child": "Enfant",
+      "state": "Statut",
+      "sent": "Envoyée le",
+      "expires": "Expire le",
+      "empty": "Aucune invitation.",
+      "status": {
+        "pending": "En attente",
+        "accepted": "Acceptée",
+        "expired": "Expirée",
+        "revoked": "Révoquée"
+      }
+    }
+  }
+}

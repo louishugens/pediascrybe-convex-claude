@@ -22,6 +22,7 @@ import offline from "./offline.json";
 import auth from "./auth.json";
 import marketing from "./marketing.json";
 import print from "./print.json";
+import admin from "./admin.json";
 
 const messages = {
   common,
@@ -45,6 +46,7 @@ const messages = {
   auth,
   marketing,
   print,
+  admin,
 };
 
 export default messages;

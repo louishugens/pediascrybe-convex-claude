@@ -22,6 +22,7 @@ import offline from "./offline.json";
 import auth from "./auth.json";
 import marketing from "./marketing.json";
 import print from "./print.json";
+import admin from "./admin.json";
 
 // French mirrors messages/en key for key (scripts/check-i18n-parity.mjs).
 const messages = {
@@ -46,6 +47,7 @@ const messages = {
   auth,
   marketing,
   print,
+  admin,
 };
 
 export default messages;

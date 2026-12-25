@@ -1,0 +1,259 @@
+{
+  "brand": "Admin",
+  "nav": {
+    "platform": "Platform",
+    "directory": "Directory",
+    "dashboard": "Dashboard",
+    "audit": "Audit log",
+    "accounts": "Accounts",
+    "patients": "Patients",
+    "parents": "Parents",
+    "appointments": "Visits",
+    "back": "Back to the practice"
+  },
+  "common": {
+    "loadMore": "Load more",
+    "none": "None",
+    "unknown": "Unknown"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "countedAt": "Counted on {date}. The figures are updated once a day.",
+    "counting": "Counting in progress...",
+    "refresh": "Update the figures",
+    "refreshError": "The figures could not be updated. Try again.",
+    "emptyTitle": "No figures yet",
+    "emptyBody": "The first count runs tonight. You can also start it now.",
+    "cards": {
+      "doctors": "Doctors",
+      "doctorsDetail": "{count, plural, one {including # admin} other {including # admins}}",
+      "patients": "Patients",
+      "patientsDetail": "{count, plural, one {# with the parent portal} other {# with the parent portal}}",
+      "visits": "Visits",
+      "visitsDetail": "{count, plural, one {# in the last 30 days} other {# in the last 30 days}}",
+      "parents": "Parent accounts",
+      "parentsDetail": "{count, plural, one {# link to a child} other {# links to a child}}",
+      "files": "Files",
+      "filesDetail": "{count, plural, one {# uploaded by a parent} other {# uploaded by parents}}",
+      "videoVisits": "Video visits",
+      "videoVisitsDetail": "{count, plural, one {# cancelled} other {# cancelled}}"
+    },
+    "trend": {
+      "title": "Activity over the last 6 months",
+      "description": "Visits and new patients per month.",
+      "visits": "Visits",
+      "newPatients": "New patients"
+    },
+    "activity": {
+      "title": "Recent activity",
+      "empty": "Nothing recorded yet.",
+      "seeAll": "Open the audit log"
+    }
+  },
+  "audit": {
+    "title": "Audit log",
+    "subtitle": "Who changed what, and when. No patient name and no medical content is recorded here. Entries are deleted after one year.",
+    "filters": {
+      "action": "Action",
+      "allActions": "All actions",
+      "entity": "Record type",
+      "allEntities": "All record types",
+      "clear": "Clear filters"
+    },
+    "columns": {
+      "date": "Date",
+      "actor": "Account",
+      "action": "Action",
+      "entity": "Record",
+      "details": "Details"
+    },
+    "empty": "No entry yet.",
+    "emptyFiltered": "No entry matches these filters.",
+    "view": "See the entry",
+    "detail": {
+      "title": "Audit entry",
+      "code": "Action code",
+      "actorId": "Account ID",
+      "entityId": "Record ID",
+      "details": "Details",
+      "noDetails": "No other detail."
+    },
+    "roles": {
+      "doctor": "Doctor",
+      "admin": "Admin",
+      "patient": "Parent",
+      "system": "System"
+    },
+    "actions": {
+      "patient": {
+        "create": "Patient added",
+        "update": "Patient updated",
+        "delete": "Patient deleted"
+      },
+      "appointment": {
+        "create": "Visit added",
+        "update": "Visit updated",
+        "delete": "Visit deleted"
+      },
+      "prescription": {
+        "create": "Prescription added",
+        "update": "Prescriptions of a visit changed",
+        "discontinue": "Prescription stopped",
+        "renew": "Prescription renewed",
+        "delete": "Prescription deleted"
+      },
+      "labOrder": {
+        "create": "Exam ordered",
+        "update": "Exam order updated",
+        "cancel": "Exam order cancelled",
+        "delete": "Exam order deleted"
+      },
+      "labResult": {
+        "create": "Exam result added",
+        "update": "Exam result updated",
+        "delete": "Exam result deleted"
+      },
+      "vaccine": {
+        "create": "Vaccination added",
+        "update": "Vaccination updated",
+        "delete": "Vaccination deleted"
+      },
+      "report": {
+        "create": "Report added",
+        "update": "Report updated",
+        "delete": "Report deleted"
+      },
+      "receipt": {
+        "create": "Receipt added",
+        "update": "Receipt updated",
+        "delete": "Receipt deleted"
+      },
+      "file": {
+        "create": "File uploaded",
+        "delete": "File deleted"
+      },
+      "invitation": {
+        "create": "Parent invited",
+        "accept": "Invitation accepted",
+        "revoke": "Invitation revoked"
+      },
+      "portal": {
+        "file_upload": "File uploaded by a parent"
+      },
+      "telehealth": {
+        "book": "Video visit requested",
+        "confirm": "Video visit confirmed",
+        "cancel": "Video visit cancelled",
+        "join": "Video visit joined"
+      },
+      "subscription": {
+        "change": "Subscription changed"
+      },
+      "doctor": {
+        "update": "Profile or settings changed"
+      },
+      "auth": {
+        "sign_in_failed": "Sign-in refused"
+      },
+      "admin": {
+        "role_change": "Account role changed"
+      },
+      "draft": {
+        "resume": "Unfinished work resumed",
+        "discard": "Unfinished work deleted"
+      }
+    },
+    "entities": {
+      "patients": "Patient",
+      "appointments": "Visit",
+      "prescriptions": "Prescription",
+      "labOrders": "Exam order",
+      "labResults": "Exam result",
+      "vaccinationRecords": "Vaccination",
+      "reports": "Report",
+      "receipts": "Receipt",
+      "files": "Visit file",
+      "patientFiles": "Parent file",
+      "patientInvitations": "Portal invitation",
+      "telehealthAppointments": "Video visit",
+      "telehealthAvailability": "Video visit hours",
+      "telehealthExceptions": "Blocked date",
+      "doctors": "Doctor profile",
+      "services": "Service",
+      "vaccins": "Vaccine list",
+      "whatsappLinks": "WhatsApp link",
+      "drafts": "Unfinished work",
+      "appUsers": "Account",
+      "auth": "Sign-in"
+    }
+  },
+  "accounts": {
+    "title": "Accounts",
+    "subtitle": "Every account that can sign in.",
+    "account": "Account",
+    "role": "Role",
+    "created": "Created",
+    "lastSignIn": "Last sign-in",
+    "signedOut": "No open session",
+    "noProfile": "No doctor profile",
+    "empty": "No account."
+  },
+  "patients": {
+    "title": "Patients",
+    "subtitle": "Newest first. Medical records stay in the practice area.",
+    "name": "Name",
+    "birthdate": "Birth date",
+    "sex": "Sex",
+    "male": "Male",
+    "female": "Female",
+    "doctor": "Doctor",
+    "portal": "Portal",
+    "portalOn": "Active",
+    "added": "Added",
+    "empty": "No patient."
+  },
+  "appointments": {
+    "title": "Visits",
+    "subtitle": "Newest first. The reason for the visit is not shown.",
+    "date": "Date",
+    "patient": "Patient",
+    "doctor": "Doctor",
+    "payment": "Payment",
+    "status": {
+      "paid": "Paid",
+      "pending": "Pending",
+      "offline": "Offline"
+    },
+    "empty": "No visit."
+  },
+  "parents": {
+    "title": "Parents",
+    "subtitle": "One line per child: a parent with two children appears twice.",
+    "parent": "Parent",
+    "child": "Child",
+    "relationship": "Relationship",
+    "relationships": {
+      "parent": "Parent",
+      "guardian": "Guardian"
+    },
+    "primary": "Primary",
+    "joined": "Joined",
+    "deleted": "Account deleted",
+    "empty": "No parent account yet.",
+    "invitations": {
+      "title": "Portal invitations",
+      "email": "Email",
+      "child": "Child",
+      "state": "Status",
+      "sent": "Sent",
+      "expires": "Expires",
+      "empty": "No invitation.",
+      "status": {
+        "pending": "Pending",
+        "accepted": "Accepted",
+        "expired": "Expired",
+        "revoked": "Revoked"
+      }
+    }
+  }
+}

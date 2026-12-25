@@ -39,6 +39,7 @@ type SidebarItemKey =
   | "addPatient"
   | "profile"
   | "editProfile"
+  | "admin"
   | "chat"
   | "whatsapp"
   | "availability"

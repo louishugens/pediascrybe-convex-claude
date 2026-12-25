@@ -1,6 +1,7 @@
 User-Agent: *
 Allow: /
 Disallow: /user/*
+Disallow: /admin/*
 Disallow: /signin/
 Disallow: /signup/
 
