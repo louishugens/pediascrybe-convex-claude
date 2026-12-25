@@ -2,7 +2,7 @@
  * Supabase (Prisma + GoTrue) -> Convex data migration runner.
  *
  * Reads from KIT_DATABASE_URL (read-only) and calls the token-guarded
- * `api.migration.*` public mutations on the chosen Convex deployment.
+ * `internal.migration.*` mutations on the chosen Convex deployment.
  *
  * Usage:
  *   node scripts/migrate-from-supabase.mjs --target dev --doctor-email you@x.com   # test subset
@@ -16,7 +16,7 @@
 import dotenv from "dotenv";
 import pg from "pg";
 import { ConvexHttpClient } from "convex/browser";
-import { api } from "../convex/_generated/api.js";
+import { internal } from "../convex/_generated/api.js";
 dotenv.config({ path: ".env.local" });
 
 // ---- args ----
@@ -34,6 +34,8 @@ const convexUrl = `https://${deployKey.split("|")[0].split(":")[1]}.convex.cloud
 
 const pgc = new pg.Client({ connectionString: process.env.KIT_DATABASE_URL, ssl: { rejectUnauthorized: false } });
 const convex = new ConvexHttpClient(convexUrl);
+// The import functions are internal: they need the deploy key.
+convex.setAdminAuth(deployKey);
 const q = (t, p) => pgc.query(t, p).then((r) => r.rows);
 
 // chunk an array
@@ -85,7 +87,7 @@ async function main() {
     availability: okAvail(d.availability) ? d.availability : undefined,
     isActive: d.isActive, isCompleted: d.isCompleted, isDoctor: d.isDoctor, isMedPro: d.isMedPro,
     createdAt: num(d.created), updatedAt: num(d.updated),
-  })), (rows) => convex.mutation(api.migration.importDoctors, { token: TOKEN, rows }), 1);
+  })), (rows) => convex.mutation(internal.migration.importDoctors, { token: TOKEN, rows }), 1);
 
   // 2) SERVICES
   const services = await q(`
@@ -96,20 +98,20 @@ async function main() {
   await runBatches("services", services.filter((s) => s.doctorId).map((s) => ({
     legacyId: s.id, legacyDoctorId: s.doctorId, name: s.name, price: num(s.price), currency: s.currency,
     type: s.type, createdAt: num(s.created), updatedAt: num(s.updated),
-  })), (rows) => convex.mutation(api.migration.importServices, { token: TOKEN, rows }), 200);
+  })), (rows) => convex.mutation(internal.migration.importServices, { token: TOKEN, rows }), 200);
 
   // 3) VACCINS + DOSES
   const vaccins = await q(`select id, "doctorId", name from "Vaccin" ${wDoctor()}`);
   await runBatches("vaccins", vaccins.filter((x) => x.doctorId).map((x) => ({
     legacyId: x.id, legacyDoctorId: x.doctorId, name: x.name,
-  })), (rows) => convex.mutation(api.migration.importVaccins, { token: TOKEN, rows }), 200);
+  })), (rows) => convex.mutation(internal.migration.importVaccins, { token: TOKEN, rows }), 200);
 
   const vaccinFilter = DID ? `where "vaccinId" in (select id from "Vaccin" where "doctorId"='${DID}')` : "";
   const doses = await q(`select id, "vaccinId", "doseType", "doseCount", "maxAge" from "Dose" ${vaccinFilter}`);
   await runBatches("doses", doses.filter((x) => x.vaccinId).map((x) => ({
     legacyId: x.id, legacyVaccinId: x.vaccinId, doseType: x.doseType,
     doseCount: num(x.doseCount), maxAge: num(x.maxAge),
-  })), (rows) => convex.mutation(api.migration.importDoses, { token: TOKEN, rows }), 200);
+  })), (rows) => convex.mutation(internal.migration.importDoses, { token: TOKEN, rows }), 200);
 
   // 4) PATIENTS
   const patients = await q(`
@@ -126,7 +128,7 @@ async function main() {
     religion: p.religion ?? undefined, children: num(p.children), allergies: p.allergies ?? undefined,
     history: p.history ?? undefined, bloodtype: p.bloodtype ?? undefined, electrophoresis: p.electrophoresis ?? undefined,
     isCompleted: p.isCompleted, createdAt: num(p.created), updatedAt: num(p.updated),
-  })), (rows) => convex.mutation(api.migration.importPatients, { token: TOKEN, rows }), 200);
+  })), (rows) => convex.mutation(internal.migration.importPatients, { token: TOKEN, rows }), 200);
 
   // 5) APPOINTMENTS (+ split meds/exams)
   const appts = await q(`
@@ -153,14 +155,14 @@ async function main() {
     systolic: num(a.systolic), diastolic: num(a.diastolic),
     transactionId: a.transactionId ?? undefined, transactionDate: num(a.txnd),
     meds: mapMeds(a.medication), exams: mapExams(a.exams),
-  })), (rows) => convex.mutation(api.migration.importAppointments, { token: TOKEN, rows }), 50);
+  })), (rows) => convex.mutation(internal.migration.importAppointments, { token: TOKEN, rows }), 50);
 
   // 6) FILES (link to appointment)
   const fileFilter = DID ? `where "appointmentId" in (select id from "Appointment" where "doctorId"='${DID}')` : "";
   const files = await q(`select id, "appointmentId", url, name, "fileType" from "File" ${fileFilter}`);
   await runBatches("files", files.map((f) => ({
     legacyId: f.id, legacyAppointmentId: f.appointmentId, url: f.url, name: f.name, fileType: f.fileType,
-  })), (rows) => convex.mutation(api.migration.importFiles, { token: TOKEN, rows }), 200);
+  })), (rows) => convex.mutation(internal.migration.importFiles, { token: TOKEN, rows }), 200);
 
   // 7) VACCINATION RECORDS
   const vrFilter = DID ? wPatientOfDoctor() : "";
@@ -173,7 +175,7 @@ async function main() {
     legacyId: r.id, legacyPatientId: r.patientId, legacyVaccinId: r.vaccinId, legacyDoseId: r.doseId,
     date: num(r.dt), notes: r.notes ?? undefined, manufacturer: r.manufacturer, lotNumber: r.lotNumber,
     expiration: num(r.exp), dosage: r.dosage, route: r.route, site: r.site,
-  })), (rows) => convex.mutation(api.migration.importVaccinationRecords, { token: TOKEN, rows }), 200);
+  })), (rows) => convex.mutation(internal.migration.importVaccinationRecords, { token: TOKEN, rows }), 200);
 
   // 8) REPORTS
   const reports = await q(`
@@ -181,7 +183,7 @@ async function main() {
     from "Report" ${wPatientOfDoctor()}`);
   await runBatches("reports", reports.filter((r) => r.patientId).map((r) => ({
     legacyId: r.id, legacyPatientId: r.patientId, reportType: r.reportType, content: r.content, createdAt: num(r.created),
-  })), (rows) => convex.mutation(api.migration.importReports, { token: TOKEN, rows }), 200);
+  })), (rows) => convex.mutation(internal.migration.importReports, { token: TOKEN, rows }), 200);
 
   // 9) RECEIPTS
   const receipts = await q(`
@@ -195,7 +197,7 @@ async function main() {
   await runBatches("receipts", receipts.filter((r) => r.patientId).map((r) => ({
     legacyId: r.id, legacyPatientId: r.patientId, services: mapRcptServices(r.services),
     cost: num(r.cost), currency: r.currency ?? undefined, date: num(r.dt), createdAt: num(r.created),
-  })), (rows) => convex.mutation(api.migration.importReceipts, { token: TOKEN, rows }), 200);
+  })), (rows) => convex.mutation(internal.migration.importReceipts, { token: TOKEN, rows }), 200);
 
   await pgc.end();
   console.log("\nDone.");

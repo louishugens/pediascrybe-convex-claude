@@ -192,6 +192,13 @@ export function verifyWebhookSignature(
 ): boolean {
   const webhookSecret = process.env.KAPSO_WEBHOOK_SECRET;
 
+  // Without a signature anyone can post a message as the doctor's phone. Set
+  // KAPSO_REQUIRE_SIGNATURE=1 once Kapso is seen to send the header.
+  if (process.env.KAPSO_REQUIRE_SIGNATURE === "1" && (!webhookSecret || !signature)) {
+    console.error("[WhatsApp] Unsigned webhook refused");
+    return false;
+  }
+
   // No secret configured — skip verification (development mode)
   if (!webhookSecret) {
     console.warn("[WhatsApp] No webhook secret configured, skipping verification");

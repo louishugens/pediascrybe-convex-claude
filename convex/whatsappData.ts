@@ -1,4 +1,4 @@
-import { internalQuery, internalMutation } from "./_generated/server";
+import { internalQuery, internalMutation, MutationCtx } from "./_generated/server";
 import { v } from "convex/values";
 import { Id } from "./_generated/dataModel";
 import { getTodayRange, getWeekRange } from "./timezone";
@@ -1069,6 +1069,12 @@ export const getReceiptForPdf = internalQuery({
 
 // ==================== Write Action Execution ====================
 
+/** The patient id in a proposed action comes from the AI model: check it. */
+async function requireDoctorsPatient(ctx: MutationCtx, doctorId: Id<"doctors">, patientId: string) {
+  const patient = await ctx.db.get(patientId as Id<"patients">);
+  if (!patient || patient.doctorId !== doctorId) throw new Error("Patient not found");
+}
+
 /**
  * Execute a confirmed write action.
  * Called after the doctor confirms a pending action.
@@ -1124,6 +1130,7 @@ export const executeWriteAction = internalMutation({
       }
 
       case "createAppointment": {
+        await requireDoctorsPatient(ctx, args.doctorId, data.patientId);
         const apptId = await ctx.db.insert("appointments", {
           doctorId: args.doctorId,
           patientId: data.patientId as Id<"patients">,
@@ -1187,6 +1194,7 @@ export const executeWriteAction = internalMutation({
       }
 
       case "logVaccination": {
+        await requireDoctorsPatient(ctx, args.doctorId, data.patientId);
         // Find the vaccine by name (or create a note)
         const vaccines = await ctx.db
           .query("vaccins")

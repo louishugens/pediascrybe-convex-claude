@@ -19,6 +19,28 @@ async function getAuthenticatedDoctor(ctx: QueryCtx | MutationCtx) {
   return doctor;
 }
 
+/**
+ * Free slots are for the doctor and for the parents of that doctor's patients.
+ * The doctorId comes from the client, so it is checked against the caller.
+ */
+async function requireCanBookWith(ctx: QueryCtx, doctorId: Id<"doctors">) {
+  const identity = await ctx.auth.getUserIdentity();
+  if (!identity) throw new Error("Not authenticated");
+
+  const doctor = await ctx.db.get(doctorId);
+  if (doctor?.authUserId === identity.subject) return;
+
+  const links = await ctx.db
+    .query("patientAccounts")
+    .withIndex("by_authUserId", (q) => q.eq("authUserId", identity.subject))
+    .collect();
+  for (const link of links) {
+    const patient = await ctx.db.get(link.patientId);
+    if (patient?.doctorId === doctorId) return;
+  }
+  throw new Error("Not authorized");
+}
+
 async function verifyTelehealthAccess(_ctx: QueryCtx | MutationCtx, _doctorId: Id<"doctors">) {
   // STANDALONE: billing removed — telehealth available to all; no-op.
 }
@@ -75,13 +97,15 @@ export const getMyExceptions = query({
   },
 });
 
-// Public query: for a given date, returns available time slots
+// For a given date, returns available time slots (booking page)
 export const getAvailableSlots = query({
   args: {
     doctorId: v.id("doctors"),
     date: v.string(), // "2026-03-15"
   },
   handler: async (ctx, args) => {
+    await requireCanBookWith(ctx, args.doctorId);
+
     // Parse the date to get day of week
     const dateObj = new Date(args.date + "T00:00:00");
     const dayOfWeek = dateObj.getUTCDay();
@@ -156,6 +180,8 @@ export const getAvailableDates = query({
     month: v.number(), // 1-12
   },
   handler: async (ctx, args) => {
+    await requireCanBookWith(ctx, args.doctorId);
+
     // Get all active schedules for this doctor
     const schedules = await ctx.db
       .query("telehealthAvailability")

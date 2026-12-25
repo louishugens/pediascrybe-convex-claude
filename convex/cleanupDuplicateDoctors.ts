@@ -4,13 +4,13 @@
  *
  * Run: npx convex run cleanupDuplicateDoctors:run
  */
-import { mutation } from "./_generated/server";
+import { internalMutation } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 
 const EMAIL = "louishugens@gmail.com";
 const KEEP_DOCTOR = "jn721ajrf2nj3vqad0anhf4v6h83g2fa" as Id<"doctors">;
 
-export const run = mutation({
+export const run = internalMutation({
   args: {},
   handler: async (ctx) => {
     const all = await ctx.db

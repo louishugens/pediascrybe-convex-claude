@@ -70,11 +70,14 @@ export const verifyPatientAccessInternal = internalQuery({
 
 // Get cached explanation
 export const getCachedExplanation = internalQuery({
-  args: { contextHash: v.string() },
+  args: { contextHash: v.string(), patientId: v.id("patients") },
   handler: async (ctx, args) => {
+    // The hash is short: two children can share one. Never answer with the
+    // text written for another child.
     return await ctx.db
       .query("aiExplanations")
       .withIndex("by_contextHash", (q) => q.eq("contextHash", args.contextHash))
+      .filter((q) => q.eq(q.field("patientId"), args.patientId))
       .first();
   },
 });
@@ -176,10 +179,20 @@ export const getExplanation = query({
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) return null;
 
-    return await ctx.db
-      .query("aiExplanations")
-      .withIndex("by_contextHash", (q) => q.eq("contextHash", args.contextHash))
-      .first();
+    // Only an explanation written for a child linked to this account
+    const links = await ctx.db
+      .query("patientAccounts")
+      .withIndex("by_authUserId", (q) => q.eq("authUserId", identity.subject))
+      .collect();
+    for (const link of links) {
+      const explanation = await ctx.db
+        .query("aiExplanations")
+        .withIndex("by_contextHash", (q) => q.eq("contextHash", args.contextHash))
+        .filter((q) => q.eq(q.field("patientId"), link.patientId))
+        .first();
+      if (explanation) return explanation;
+    }
+    return null;
   },
 });
 
@@ -212,7 +225,10 @@ export const requestExplanation = action({
 
     // Check cache first
     const contextHash = hashContext(args.type, args.context);
-    const cached = await ctx.runQuery(internal.portalAi.getCachedExplanation, { contextHash });
+    const cached = await ctx.runQuery(internal.portalAi.getCachedExplanation, {
+      contextHash,
+      patientId: args.patientId,
+    });
     if (cached) {
       return { explanation: cached.explanation, contextHash };
     }

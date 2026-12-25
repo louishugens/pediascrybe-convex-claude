@@ -97,7 +97,8 @@ export const createInvitation = mutation({
   },
 });
 
-// Validate an invitation token (public-ish - used by join page)
+// Validate an invitation token. Public: the join page runs before sign-in. The
+// 48-character random token is the proof; only what that page shows goes out.
 export const validateInvitation = query({
   args: { token: v.string() },
   handler: async (ctx, args) => {
@@ -127,7 +128,6 @@ export const validateInvitation = query({
     return {
       valid: true,
       invitation: {
-        _id: invitation._id,
         email: invitation.email,
         patientName: patient ? `${patient.firstname} ${patient.lastname}` : "Unknown",
         doctorName: doctor
@@ -155,7 +155,12 @@ export const acceptInvitation = mutation({
     if (invitation.expiresAt < Date.now()) throw new Error("Invitation has expired");
 
     // Verify the accepting user's email matches the invitation
-    if (identity.email && invitation.email.toLowerCase() !== identity.email.toLowerCase()) {
+    const appUser = await ctx.db
+      .query("appUsers")
+      .withIndex("by_authUserId", (q) => q.eq("authUserId", identity.subject))
+      .first();
+    const email = identity.email ?? appUser?.email;
+    if (!email || invitation.email.toLowerCase() !== email.toLowerCase()) {
       throw new Error("This invitation was sent to a different email address");
     }
 
@@ -272,7 +277,8 @@ export const listByPatient = query({
       .order("desc")
       .collect();
 
-    return invitations;
+    // The token opens the invitation: it goes out by email only
+    return invitations.map(({ token: _token, ...invitation }) => invitation);
   },
 });
 

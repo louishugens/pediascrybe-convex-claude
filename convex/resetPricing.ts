@@ -1,7 +1,7 @@
 "use node";
 
 import { internalAction } from "./_generated/server";
-import { api, internal } from "./_generated/api";
+import { internal } from "./_generated/api";
 import { v } from "convex/values";
 import Stripe from "stripe";
 
@@ -162,7 +162,7 @@ export const resetAndSeed = internalAction({
       ? await ctx.runAction(internal.resetPricing.archiveAllStripeProducts, {})
       : null;
 
-    const seededTiers = await ctx.runMutation(api.seed.seedSubscriptionTiers, {});
+    const seededTiers = await ctx.runMutation(internal.seed.seedSubscriptionTiers, {});
     const seededStripeTiers = await ctx.runAction(internal.stripe.seedStripeProducts, {});
     const seededPackPrices = await ctx.runAction(internal.resetPricing.seedStripePackProducts, {});
 

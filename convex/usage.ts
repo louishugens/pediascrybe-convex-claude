@@ -1,8 +1,8 @@
-import { query, mutation, internalMutation } from "./_generated/server";
+import { query, mutation, internalQuery, internalMutation } from "./_generated/server";
 import { v } from "convex/values";
 import { Id } from "./_generated/dataModel";
 import { internal } from "./_generated/api";
-import { resolveDoctor } from "./authHelpers";
+import { getAuthenticatedDoctor, resolveDoctor } from "./authHelpers";
 
 // ==================== AI Credit Pricing ====================
 
@@ -177,7 +177,7 @@ export const getUsageWithLimits = query({
 // ==================== Quota Check Queries ====================
 
 // Check patient quota
-export const checkPatientQuota = query({
+export const checkPatientQuota = internalQuery({
   args: {},
   handler: async (): Promise<QuotaCheckResult> => {
     // STANDALONE: billing removed — unlimited patient quota.
@@ -186,7 +186,7 @@ export const checkPatientQuota = query({
 });
 
 // Check record/appointment quota
-export const checkRecordQuota = query({
+export const checkRecordQuota = internalQuery({
   args: {},
   handler: async (): Promise<QuotaCheckResult> => {
     // STANDALONE: billing removed — unlimited record quota.
@@ -221,7 +221,7 @@ export const canMakeAIQuery = query({
 });
 
 // Legacy: document generation check (maps to 5-credit report cost)
-export const canGenerateDocument = query({
+export const canGenerateDocument = internalQuery({
   args: {},
   handler: async (ctx): Promise<{ allowed: boolean; reason?: string; remaining: number }> => {
     const result = await checkAICreditQuotaInline(ctx, 5);
@@ -250,9 +250,10 @@ export const deductAICredits = mutation({
   },
   handler: async (ctx, args): Promise<{ success: boolean; cost: number; remaining: number }> => {
     // STANDALONE: billing removed — AI credits are unlimited; never block or charge.
+    // Every paid AI route calls this first, so it is also their doctor check:
+    // a parent account must not run the clinical AI.
     const cost = AI_CREDIT_WEIGHTS[args.feature];
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new Error("Not authenticated");
+    await getAuthenticatedDoctor(ctx);
     return { success: true, cost, remaining: 999999 };
   },
 });
@@ -351,27 +352,27 @@ async function deductForFeature(ctx: any, feature: AIFeature) {
   }
 }
 
-export const incrementScrybeGPT = mutation({
+export const incrementScrybeGPT = internalMutation({
   args: {},
   handler: async (ctx) => { await deductForFeature(ctx, "scrybegpt"); },
 });
 
-export const incrementAIPrescription = mutation({
+export const incrementAIPrescription = internalMutation({
   args: {},
   handler: async (ctx) => { await deductForFeature(ctx, "prescription"); },
 });
 
-export const incrementAILabExam = mutation({
+export const incrementAILabExam = internalMutation({
   args: {},
   handler: async (ctx) => { await deductForFeature(ctx, "lab_exam"); },
 });
 
-export const incrementAIDiagnostic = mutation({
+export const incrementAIDiagnostic = internalMutation({
   args: {},
   handler: async (ctx) => { await deductForFeature(ctx, "diagnostic"); },
 });
 
-export const incrementAIReport = mutation({
+export const incrementAIReport = internalMutation({
   args: {},
   handler: async (ctx) => { await deductForFeature(ctx, "report"); },
 });
@@ -381,7 +382,7 @@ export const incrementAIQuery = mutation({
   handler: async (ctx) => { await deductForFeature(ctx, "scrybegpt"); },
 });
 
-export const incrementDocumentGeneration = mutation({
+export const incrementDocumentGeneration = internalMutation({
   args: {},
   handler: async (ctx) => { await deductForFeature(ctx, "report"); },
 });
@@ -396,27 +397,27 @@ async function checkAICreditQuotaInline(ctx: any, _cost: number): Promise<QuotaC
   return { allowed: true, remaining: 999999, limit: 999999, usage: 0 };
 }
 
-export const checkScrybeGPTQuota = query({
+export const checkScrybeGPTQuota = internalQuery({
   args: {},
   handler: async (ctx): Promise<QuotaCheckResult> => checkAICreditQuotaInline(ctx, 1),
 });
 
-export const checkAIPrescriptionQuota = query({
+export const checkAIPrescriptionQuota = internalQuery({
   args: {},
   handler: async (ctx): Promise<QuotaCheckResult> => checkAICreditQuotaInline(ctx, 2),
 });
 
-export const checkAILabExamQuota = query({
+export const checkAILabExamQuota = internalQuery({
   args: {},
   handler: async (ctx): Promise<QuotaCheckResult> => checkAICreditQuotaInline(ctx, 2),
 });
 
-export const checkAIDiagnosticQuota = query({
+export const checkAIDiagnosticQuota = internalQuery({
   args: {},
   handler: async (ctx): Promise<QuotaCheckResult> => checkAICreditQuotaInline(ctx, 2),
 });
 
-export const checkAIReportQuota = query({
+export const checkAIReportQuota = internalQuery({
   args: {},
   handler: async (ctx): Promise<QuotaCheckResult> => checkAICreditQuotaInline(ctx, 5),
 });

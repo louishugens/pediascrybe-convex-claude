@@ -1,7 +1,8 @@
 /**
  * One-time Supabase (Prisma + GoTrue) → Convex data import.
  *
- * Public mutations guarded by a token (process.env.MIGRATION_TOKEN). They are
+ * Internal functions (the runner uses a deploy key), also guarded by a token
+ * (process.env.MIGRATION_TOKEN). They are
  * idempotent per row via the `migrationMap` table (skip if the legacy id is
  * already imported), so the runner can be re-run safely.
  *
@@ -11,7 +12,7 @@
  * the app-level `appUsers` + `doctors` rows ourselves (no onCreate trigger — fully
  * deterministic). Delete this file + the migrationMap table after cutover.
  */
-import { mutation, query } from "./_generated/server";
+import { internalQuery, internalMutation } from "./_generated/server";
 import { components } from "./_generated/api";
 import { v } from "convex/values";
 import type { MutationCtx } from "./_generated/server";
@@ -40,7 +41,7 @@ async function putMapped(ctx: MutationCtx, entity: string, legacyId: string, con
 // FK in the source, or excluded by a subset filter). Callers skip such rows.
 
 // ============================ VERIFY (read-only) ============================
-export const verifyMigration = query({
+export const verifyMigration = internalQuery({
   args: { token: v.string(), email: v.string() },
   handler: async (ctx, { token, email }) => {
     assertToken(token);
@@ -107,7 +108,7 @@ const doctorRow = v.object({
   updatedAt: v.number(),
 });
 
-export const importDoctors = mutation({
+export const importDoctors = internalMutation({
   args: { token: v.string(), rows: v.array(doctorRow) },
   handler: async (ctx, { token, rows }) => {
     assertToken(token);
@@ -181,7 +182,7 @@ export const importDoctors = mutation({
 });
 
 // ============================ PATIENTS ============================
-export const importPatients = mutation({
+export const importPatients = internalMutation({
   args: {
     token: v.string(),
     rows: v.array(v.object({
@@ -241,7 +242,7 @@ export const importPatients = mutation({
 });
 
 // ============================ SERVICES ============================
-export const importServices = mutation({
+export const importServices = internalMutation({
   args: {
     token: v.string(),
     rows: v.array(v.object({
@@ -274,7 +275,7 @@ export const importServices = mutation({
 });
 
 // ============================ VACCINS + DOSES ============================
-export const importVaccins = mutation({
+export const importVaccins = internalMutation({
   args: { token: v.string(), rows: v.array(v.object({ legacyId: v.string(), legacyDoctorId: v.string(), name: v.string() })) },
   handler: async (ctx, { token, rows }) => {
     assertToken(token);
@@ -291,7 +292,7 @@ export const importVaccins = mutation({
   },
 });
 
-export const importDoses = mutation({
+export const importDoses = internalMutation({
   args: {
     token: v.string(),
     rows: v.array(v.object({
@@ -318,7 +319,7 @@ export const importDoses = mutation({
 });
 
 // ============================ APPOINTMENTS (+split) ============================
-export const importAppointments = mutation({
+export const importAppointments = internalMutation({
   args: {
     token: v.string(),
     rows: v.array(v.object({
@@ -388,7 +389,7 @@ export const importAppointments = mutation({
 });
 
 // ============================ FILES ============================
-export const importFiles = mutation({
+export const importFiles = internalMutation({
   args: {
     token: v.string(),
     rows: v.array(v.object({
@@ -415,7 +416,7 @@ export const importFiles = mutation({
 });
 
 // ============================ VACCINATION RECORDS ============================
-export const importVaccinationRecords = mutation({
+export const importVaccinationRecords = internalMutation({
   args: {
     token: v.string(),
     rows: v.array(v.object({
@@ -455,7 +456,7 @@ export const importVaccinationRecords = mutation({
 });
 
 // ============================ REPORTS ============================
-export const importReports = mutation({
+export const importReports = internalMutation({
   args: {
     token: v.string(),
     rows: v.array(v.object({
@@ -482,7 +483,7 @@ export const importReports = mutation({
 });
 
 // ============================ RECEIPTS ============================
-export const importReceipts = mutation({
+export const importReceipts = internalMutation({
   args: {
     token: v.string(),
     rows: v.array(v.object({

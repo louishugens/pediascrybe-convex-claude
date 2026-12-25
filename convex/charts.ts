@@ -1,8 +1,9 @@
-import { query } from "./_generated/server";
+import { query, internalQuery } from "./_generated/server";
 import { v } from "convex/values";
+import { getAuthenticatedDoctor } from "./authHelpers";
 
 // List all available charts (for debugging)
-export const listAllCharts = query({
+export const listAllCharts = internalQuery({
   args: {},
   handler: async (ctx) => {
     const charts = await ctx.db.query("charts").collect();
@@ -92,8 +93,10 @@ export const getPatientChartData = query({
     chartType: v.string(),
   },
   handler: async (ctx, args) => {
+    const doctor = await getAuthenticatedDoctor(ctx);
     const patient = await ctx.db.get(args.patientId);
     if (!patient) return null;
+    if (patient.doctorId !== doctor._id) throw new Error("Not authorized");
     
     // Get appointments ordered by date
     const appointments = await ctx.db

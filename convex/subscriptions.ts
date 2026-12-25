@@ -1,4 +1,4 @@
-import { query, mutation, internalMutation } from "./_generated/server";
+import { query, internalQuery, internalMutation } from "./_generated/server";
 import { v } from "convex/values";
 import { Id } from "./_generated/dataModel";
 
@@ -127,7 +127,7 @@ const DEFAULT_LIMITS = {
 };
 
 // Get current user's subscription limits
-export const getSubscriptionLimits = query({
+export const getSubscriptionLimits = internalQuery({
   args: {},
   handler: async () => {
     // STANDALONE: billing removed — unlimited limits.

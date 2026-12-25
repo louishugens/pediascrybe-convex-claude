@@ -1,8 +1,8 @@
-import { internalMutation, mutation } from "./_generated/server";
+import { internalMutation } from "./_generated/server";
 import { v } from "convex/values";
 
 // Seed chart reference data
-export const seedChart = mutation({
+export const seedChart = internalMutation({
   args: {
     chartId: v.string(),
     p03: v.array(v.number()),
@@ -38,7 +38,7 @@ export const seedChart = mutation({
 });
 
 // Seed vaccine reference with doses
-export const seedVaccinReference = mutation({
+export const seedVaccinReference = internalMutation({
   args: {
     name: v.string(),
     doses: v.array(
@@ -107,7 +107,7 @@ export const seedVaccinReference = mutation({
 });
 
 // Clear all reference data (use with caution)
-export const clearReferenceData = mutation({
+export const clearReferenceData = internalMutation({
   args: {
     type: v.union(v.literal("charts"), v.literal("vaccines"), v.literal("all")),
   },
@@ -134,7 +134,7 @@ export const clearReferenceData = mutation({
 });
 
 // Seed subscription tiers (for development/testing without Stripe)
-export const seedSubscriptionTiers = mutation({
+export const seedSubscriptionTiers = internalMutation({
   args: {},
   handler: async (ctx) => {
     const now = Date.now();
@@ -374,7 +374,7 @@ export const seedSubscriptionTiers = mutation({
 });
 
 // Update subscription tier with real Stripe price IDs (after running seedStripeProducts)
-export const updateTierStripePriceIds = mutation({
+export const updateTierStripePriceIds = internalMutation({
   args: {
     tierName: v.string(),
     stripeMonthlyPriceId: v.string(),

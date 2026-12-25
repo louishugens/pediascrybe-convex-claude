@@ -25,7 +25,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import dotenv from "dotenv";
 import { ConvexHttpClient } from "convex/browser";
-import { api } from "../convex/_generated/api";
+import { internal } from "../convex/_generated/api";
 
 dotenv.config({ path: ".env.local" });
 
@@ -99,10 +99,8 @@ function loadVaccines(): VaccineArgs[] {
 // ---- run --------------------------------------------------------------
 async function seedTarget(t: Target, charts: ChartArgs[], vaccines: VaccineArgs[]) {
   const client = new ConvexHttpClient(t.url);
-  // seed mutations are public; use admin auth if the client supports it (harmless either way)
-  if (typeof (client as any).setAdminAuth === "function") {
-    try { (client as any).setAdminAuth(t.key); } catch { /* public mutations don't require it */ }
-  }
+  // The seed mutations are internal: they need the deploy key.
+  (client as any).setAdminAuth(t.key);
 
   console.log(`\n▸ ${t.name}  (${t.url})`);
   console.log(`  charts: ${charts.length} · vaccine refs: ${vaccines.length}${DRY ? "   [DRY RUN]" : ""}`);
@@ -110,12 +108,12 @@ async function seedTarget(t: Target, charts: ChartArgs[], vaccines: VaccineArgs[
 
   let c = 0;
   for (const chart of charts) {
-    await client.mutation(api.seed.seedChart, chart);
+    await client.mutation(internal.seed.seedChart as any, chart);
     if (++c % 10 === 0) console.log(`    charts ${c}/${charts.length}`);
   }
   let v = 0;
   for (const vac of vaccines) {
-    await client.mutation(api.seed.seedVaccinReference, vac);
+    await client.mutation(internal.seed.seedVaccinReference as any, vac);
     if (++v % 10 === 0) console.log(`    vaccines ${v}/${vaccines.length}`);
   }
   console.log(`  ✓ ${t.name}: seeded ${charts.length} charts + ${vaccines.length} vaccine refs`);

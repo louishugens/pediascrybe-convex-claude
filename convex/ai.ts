@@ -1,4 +1,4 @@
-import { action, internalAction, internalMutation, internalQuery } from "./_generated/server";
+import { internalQuery, internalMutation, internalAction } from "./_generated/server";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { Id } from "./_generated/dataModel";
@@ -113,7 +113,7 @@ export const chatCompletionInternal = internalAction({
 // ==================== Public AI Actions ====================
 
 // Generate embeddings using OpenAI
-export const generateEmbedding = action({
+export const generateEmbedding = internalAction({
   args: { text: v.string() },
   handler: async (ctx, args): Promise<number[]> => {
     return await ctx.runAction(internal.ai.generateEmbeddingInternal, {
@@ -123,7 +123,7 @@ export const generateEmbedding = action({
 });
 
 // Vector search action
-export const vectorSearchDocuments = action({
+export const vectorSearchDocuments = internalAction({
   args: {
     embedding: v.array(v.float64()),
     limit: v.optional(v.number()),
@@ -144,7 +144,7 @@ export const vectorSearchDocuments = action({
 });
 
 // Store patient/appointment data as searchable document
-export const indexPatientData = action({
+export const indexPatientData = internalAction({
   args: {
     patientId: v.id("patients"),
     content: v.string(),
@@ -169,7 +169,7 @@ export const indexPatientData = action({
 });
 
 // Search patient data using natural language
-export const searchPatientData = action({
+export const searchPatientData = internalAction({
   args: {
     query: v.string(),
     limit: v.optional(v.number()),
@@ -196,7 +196,7 @@ export const searchPatientData = action({
 });
 
 // AI Chat completion (public)
-export const chatCompletion = action({
+export const chatCompletion = internalAction({
   args: {
     messages: v.array(
       v.object({
@@ -215,7 +215,7 @@ export const chatCompletion = action({
 });
 
 // Generate diagnostic suggestions
-export const generateDiagnostic = action({
+export const generateDiagnostic = internalAction({
   args: {
     symptoms: v.string(),
     patientHistory: v.optional(v.string()),
@@ -254,7 +254,7 @@ export const generateDiagnostic = action({
 });
 
 // Generate prescription suggestions
-export const generatePrescription = action({
+export const generatePrescription = internalAction({
   args: {
     diagnosis: v.string(),
     patientAge: v.optional(v.string()),
@@ -290,7 +290,7 @@ export const generatePrescription = action({
 });
 
 // Generate exam recommendations
-export const generateExamRecommendations = action({
+export const generateExamRecommendations = internalAction({
   args: {
     symptoms: v.string(),
     preliminaryDiagnosis: v.optional(v.string()),

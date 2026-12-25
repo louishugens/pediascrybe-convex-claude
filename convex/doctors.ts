@@ -1,4 +1,4 @@
-import { query, mutation } from "./_generated/server";
+import { query, mutation, internalMutation } from "./_generated/server";
 import { v } from "convex/values";
 import { logDoctorAudit } from "./auditLog";
 import { getAuthenticatedDoctor, resolveDoctor } from "./authHelpers";
@@ -9,10 +9,14 @@ export const getByAuthUserId = query({
   handler: async (ctx, args) => {
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) throw new Error("Not authenticated");
+    // Only the caller's own profile: a parent must not read a doctor's record.
+    // null, not an error: right after an account switch the page can still ask
+    // for the previous user's id.
+    if (args.authUserId !== identity.subject) return null;
 
     return await ctx.db
       .query("doctors")
-      .withIndex("by_authUserId", (q) => q.eq("authUserId", args.authUserId))
+      .withIndex("by_authUserId", (q) => q.eq("authUserId", identity.subject))
       .first();
   },
 });
@@ -43,8 +47,10 @@ export const getCurrent = query({
   },
 });
 
-// Create doctor profile
-export const create = mutation({
+// Create doctor profile. Internal: sign-up makes the row in convex/auth.ts.
+// It re-links an existing row by email, so a public version let any caller take
+// over a doctor's practice.
+export const create = internalMutation({
   args: {
     authUserId: v.string(),
     email: v.string(),
@@ -166,5 +172,4 @@ export const getDoctorWithDetails = query({
 export const getDoctor = getCurrent;
 export const getDoctorByAuthUserId = getByAuthUserId;
 export const updateDoctor = update;
-export const createDoctor = create;
 

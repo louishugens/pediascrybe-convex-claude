@@ -157,6 +157,8 @@ export const createAuthOptions = (ctx: GenericCtx<DataModel>) => {
           type: ["patient", "doctor", "admin"],
           required: true,
           defaultValue: "patient",
+          // Never from a request: update-user would let an account set its role.
+          input: false,
         },
       },
     },

@@ -192,6 +192,17 @@ async function reconcileLabOrders(
   return { changed: true };
 }
 
+// A visit id sent with a prescription or a result must not be another patient's:
+// the row would show in that patient's chart. A deleted visit is let through.
+async function rejectOtherPatientsVisit(
+  ctx: MutationCtx,
+  patientId: Id<"patients">,
+  appointmentId: Id<"appointments"> | undefined,
+) {
+  const visit = appointmentId ? await ctx.db.get(appointmentId) : null;
+  if (visit && visit.patientId !== patientId) throw new Error("Not authorized");
+}
+
 // Standalone lab order creation — inserts rows for a patient without an
 // appointment, or attaches them to an existing appointment without the
 // replace-all reconcile semantics (i.e., they're additive).
@@ -642,7 +653,7 @@ export const create = mutation({
     internalNotes: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    const doctor = await getAuthenticatedDoctor(ctx);
+    const { doctor } = await verifyDoctorOwnsPatient(ctx, args.patientId);
     if (doctor._id !== args.doctorId) throw new Error("Not authorized");
 
     // Validate cost is non-negative
@@ -972,6 +983,7 @@ export const renewPrescription = mutation({
   },
   handler: async (ctx, args) => {
     const { doctor, prescription } = await verifyDoctorOwnsPrescription(ctx, args.sourcePrescriptionId);
+    await rejectOtherPatientsVisit(ctx, prescription.patientId, args.appointmentId);
     const now = Date.now();
 
     const newId = await ctx.db.insert("prescriptions", {
@@ -1565,6 +1577,7 @@ export const commitLabResultsBatch = mutation({
           );
         }
         await verifyDoctorOwnsPatient(ctx, item.patientId);
+        await rejectOtherPatientsVisit(ctx, item.patientId, item.appointmentId);
         patientId = item.patientId;
 
         labOrderId = await ctx.db.insert("labOrders", {

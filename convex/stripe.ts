@@ -1,4 +1,4 @@
-import { action, internalAction, internalMutation, internalQuery, mutation, query } from "./_generated/server";
+import { query, action, internalQuery, internalMutation, internalAction } from "./_generated/server";
 import { api, components, internal } from "./_generated/api";
 import { StripeSubscriptions } from "@convex-dev/stripe";
 import { v } from "convex/values";
@@ -300,7 +300,7 @@ export const syncMySubscription = action({
 });
 
 // Manually sync subscription by email (for CLI use)
-export const syncSubscriptionByEmail = action({
+export const syncSubscriptionByEmail = internalAction({
   args: { email: v.string() },
   handler: async (ctx, args): Promise<{ success: boolean; subscriptionId?: string; status?: string; message?: string }> => {
     const stripe = getStripe();
@@ -427,7 +427,7 @@ export const getTierByPriceId = internalQuery({
 });
 
 // Get app user by auth ID (public query)
-export const getAppUserByAuthId = query({
+export const getAppUserByAuthId = internalQuery({
   args: { authUserId: v.string() },
   handler: async (ctx, args) => {
     return await ctx.db
@@ -454,7 +454,7 @@ export const getStripeCustomerId = query({
 });
 
 // Debug: Get all subscription data (pass email to find user)
-export const debugSubscriptionData = query({
+export const debugSubscriptionData = internalQuery({
   args: { email: v.optional(v.string()) },
   handler: async (ctx, args) => {
     // Try to get from auth first, then fall back to email lookup
@@ -713,7 +713,7 @@ export const getTierByName = query({
 // These mutations are called by the Vercel Workflow for durable subscription sync
 
 // Link Stripe customer to appUser by ID or email (for workflow step)
-export const linkStripeCustomerByIdOrEmail = mutation({
+export const linkStripeCustomerByIdOrEmail = internalMutation({
   args: {
     stripeCustomerId: v.string(),
     email: v.optional(v.string()),
@@ -754,7 +754,7 @@ export const linkStripeCustomerByIdOrEmail = mutation({
 });
 
 // Get tier by Stripe price ID (public query for workflow) — checks both monthly and annual
-export const getTierByPriceIdPublic = query({
+export const getTierByPriceIdPublic = internalQuery({
   args: { stripePriceId: v.string() },
   handler: async (ctx, args) => {
     const monthly = await ctx.db
@@ -770,7 +770,7 @@ export const getTierByPriceIdPublic = query({
 });
 
 // Sync subscription from workflow (creates or updates subscription record)
-export const syncSubscriptionFromWorkflow = mutation({
+export const syncSubscriptionFromWorkflow = internalMutation({
   args: {
     stripeId: v.string(),
     stripeCustomerId: v.string(),
@@ -845,7 +845,7 @@ export const syncSubscriptionFromWorkflow = mutation({
 });
 
 // Update appUser plan by customer ID
-export const updatePlanByCustomerId = mutation({
+export const updatePlanByCustomerId = internalMutation({
   args: {
     stripeCustomerId: v.string(),
     plan: v.string(),
@@ -866,7 +866,7 @@ export const updatePlanByCustomerId = mutation({
 });
 
 // Mark subscription as canceled
-export const markSubscriptionCanceled = mutation({
+export const markSubscriptionCanceled = internalMutation({
   args: {
     stripeId: v.string(),
   },

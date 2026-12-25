@@ -6,7 +6,7 @@
  * Run: npx convex run reparentPatients:run
  * Idempotent — re-running after a successful pass is a no-op.
  */
-import { mutation } from "./_generated/server";
+import { internalMutation } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 
 const FROM_DOCTOR = "jn7f2y7dyd9eterrakxyy5tys17zaz97" as Id<"doctors">;
@@ -36,7 +36,7 @@ const TABLES_WITH_DOCTOR_ID = [
   "clinicalDecisionLog",
 ] as const;
 
-export const run = mutation({
+export const run = internalMutation({
   args: {},
   handler: async (ctx) => {
     const counts: Record<string, number> = {};

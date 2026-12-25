@@ -6,7 +6,7 @@
  * Run once with: npx convex run migrateEmbeddedClinical:run
  * Idempotent — safe to re-run.
  */
-import { internalMutation, mutation } from "./_generated/server";
+import { internalMutation } from "./_generated/server";
 import { v } from "convex/values";
 
 type LegacyAppointment = {
@@ -22,7 +22,7 @@ type LegacyAppointment = {
   exams?: Array<{ exam: string }>;
 };
 
-export const run = mutation({
+export const run = internalMutation({
   args: {},
   handler: async (ctx) => {
     const all = await ctx.db.query("appointments").collect();
