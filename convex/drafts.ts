@@ -35,7 +35,8 @@ const CLOCK_SKEW_MS = 5_000;
 type Author = { authUserId: string; doctor: Doc<"doctors"> };
 
 /**
- * The caller as a draft author, or null: only doctors write drafts (the same
+ * The caller as a draft author, or null: only doctors (and admins with a
+ * doctor profile) write drafts (the same
  * accounts that can save the records). Never throws: queries answer parents
  * and signed-out callers with nothing.
  */
@@ -46,7 +47,7 @@ async function resolveAuthor(ctx: QueryCtx | MutationCtx): Promise<Author | null
     .query("appUsers")
     .withIndex("by_authUserId", (q) => q.eq("authUserId", identity.subject))
     .first();
-  if (!appUser || appUser.role !== "doctor") return null;
+  if (!appUser || (appUser.role !== "doctor" && appUser.role !== "admin")) return null;
   const doctor = await ctx.db
     .query("doctors")
     .withIndex("by_authUserId", (q) => q.eq("authUserId", identity.subject))

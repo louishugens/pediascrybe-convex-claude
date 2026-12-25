@@ -8,11 +8,14 @@
  * @module
  */
 
+import type * as adminSetup from "../adminSetup.js";
+import type * as adminStats from "../adminStats.js";
 import type * as ai from "../ai.js";
 import type * as aiPacks from "../aiPacks.js";
 import type * as appUsers from "../appUsers.js";
 import type * as appointments from "../appointments.js";
 import type * as auditLog from "../auditLog.js";
+import type * as auditLogViewer from "../auditLogViewer.js";
 import type * as auth from "../auth.js";
 import type * as authHelpers from "../authHelpers.js";
 import type * as charts from "../charts.js";
@@ -85,11 +88,14 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  adminSetup: typeof adminSetup;
+  adminStats: typeof adminStats;
   ai: typeof ai;
   aiPacks: typeof aiPacks;
   appUsers: typeof appUsers;
   appointments: typeof appointments;
   auditLog: typeof auditLog;
+  auditLogViewer: typeof auditLogViewer;
   auth: typeof auth;
   authHelpers: typeof authHelpers;
   charts: typeof charts;

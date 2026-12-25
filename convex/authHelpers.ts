@@ -3,7 +3,8 @@ import { Id } from "./_generated/dataModel";
 
 /**
  * Get the authenticated doctor for the current user.
- * Throws if not authenticated or not a doctor.
+ * Throws if not authenticated or not a doctor. An admin is a doctor with more
+ * rights: it keeps its own practice, and still needs its own doctor profile.
  */
 export async function getAuthenticatedDoctor(ctx: QueryCtx | MutationCtx) {
   const identity = await ctx.auth.getUserIdentity();
@@ -14,7 +15,7 @@ export async function getAuthenticatedDoctor(ctx: QueryCtx | MutationCtx) {
     .withIndex("by_authUserId", (q) => q.eq("authUserId", identity.subject))
     .first();
 
-  if (!appUser || appUser.role !== "doctor") {
+  if (!appUser || (appUser.role !== "doctor" && appUser.role !== "admin")) {
     throw new Error("Not authorized — doctor role required");
   }
 
@@ -26,6 +27,26 @@ export async function getAuthenticatedDoctor(ctx: QueryCtx | MutationCtx) {
   if (!doctor) throw new Error("Doctor profile not found");
 
   return doctor;
+}
+
+/**
+ * Get the authenticated platform admin (appUsers.role === "admin").
+ * Throws for everyone else. Every admin function calls it first.
+ */
+export async function getAuthenticatedAdmin(ctx: QueryCtx | MutationCtx) {
+  const identity = await ctx.auth.getUserIdentity();
+  if (!identity) throw new Error("Not authenticated");
+
+  const appUser = await ctx.db
+    .query("appUsers")
+    .withIndex("by_authUserId", (q) => q.eq("authUserId", identity.subject))
+    .first();
+
+  if (!appUser || appUser.role !== "admin") {
+    throw new Error("Not authorized — admin role required");
+  }
+
+  return appUser;
 }
 
 /**

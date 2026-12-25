@@ -24,6 +24,20 @@ crons.daily(
   internal.drafts.purgeExpired,
 );
 
+// Audit log entries are kept for one year. Batched.
+crons.daily(
+  "audit-retention-purge",
+  { hourUTC: 2, minuteUTC: 0 },
+  internal.auditLogViewer.retentionPurge,
+);
+
+// Totals for the admin dashboard. Batched.
+crons.daily(
+  "admin-stats-count",
+  { hourUTC: 5, minuteUTC: 0 },
+  internal.adminStats.startCount,
+);
+
 // STANDALONE: billing removed — monthly usage reset and telehealth overage
 // billing crons dropped (usage is unlimited; there is nothing to bill).
 

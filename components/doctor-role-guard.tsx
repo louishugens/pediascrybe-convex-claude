@@ -30,7 +30,7 @@ export function DoctorRoleGuard({ children }: { children: React.ReactNode }) {
     // When offline and Convex returns undefined, check IndexedDB
     if (appUser === undefined && session?.user?.id) {
       getCachedAppUser(session.user.id).then((cached) => {
-        if (cached && cached.role === "doctor") {
+        if (cached && (cached.role === "doctor" || cached.role === "admin")) {
           setOfflineAuth("allowed")
         } else if (cached && cached.role === "patient") {
           router.replace("/portal")
