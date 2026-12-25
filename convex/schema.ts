@@ -795,6 +795,7 @@ const auditLogs = defineTable({
     // Medical data mutations
     v.literal("vaccine.create"),
     v.literal("vaccine.update"),
+    v.literal("vaccine.delete"),
     v.literal("report.create"),
     v.literal("report.update"),
     v.literal("report.delete"),
@@ -806,6 +807,7 @@ const auditLogs = defineTable({
     // Portal actions
     v.literal("invitation.create"),
     v.literal("invitation.accept"),
+    v.literal("invitation.revoke"),
     v.literal("portal.file_upload"),
     // Telehealth actions
     v.literal("telehealth.book"),
@@ -815,6 +817,8 @@ const auditLogs = defineTable({
     // Auth/admin actions
     v.literal("subscription.change"),
     v.literal("doctor.update"),
+    v.literal("auth.sign_in_failed"),
+    v.literal("admin.role_change"),
     // Unfinished work: metadata only (patient id, form type), never content
     v.literal("draft.resume"),
     v.literal("draft.discard")
@@ -827,7 +831,17 @@ const auditLogs = defineTable({
   .index("by_actorAuthUserId", ["actorAuthUserId"])
   .index("by_entityType_entityId", ["entityType", "entityId"])
   .index("by_action", ["action"])
+  .index("by_entityType", ["entityType"])
   .index("by_timestamp", ["timestamp"]);
+
+// Totals for the admin dashboard, counted once a day (convex/adminStats.ts).
+// One row, key "current".
+const adminStatsSnapshots = defineTable({
+  key: v.string(),
+  counts: v.optional(v.record(v.string(), v.number())),
+  countedAt: v.optional(v.number()),
+  runStartedAt: v.optional(v.number()), // set while a count is running
+}).index("by_key", ["key"]);
 
 // ==================== Migration ====================
 // Temporary: maps legacy Supabase/Prisma primary keys to new Convex _ids during
@@ -896,6 +910,7 @@ export default defineSchema({
   clinicalDecisionLog,
   // Audit
   auditLogs,
+  adminStatsSnapshots,
   // Unfinished work: autosaved forms, not part of the medical record
   drafts,
 });

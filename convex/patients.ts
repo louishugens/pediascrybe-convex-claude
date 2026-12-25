@@ -3,6 +3,7 @@ import { v } from "convex/values";
 import { paginationOptsValidator, PaginationResult } from "convex/server";
 import { Doc, Id } from "./_generated/dataModel";
 import { getAuthenticatedDoctor, verifyDoctorOwnsPatient } from "./authHelpers";
+import { logDoctorAudit } from "./auditLog";
 import { clearDraftOnSave, deleteDraftsForPatient } from "./drafts";
 
 // Max search matches sent to the patient list.
@@ -313,6 +314,11 @@ export const create = mutation({
     });
     // Unfinished work: the add-patient form's unfinished copy is done
     await clearDraftOnSave(ctx, { authorUserId: doctor.authUserId, formType: "patient_new" });
+    await logDoctorAudit(ctx, doctor, {
+      action: "patient.create",
+      entityType: "patients",
+      entityId: String(patientId),
+    });
     return patientId;
   },
 });
@@ -338,7 +344,7 @@ export const update = mutation({
     isCompleted: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
-    await verifyDoctorOwnsPatient(ctx, args.patientId);
+    const { doctor } = await verifyDoctorOwnsPatient(ctx, args.patientId);
     const { patientId, ...updates } = args;
     
     // Filter out undefined values
@@ -346,9 +352,15 @@ export const update = mutation({
       Object.entries(updates).filter(([_, v]) => v !== undefined)
     );
     
-    return await ctx.db.patch(patientId, {
+    await ctx.db.patch(patientId, {
       ...filteredUpdates,
       updatedAt: Date.now(),
+    });
+    await logDoctorAudit(ctx, doctor, {
+      action: "patient.update",
+      entityType: "patients",
+      entityId: String(patientId),
+      details: JSON.stringify({ fields: Object.keys(filteredUpdates) }),
     });
   },
 });
@@ -383,7 +395,7 @@ export const getPatientsWithVaccinationRecords = query({
 export const remove = mutation({
   args: { patientId: v.id("patients") },
   handler: async (ctx, args) => {
-    await verifyDoctorOwnsPatient(ctx, args.patientId);
+    const { doctor } = await verifyDoctorOwnsPatient(ctx, args.patientId);
     // Delete related records first
     const appointments = await ctx.db
       .query("appointments")
@@ -434,6 +446,17 @@ export const remove = mutation({
 
     // Finally delete patient
     await ctx.db.delete(args.patientId);
+    await logDoctorAudit(ctx, doctor, {
+      action: "patient.delete",
+      entityType: "patients",
+      entityId: String(args.patientId),
+      details: JSON.stringify({
+        appointmentsDeleted: appointments.length,
+        vaccinationRecordsDeleted: vaccRecords.length,
+        reportsDeleted: reports.length,
+        receiptsDeleted: receipts.length,
+      }),
+    });
   },
 });
 

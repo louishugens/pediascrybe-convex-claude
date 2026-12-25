@@ -1,6 +1,7 @@
 import { query, mutation, MutationCtx } from "./_generated/server";
 import { v } from "convex/values";
 import { verifyDoctorOwnsAppointment } from "./authHelpers";
+import { logDoctorAudit } from "./auditLog";
 import { Id } from "./_generated/dataModel";
 
 function getCurrentPeriod(): string {
@@ -78,7 +79,7 @@ export const create = mutation({
     sizeBytes: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
-    await verifyDoctorOwnsAppointment(ctx, args.appointmentId);
+    const { doctor } = await verifyDoctorOwnsAppointment(ctx, args.appointmentId);
 
     const appointment = await ctx.db.get(args.appointmentId);
     if (!appointment) throw new Error("Appointment not found");
@@ -89,6 +90,12 @@ export const create = mutation({
     if (args.sizeBytes) {
       await adjustStorageBytes(ctx, appointment.doctorId, args.sizeBytes);
     }
+    await logDoctorAudit(ctx, doctor, {
+      action: "file.create",
+      entityType: "files",
+      entityId: String(fileId),
+      details: JSON.stringify({ appointmentId: String(args.appointmentId), fileType: args.fileType }),
+    });
     return fileId;
   },
 });
@@ -99,7 +106,7 @@ export const remove = mutation({
   handler: async (ctx, args) => {
     const file = await ctx.db.get(args.fileId);
     if (!file) throw new Error("File not found");
-    await verifyDoctorOwnsAppointment(ctx, file.appointmentId);
+    const { doctor } = await verifyDoctorOwnsAppointment(ctx, file.appointmentId);
 
     const appointment = await ctx.db.get(file.appointmentId);
     await ctx.db.delete(args.fileId);
@@ -107,6 +114,12 @@ export const remove = mutation({
     if (appointment && file.sizeBytes) {
       await adjustStorageBytes(ctx, appointment.doctorId, -file.sizeBytes);
     }
+    await logDoctorAudit(ctx, doctor, {
+      action: "file.delete",
+      entityType: "files",
+      entityId: String(args.fileId),
+      details: JSON.stringify({ appointmentId: String(file.appointmentId) }),
+    });
   },
 });
 

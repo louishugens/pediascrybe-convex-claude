@@ -1,5 +1,6 @@
 import { query, mutation, internalMutation, internalQuery } from "./_generated/server";
 import { v } from "convex/values";
+import { logDoctorAudit } from "./auditLog";
 
 // ==================== Queries ====================
 
@@ -140,6 +141,12 @@ export const unlinkWhatsApp = mutation({
 
     if (activeLink) {
       await ctx.db.patch(activeLink._id, { status: "revoked" });
+      await logDoctorAudit(ctx, doctor, {
+        action: "doctor.update",
+        entityType: "whatsappLinks",
+        entityId: String(activeLink._id),
+        details: JSON.stringify({ operation: "unlink" }),
+      });
     }
   },
 });
@@ -184,6 +191,12 @@ export const matchLinkToken = internalMutation({
       phoneNumber: args.phoneNumber,
       whatsappId: args.whatsappId,
       linkedAt: Date.now(),
+    });
+    await logDoctorAudit(ctx, await ctx.db.get(link.doctorId), {
+      action: "doctor.update",
+      entityType: "whatsappLinks",
+      entityId: String(link._id),
+      details: JSON.stringify({ operation: "link" }),
     });
 
     return { matched: true, doctorId: link.doctorId };

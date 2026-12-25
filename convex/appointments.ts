@@ -11,6 +11,7 @@ import {
   verifyDoctorOwnsPrescription,
   verifyDoctorOwnsLabOrder,
 } from "./authHelpers";
+import { logDoctorAudit } from "./auditLog";
 import { clearDraftOnSave } from "./drafts";
 import type { DraftFormType } from "./draftsSchema";
 
@@ -228,6 +229,11 @@ export const createLabOrdersForPatient = mutation({
         updatedAt: now,
       });
       ids.push(id);
+      await logDoctorAudit(ctx, doctor, {
+        action: "labOrder.create",
+        entityType: "labOrders",
+        entityId: String(id),
+      });
     }
     await clearDraftOnSave(ctx, {
       authorUserId: doctor.authUserId,
@@ -278,6 +284,11 @@ export const createPrescriptionsForPatient = mutation({
         updatedAt: now,
       });
       ids.push(id);
+      await logDoctorAudit(ctx, doctor, {
+        action: "prescription.create",
+        entityType: "prescriptions",
+        entityId: String(id),
+      });
     }
     await clearDraftOnSave(ctx, {
       authorUserId: doctor.authUserId,
@@ -669,6 +680,11 @@ export const create = mutation({
       patientId: args.patientId,
       formType: "consultation_new",
     });
+    await logDoctorAudit(ctx, doctor, {
+      action: "appointment.create",
+      entityType: "appointments",
+      entityId: String(appointmentId),
+    });
     return appointmentId;
   },
 });
@@ -775,6 +791,33 @@ export const update = mutation({
       });
     }
 
+    await logDoctorAudit(ctx, doctor, {
+      action: "appointment.update",
+      entityType: "appointments",
+      entityId: String(appointmentId),
+      details: JSON.stringify({
+        fields: Object.keys(filteredUpdates),
+        ...(prescriptionsChanged ? { prescriptionsReplaced: prescriptions?.length } : {}),
+        ...(labOrdersChanged ? { labOrdersReplaced: labOrders?.length } : {}),
+      }),
+    });
+    if (prescriptionsChanged) {
+      await logDoctorAudit(ctx, doctor, {
+        action: "prescription.update",
+        entityType: "appointments",
+        entityId: String(appointmentId),
+        details: JSON.stringify({ replaced: prescriptions?.length }),
+      });
+    }
+    if (labOrdersChanged) {
+      await logDoctorAudit(ctx, doctor, {
+        action: "labOrder.update",
+        entityType: "appointments",
+        entityId: String(appointmentId),
+        details: JSON.stringify({ replaced: labOrders?.length }),
+      });
+    }
+
     // Trigger portal notifications if patient has portal enabled.
     if (patient.portalEnabled) {
       const hasFindingsChange = args.findings !== undefined &&
@@ -808,7 +851,7 @@ export const update = mutation({
 export const remove = mutation({
   args: { appointmentId: v.id("appointments") },
   handler: async (ctx, args) => {
-    await verifyDoctorOwnsAppointment(ctx, args.appointmentId);
+    const { doctor } = await verifyDoctorOwnsAppointment(ctx, args.appointmentId);
 
     const [files, prescriptions, labOrders] = await Promise.all([
       ctx.db
@@ -839,6 +882,16 @@ export const remove = mutation({
     for (const rx of prescriptions) await ctx.db.delete(rx._id);
 
     await ctx.db.delete(args.appointmentId);
+    await logDoctorAudit(ctx, doctor, {
+      action: "appointment.delete",
+      entityType: "appointments",
+      entityId: String(args.appointmentId),
+      details: JSON.stringify({
+        filesDeleted: files.length,
+        prescriptionsDeleted: prescriptions.length,
+        labOrdersDeleted: labOrders.length,
+      }),
+    });
   },
 });
 
@@ -879,12 +932,17 @@ export const discontinuePrescription = mutation({
     reason: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    const { prescription } = await verifyDoctorOwnsPrescription(ctx, args.prescriptionId);
+    const { doctor, prescription } = await verifyDoctorOwnsPrescription(ctx, args.prescriptionId);
 
     await ctx.db.patch(args.prescriptionId, {
       status: "discontinued",
       discontinuedReason: args.reason,
       updatedAt: Date.now(),
+    });
+    await logDoctorAudit(ctx, doctor, {
+      action: "prescription.discontinue",
+      entityType: "prescriptions",
+      entityId: String(args.prescriptionId),
     });
 
     const patient = await ctx.db.get(prescription.patientId);
@@ -913,7 +971,7 @@ export const renewPrescription = mutation({
     notes: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    const { prescription } = await verifyDoctorOwnsPrescription(ctx, args.sourcePrescriptionId);
+    const { doctor, prescription } = await verifyDoctorOwnsPrescription(ctx, args.sourcePrescriptionId);
     const now = Date.now();
 
     const newId = await ctx.db.insert("prescriptions", {
@@ -934,6 +992,12 @@ export const renewPrescription = mutation({
       notes: args.notes ?? prescription.notes,
       createdAt: now,
       updatedAt: now,
+    });
+    await logDoctorAudit(ctx, doctor, {
+      action: "prescription.renew",
+      entityType: "prescriptions",
+      entityId: String(newId),
+      details: JSON.stringify({ renewedFromId: String(args.sourcePrescriptionId) }),
     });
 
     const patient = await ctx.db.get(prescription.patientId);
@@ -1356,7 +1420,7 @@ export const updateLabOrderStatus = mutation({
     notes: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    await verifyDoctorOwnsLabOrder(ctx, args.labOrderId);
+    const { doctor } = await verifyDoctorOwnsLabOrder(ctx, args.labOrderId);
     const now = Date.now();
     const patch: Record<string, unknown> = {
       status: args.status,
@@ -1368,6 +1432,12 @@ export const updateLabOrderStatus = mutation({
     if (args.status === "reviewed") patch.reviewedAt = now;
 
     await ctx.db.patch(args.labOrderId, patch);
+    await logDoctorAudit(ctx, doctor, {
+      action: args.status === "cancelled" ? "labOrder.cancel" : "labOrder.update",
+      entityType: "labOrders",
+      entityId: String(args.labOrderId),
+      details: JSON.stringify({ status: args.status }),
+    });
     return args.labOrderId;
   },
 });
@@ -1391,7 +1461,7 @@ export const createLabResult = mutation({
     notes: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    const { labOrder } = await verifyDoctorOwnsLabOrder(ctx, args.labOrderId);
+    const { doctor, labOrder } = await verifyDoctorOwnsLabOrder(ctx, args.labOrderId);
     const now = Date.now();
 
     const resultId = await ctx.db.insert("labResults", {
@@ -1423,6 +1493,12 @@ export const createLabResult = mutation({
       });
     }
 
+    await logDoctorAudit(ctx, doctor, {
+      action: "labResult.create",
+      entityType: "labResults",
+      entityId: String(resultId),
+      details: JSON.stringify({ labOrderId: String(args.labOrderId) }),
+    });
     return resultId;
   },
 });
@@ -1503,9 +1579,15 @@ export const commitLabResultsBatch = mutation({
           updatedAt: now,
         });
         ordersCreated++;
+        await logDoctorAudit(ctx, doctor, {
+          action: "labOrder.create",
+          entityType: "labOrders",
+          entityId: String(labOrderId),
+          details: JSON.stringify({ autoCreatedFromResult: true }),
+        });
       }
 
-      await ctx.db.insert("labResults", {
+      const resultId = await ctx.db.insert("labResults", {
         labOrderId: labOrderId!,
         patientId: patientId!,
         value: item.value,
@@ -1516,6 +1598,12 @@ export const commitLabResultsBatch = mutation({
         enteredBy: args.enteredBy ?? "doctor",
         enteredAt: now,
         notes: item.notes,
+      });
+      await logDoctorAudit(ctx, doctor, {
+        action: "labResult.create",
+        entityType: "labResults",
+        entityId: String(resultId),
+        details: JSON.stringify({ batch: true }),
       });
       resultsCreated++;
       touchedOrders.add(String(labOrderId));

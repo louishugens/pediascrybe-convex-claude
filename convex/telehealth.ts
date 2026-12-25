@@ -1,6 +1,7 @@
 import { query, mutation, internalMutation } from "./_generated/server";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
+import { logAudit, logDoctorAudit } from "./auditLog";
 import { Id } from "./_generated/dataModel";
 import { QueryCtx, MutationCtx } from "./_generated/server";
 
@@ -267,6 +268,14 @@ export const book = mutation({
       updatedAt: now,
     });
 
+    await logAudit(ctx, {
+      actorAuthUserId: identity.subject,
+      actorRole: "patient",
+      action: "telehealth.book",
+      entityType: "telehealthAppointments",
+      entityId: String(appointmentId),
+    });
+
     // Notify doctor
     await ctx.scheduler.runAfter(
       0,
@@ -303,6 +312,11 @@ export const confirm = mutation({
       status: "confirmed",
       roomName,
       updatedAt: now,
+    });
+    await logDoctorAudit(ctx, doctor, {
+      action: "telehealth.confirm",
+      entityType: "telehealthAppointments",
+      entityId: String(args.id),
     });
 
     // Notify patient
@@ -374,7 +388,7 @@ export const proposeReschedule = mutation({
 export const acceptReschedule = mutation({
   args: { id: v.id("telehealthAppointments") },
   handler: async (ctx, args) => {
-    const { patientIds } = await getAuthorizedPatientIds(ctx);
+    const { patientIds, identity } = await getAuthorizedPatientIds(ctx);
 
     const apt = await ctx.db.get(args.id);
     if (!apt || !patientIds.includes(apt.patientId)) {
@@ -397,6 +411,14 @@ export const acceptReschedule = mutation({
       proposedStartTime: undefined,
       proposedEndTime: undefined,
       updatedAt: now,
+    });
+    await logAudit(ctx, {
+      actorAuthUserId: identity.subject,
+      actorRole: "patient",
+      action: "telehealth.confirm",
+      entityType: "telehealthAppointments",
+      entityId: String(args.id),
+      details: JSON.stringify({ rescheduleAccepted: true }),
     });
 
     // Notify doctor
@@ -473,6 +495,14 @@ export const cancel = mutation({
       cancelledBy,
       cancellationReason: args.reason,
       updatedAt: Date.now(),
+    });
+
+    await logAudit(ctx, {
+      actorAuthUserId: identity.subject,
+      actorRole: cancelledBy,
+      action: "telehealth.cancel",
+      entityType: "telehealthAppointments",
+      entityId: String(args.id),
     });
 
     // Notify other party
@@ -580,8 +610,20 @@ export const handleParticipantJoined = internalMutation({
     const now = Date.now();
     if (args.identity.startsWith("doctor-")) {
       await ctx.db.patch(apt._id, { doctorJoinedAt: now, updatedAt: now });
+      await logDoctorAudit(ctx, await ctx.db.get(apt.doctorId), {
+        action: "telehealth.join",
+        entityType: "telehealthAppointments",
+        entityId: String(apt._id),
+      });
     } else if (args.identity.startsWith("patient-")) {
       await ctx.db.patch(apt._id, { patientJoinedAt: now, updatedAt: now });
+      await logAudit(ctx, {
+        actorAuthUserId: apt.bookedByAuthUserId,
+        actorRole: "patient",
+        action: "telehealth.join",
+        entityType: "telehealthAppointments",
+        entityId: String(apt._id),
+      });
     }
   },
 });

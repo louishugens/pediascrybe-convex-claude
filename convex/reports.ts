@@ -1,6 +1,7 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
 import { verifyDoctorOwnsPatient, verifyDoctorOwnsAppointment } from "./authHelpers";
+import { logDoctorAudit } from "./auditLog";
 import { clearDraftOnSave } from "./drafts";
 
 // Get all reports for a patient
@@ -47,6 +48,12 @@ export const create = mutation({
       patientId: args.patientId,
       formType: "report_new",
     });
+    await logDoctorAudit(ctx, doctor, {
+      action: "report.create",
+      entityType: "reports",
+      entityId: String(reportId),
+      details: JSON.stringify({ patientId: String(args.patientId), reportType: args.reportType }),
+    });
     return reportId;
   },
 });
@@ -76,6 +83,12 @@ export const update = mutation({
       formType: "report_edit",
       targetId: String(reportId),
     });
+    await logDoctorAudit(ctx, doctor, {
+      action: "report.update",
+      entityType: "reports",
+      entityId: String(reportId),
+      details: JSON.stringify({ fields: Object.keys(filteredUpdates) }),
+    });
   },
 });
 
@@ -85,8 +98,13 @@ export const remove = mutation({
   handler: async (ctx, args) => {
     const report = await ctx.db.get(args.reportId);
     if (!report) throw new Error("Report not found");
-    await verifyDoctorOwnsPatient(ctx, report.patientId);
+    const { doctor } = await verifyDoctorOwnsPatient(ctx, report.patientId);
     await ctx.db.delete(args.reportId);
+    await logDoctorAudit(ctx, doctor, {
+      action: "report.delete",
+      entityType: "reports",
+      entityId: String(args.reportId),
+    });
   },
 });
 

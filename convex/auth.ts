@@ -9,6 +9,8 @@ import { requireActionCtx } from "@convex-dev/better-auth/utils";
 import { sendEmailVerification, sendResetPassword } from "./email";
 import authSchema from "./betterAuth/schema";
 import bcrypt from "bcryptjs";
+import { logAudit } from "./auditLog";
+import { signInAuditHooks } from "./signInAudit";
 
 const siteUrl = process.env.SITE_URL!;
 
@@ -107,6 +109,14 @@ export const authComponent = createClient<DataModel, typeof authSchema>(
                   acceptedAt: now,
                   acceptedByAuthUserId: String(doc._id),
                 });
+                await logAudit(ctx, {
+                  actorAuthUserId: String(doc._id),
+                  actorRole: "patient",
+                  action: "invitation.accept",
+                  entityType: "patientInvitations",
+                  entityId: String(invitation._id),
+                  details: JSON.stringify({ patientId: String(invitation.patientId), viaSignup: true }),
+                });
               }
             }
           }
@@ -178,6 +188,8 @@ export const createAuthOptions = (ctx: GenericCtx<DataModel>) => {
         verify: async ({ hash, password }) => bcrypt.compare(password, hash),
       },
     },
+    // A refused sign-in leaves a line in the audit log (convex/signInAudit.ts).
+    hooks: signInAuditHooks(ctx),
     plugins: [
       convex({ authConfig }),
     ],

@@ -1,5 +1,6 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
+import { logAudit } from "./auditLog";
 import { Id } from "./_generated/dataModel";
 import { QueryCtx, MutationCtx } from "./_generated/server";
 
@@ -585,7 +586,7 @@ export const uploadPatientFile = mutation({
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) throw new Error("Not authenticated");
 
-    return await ctx.db.insert("patientFiles", {
+    const fileId = await ctx.db.insert("patientFiles", {
       patientId: args.patientId,
       uploadedByAuthUserId: identity.subject,
       url: args.url,
@@ -594,6 +595,15 @@ export const uploadPatientFile = mutation({
       description: args.description,
       createdAt: Date.now(),
     });
+    await logAudit(ctx, {
+      actorAuthUserId: identity.subject,
+      actorRole: "patient",
+      action: "portal.file_upload",
+      entityType: "patientFiles",
+      entityId: String(fileId),
+      details: JSON.stringify({ patientId: String(args.patientId), fileType: args.fileType }),
+    });
+    return fileId;
   },
 });
 
@@ -614,6 +624,14 @@ export const deletePatientFile = mutation({
 
     await verifyPatientAccess(ctx, file.patientId);
     await ctx.db.delete(args.fileId);
+    await logAudit(ctx, {
+      actorAuthUserId: identity.subject,
+      actorRole: "patient",
+      action: "file.delete",
+      entityType: "patientFiles",
+      entityId: String(args.fileId),
+      details: JSON.stringify({ patientId: String(file.patientId) }),
+    });
   },
 });
 

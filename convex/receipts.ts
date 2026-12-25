@@ -1,6 +1,7 @@
 import { query, mutation, MutationCtx } from "./_generated/server";
 import { v } from "convex/values";
 import { verifyDoctorOwnsPatient, verifyDoctorOwnsAppointment } from "./authHelpers";
+import { logDoctorAudit } from "./auditLog";
 import { clearDraftOnSave } from "./drafts";
 import { Id } from "./_generated/dataModel";
 
@@ -76,6 +77,12 @@ export const create = mutation({
       patientId: args.patientId,
       formType: "receipt_new",
     });
+    await logDoctorAudit(ctx, doctor, {
+      action: "receipt.create",
+      entityType: "receipts",
+      entityId: String(receiptId),
+      details: JSON.stringify({ patientId: String(args.patientId) }),
+    });
     return receiptId;
   },
 });
@@ -113,6 +120,12 @@ export const update = mutation({
       formType: "receipt_edit",
       targetId: String(receiptId),
     });
+    await logDoctorAudit(ctx, doctor, {
+      action: "receipt.update",
+      entityType: "receipts",
+      entityId: String(receiptId),
+      details: JSON.stringify({ fields: Object.keys(filteredUpdates) }),
+    });
   },
 });
 
@@ -122,9 +135,14 @@ export const remove = mutation({
   handler: async (ctx, args) => {
     const receipt = await ctx.db.get(args.receiptId);
     if (!receipt) throw new Error("Receipt not found");
-    await verifyDoctorOwnsPatient(ctx, receipt.patientId);
+    const { doctor } = await verifyDoctorOwnsPatient(ctx, receipt.patientId);
     await assertCanManageReceipts(ctx, receipt.patientId);
     await ctx.db.delete(args.receiptId);
+    await logDoctorAudit(ctx, doctor, {
+      action: "receipt.delete",
+      entityType: "receipts",
+      entityId: String(args.receiptId),
+    });
   },
 });
 

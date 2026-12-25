@@ -1,6 +1,7 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
+import { logDoctorAudit } from "./auditLog";
 import { getAuthenticatedDoctor, verifyDoctorOwnsPatient } from "./authHelpers";
 
 // ==================== Vaccins ====================
@@ -42,7 +43,14 @@ export const createVaccin = mutation({
     const doctor = await getAuthenticatedDoctor(ctx);
     if (doctor._id !== args.doctorId) throw new Error("Not authorized");
 
-    return await ctx.db.insert("vaccins", args);
+    const vaccinId = await ctx.db.insert("vaccins", args);
+    await logDoctorAudit(ctx, doctor, {
+      action: "doctor.update",
+      entityType: "vaccins",
+      entityId: String(vaccinId),
+      details: JSON.stringify({ operation: "create" }),
+    });
+    return vaccinId;
   },
 });
 
@@ -66,6 +74,12 @@ export const removeVaccin = mutation({
     }
     
     await ctx.db.delete(args.vaccinId);
+    await logDoctorAudit(ctx, doctor, {
+      action: "doctor.update",
+      entityType: "vaccins",
+      entityId: String(args.vaccinId),
+      details: JSON.stringify({ operation: "delete" }),
+    });
   },
 });
 
@@ -99,7 +113,13 @@ export const createVaccine = mutation({
         maxAge: dose.maxAge,
       });
     }
-    
+
+    await logDoctorAudit(ctx, doctor, {
+      action: "doctor.update",
+      entityType: "vaccins",
+      entityId: String(vaccinId),
+      details: JSON.stringify({ operation: "create" }),
+    });
     return vaccinId;
   },
 });
@@ -144,6 +164,12 @@ export const updateVaccine = mutation({
       });
     }
     
+    await logDoctorAudit(ctx, doctor, {
+      action: "doctor.update",
+      entityType: "vaccins",
+      entityId: String(args.vaccinId),
+      details: JSON.stringify({ operation: "update" }),
+    });
     return args.vaccinId;
   },
 });
@@ -178,6 +204,12 @@ export const deleteVaccine = mutation({
     }
     
     await ctx.db.delete(args.vaccinId);
+    await logDoctorAudit(ctx, doctor, {
+      action: "doctor.update",
+      entityType: "vaccins",
+      entityId: String(args.vaccinId),
+      details: JSON.stringify({ operation: "delete" }),
+    });
   },
 });
 
@@ -197,7 +229,14 @@ export const createDose = mutation({
     const doctor = await getAuthenticatedDoctor(ctx);
     if (doctor._id !== vaccin.doctorId) throw new Error("Not authorized");
 
-    return await ctx.db.insert("doses", args);
+    const doseId = await ctx.db.insert("doses", args);
+    await logDoctorAudit(ctx, doctor, {
+      action: "doctor.update",
+      entityType: "vaccins",
+      entityId: String(args.vaccinId),
+      details: JSON.stringify({ operation: "update" }),
+    });
+    return doseId;
   },
 });
 
@@ -263,7 +302,7 @@ export const createRecord = mutation({
     site: v.string(),
   },
   handler: async (ctx, args) => {
-    await verifyDoctorOwnsPatient(ctx, args.patientId);
+    const { doctor } = await verifyDoctorOwnsPatient(ctx, args.patientId);
 
     // Input validation
     if (args.manufacturer.length > 100) {
@@ -280,6 +319,11 @@ export const createRecord = mutation({
     }
 
     const recordId = await ctx.db.insert("vaccinationRecords", args);
+    await logDoctorAudit(ctx, doctor, {
+      action: "vaccine.create",
+      entityType: "vaccinationRecords",
+      entityId: String(recordId),
+    });
 
     // Notify parent if portal is enabled
     const patient = await ctx.db.get(args.patientId);
@@ -309,7 +353,7 @@ export const updateRecord = mutation({
   handler: async (ctx, args) => {
     const record = await ctx.db.get(args.recordId);
     if (!record) throw new Error("Record not found");
-    await verifyDoctorOwnsPatient(ctx, record.patientId);
+    const { doctor } = await verifyDoctorOwnsPatient(ctx, record.patientId);
 
     const { recordId, ...updates } = args;
 
@@ -317,7 +361,13 @@ export const updateRecord = mutation({
       Object.entries(updates).filter(([_, v]) => v !== undefined)
     );
     
-    return await ctx.db.patch(recordId, filteredUpdates);
+    await ctx.db.patch(recordId, filteredUpdates);
+    await logDoctorAudit(ctx, doctor, {
+      action: "vaccine.update",
+      entityType: "vaccinationRecords",
+      entityId: String(recordId),
+      details: JSON.stringify({ fields: Object.keys(filteredUpdates) }),
+    });
   },
 });
 
@@ -327,9 +377,14 @@ export const removeRecord = mutation({
   handler: async (ctx, args) => {
     const record = await ctx.db.get(args.recordId);
     if (!record) throw new Error("Record not found");
-    await verifyDoctorOwnsPatient(ctx, record.patientId);
+    const { doctor } = await verifyDoctorOwnsPatient(ctx, record.patientId);
 
     await ctx.db.delete(args.recordId);
+    await logDoctorAudit(ctx, doctor, {
+      action: "vaccine.delete",
+      entityType: "vaccinationRecords",
+      entityId: String(args.recordId),
+    });
   },
 });
 

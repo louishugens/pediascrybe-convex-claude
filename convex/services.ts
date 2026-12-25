@@ -1,5 +1,6 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
+import { logDoctorAudit } from "./auditLog";
 import { getAuthenticatedDoctor } from "./authHelpers";
 
 // Get all services for a doctor
@@ -59,11 +60,18 @@ export const create = mutation({
 
     // STANDALONE: billing removed — no service catalog limit.
     const now = Date.now();
-    return await ctx.db.insert("services", {
+    const serviceId = await ctx.db.insert("services", {
       ...args,
       createdAt: now,
       updatedAt: now,
     });
+    await logDoctorAudit(ctx, doctor, {
+      action: "doctor.update",
+      entityType: "services",
+      entityId: String(serviceId),
+      details: JSON.stringify({ operation: "create" }),
+    });
+    return serviceId;
   },
 });
 
@@ -89,9 +97,15 @@ export const update = mutation({
       Object.entries(updates).filter(([_, v]) => v !== undefined)
     );
     
-    return await ctx.db.patch(serviceId, {
+    await ctx.db.patch(serviceId, {
       ...filteredUpdates,
       updatedAt: Date.now(),
+    });
+    await logDoctorAudit(ctx, doctor, {
+      action: "doctor.update",
+      entityType: "services",
+      entityId: String(serviceId),
+      details: JSON.stringify({ operation: "update", fields: Object.keys(filteredUpdates) }),
     });
   },
 });
@@ -106,6 +120,12 @@ export const remove = mutation({
     if (doctor._id !== service.doctorId) throw new Error("Not authorized");
 
     await ctx.db.delete(args.serviceId);
+    await logDoctorAudit(ctx, doctor, {
+      action: "doctor.update",
+      entityType: "services",
+      entityId: String(args.serviceId),
+      details: JSON.stringify({ operation: "delete" }),
+    });
   },
 });
 

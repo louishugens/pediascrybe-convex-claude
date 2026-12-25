@@ -1,5 +1,6 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
+import { logDoctorAudit } from "./auditLog";
 import { getAuthenticatedDoctor, resolveDoctor } from "./authHelpers";
 
 // Get doctor by auth user ID
@@ -123,9 +124,15 @@ export const update = mutation({
       Object.entries(updates).filter(([_, v]) => v !== undefined)
     );
     
-    return await ctx.db.patch(doctorId, {
+    await ctx.db.patch(doctorId, {
       ...filteredUpdates,
       updatedAt: Date.now(),
+    });
+    await logDoctorAudit(ctx, doctor, {
+      action: "doctor.update",
+      entityType: "doctors",
+      entityId: String(doctorId),
+      details: JSON.stringify({ fields: Object.keys(filteredUpdates) }),
     });
   },
 });

@@ -2,6 +2,7 @@ import { internalQuery, internalMutation } from "./_generated/server";
 import { v } from "convex/values";
 import { Id } from "./_generated/dataModel";
 import { getTodayRange, getWeekRange } from "./timezone";
+import { logDoctorAudit } from "./auditLog";
 import { deleteDraftsForPatient } from "./drafts";
 
 // ==================== Helper ====================
@@ -1091,6 +1092,8 @@ export const executeWriteAction = internalMutation({
 
     const data = JSON.parse(action.proposedData);
     const now = Date.now();
+    // Actor of the audit entries below
+    const doctor = await ctx.db.get(args.doctorId);
 
     switch (action.action) {
       case "createPatient": {
@@ -1111,6 +1114,12 @@ export const executeWriteAction = internalMutation({
           status: "confirmed",
           resultEntityId: patientId,
         });
+        await logDoctorAudit(ctx, doctor, {
+          action: "patient.create",
+          entityType: "patients",
+          entityId: String(patientId),
+          details: JSON.stringify({ source: "whatsapp" }),
+        });
         return { success: true, message: `Patient ${data.firstname} ${data.lastname} created.`, entityId: patientId };
       }
 
@@ -1127,6 +1136,12 @@ export const executeWriteAction = internalMutation({
           status: "confirmed",
           resultEntityId: apptId,
         });
+        await logDoctorAudit(ctx, doctor, {
+          action: "appointment.create",
+          entityType: "appointments",
+          entityId: String(apptId),
+          details: JSON.stringify({ source: "whatsapp" }),
+        });
         return { success: true, message: "Appointment scheduled.", entityId: apptId };
       }
 
@@ -1141,6 +1156,12 @@ export const executeWriteAction = internalMutation({
         }
         await ctx.db.patch(apptId, updates);
         await ctx.db.patch(args.actionId, { status: "confirmed", resultEntityId: apptId });
+        await logDoctorAudit(ctx, doctor, {
+          action: "appointment.update",
+          entityType: "appointments",
+          entityId: String(apptId),
+          details: JSON.stringify({ source: "whatsapp", fields: Object.keys(updates) }),
+        });
         return { success: true, message: "Notes added to appointment." };
       }
 
@@ -1156,6 +1177,12 @@ export const executeWriteAction = internalMutation({
         }
         await ctx.db.patch(apptId, updates);
         await ctx.db.patch(args.actionId, { status: "confirmed", resultEntityId: apptId });
+        await logDoctorAudit(ctx, doctor, {
+          action: "appointment.update",
+          entityType: "appointments",
+          entityId: String(apptId),
+          details: JSON.stringify({ source: "whatsapp", fields: Object.keys(updates) }),
+        });
         return { success: true, message: "Vitals recorded." };
       }
 
@@ -1194,7 +1221,7 @@ export const executeWriteAction = internalMutation({
 
         const doseId = doses[0]._id; // Use first dose definition
 
-        await ctx.db.insert("vaccinationRecords", {
+        const recordId = await ctx.db.insert("vaccinationRecords", {
           patientId: data.patientId as Id<"patients">,
           vaccinId: matchedVaccine._id,
           doseId,
@@ -1209,6 +1236,12 @@ export const executeWriteAction = internalMutation({
         });
 
         await ctx.db.patch(args.actionId, { status: "confirmed" });
+        await logDoctorAudit(ctx, doctor, {
+          action: "vaccine.create",
+          entityType: "vaccinationRecords",
+          entityId: String(recordId),
+          details: JSON.stringify({ source: "whatsapp" }),
+        });
         return { success: true, message: `${data.vaccineName} vaccination recorded.` };
       }
 
@@ -1238,6 +1271,12 @@ export const executeWriteAction = internalMutation({
                 updatedAt: now,
               });
               insertedIds.push(id);
+              await logDoctorAudit(ctx, doctor, {
+                action: "prescription.create",
+                entityType: "prescriptions",
+                entityId: String(id),
+                details: JSON.stringify({ source: "whatsapp" }),
+              });
             }
             await ctx.db.patch(args.actionId, {
               status: "confirmed",
@@ -1262,6 +1301,12 @@ export const executeWriteAction = internalMutation({
                 updatedAt: now,
               });
               insertedIds.push(id);
+              await logDoctorAudit(ctx, doctor, {
+                action: "labOrder.create",
+                entityType: "labOrders",
+                entityId: String(id),
+                details: JSON.stringify({ source: "whatsapp" }),
+              });
             }
             await ctx.db.patch(args.actionId, {
               status: "confirmed",
@@ -1279,6 +1324,12 @@ export const executeWriteAction = internalMutation({
               findings: existingFindings
                 ? `${existingFindings}\n\n--- ScrybeGPT ---\n${findings}`
                 : findings,
+            });
+            await logDoctorAudit(ctx, doctor, {
+              action: "appointment.update",
+              entityType: "appointments",
+              entityId: String(action.appointmentId),
+              details: JSON.stringify({ source: "whatsapp", fields: ["findings"] }),
             });
           }
         }
@@ -1302,6 +1353,9 @@ export const executeWriteAction = internalMutation({
 export const undoLastWriteAction = internalMutation({
   args: { doctorId: v.id("doctors") },
   handler: async (ctx, args) => {
+    // Actor of the audit entries below
+    const doctor = await ctx.db.get(args.doctorId);
+
     // Find the most recent confirmed action with a resultEntityId
     const actions = await ctx.db
       .query("whatsappPendingActions")
@@ -1330,6 +1384,12 @@ export const undoLastWriteAction = internalMutation({
             await deleteDraftsForPatient(ctx, patientId);
             await ctx.db.delete(patientId);
             await ctx.db.patch(lastAction._id, { status: "cancelled" });
+            await logDoctorAudit(ctx, doctor, {
+              action: "patient.delete",
+              entityType: "patients",
+              entityId: String(patientId),
+              details: JSON.stringify({ source: "whatsapp", undo: true }),
+            });
             return { success: true, message: `Patient record deleted.` };
           }
         }
@@ -1343,6 +1403,12 @@ export const undoLastWriteAction = internalMutation({
           if (appt && appt.doctorId === args.doctorId) {
             await ctx.db.delete(apptId);
             await ctx.db.patch(lastAction._id, { status: "cancelled" });
+            await logDoctorAudit(ctx, doctor, {
+              action: "appointment.delete",
+              entityType: "appointments",
+              entityId: String(apptId),
+              details: JSON.stringify({ source: "whatsapp", undo: true }),
+            });
             return { success: true, message: `Appointment deleted.` };
           }
         }

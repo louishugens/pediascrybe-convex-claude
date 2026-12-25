@@ -47,6 +47,7 @@ import type * as reports from "../reports.js";
 import type * as resetPricing from "../resetPricing.js";
 import type * as seed from "../seed.js";
 import type * as services from "../services.js";
+import type * as signInAudit from "../signInAudit.js";
 import type * as stripe from "../stripe.js";
 import type * as stripeWebhooks from "../stripeWebhooks.js";
 import type * as subscriptions from "../subscriptions.js";
@@ -123,6 +124,7 @@ declare const fullApi: ApiFromModules<{
   resetPricing: typeof resetPricing;
   seed: typeof seed;
   services: typeof services;
+  signInAudit: typeof signInAudit;
   stripe: typeof stripe;
   stripeWebhooks: typeof stripeWebhooks;
   subscriptions: typeof subscriptions;

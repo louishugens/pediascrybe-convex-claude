@@ -1,6 +1,7 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
+import { logAudit, logDoctorAudit } from "./auditLog";
 
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -86,6 +87,12 @@ export const createInvitation = mutation({
       inviteUrl,
     });
 
+    await logDoctorAudit(ctx, doctor, {
+      action: "invitation.create",
+      entityType: "patientInvitations",
+      entityId: String(invitationId),
+      details: JSON.stringify({ patientId: String(args.patientId) }),
+    });
     return invitationId;
   },
 });
@@ -185,6 +192,14 @@ export const acceptInvitation = mutation({
       acceptedByAuthUserId: identity.subject,
     });
 
+    await logAudit(ctx, {
+      actorAuthUserId: identity.subject,
+      actorRole: "patient",
+      action: "invitation.accept",
+      entityType: "patientInvitations",
+      entityId: String(invitation._id),
+      details: JSON.stringify({ patientId: String(invitation.patientId) }),
+    });
     return { success: true, patientId: invitation.patientId };
   },
 });
@@ -286,5 +301,11 @@ export const revokeInvitation = mutation({
     }
 
     await ctx.db.patch(args.invitationId, { status: "revoked" });
+    await logDoctorAudit(ctx, doctor, {
+      action: "invitation.revoke",
+      entityType: "patientInvitations",
+      entityId: String(args.invitationId),
+      details: JSON.stringify({ patientId: String(invitation.patientId) }),
+    });
   },
 });

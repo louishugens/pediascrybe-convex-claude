@@ -1,5 +1,6 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
+import { logDoctorAudit } from "./auditLog";
 import { Id } from "./_generated/dataModel";
 import { QueryCtx, MutationCtx } from "./_generated/server";
 
@@ -242,7 +243,7 @@ export const addSlot = mutation({
       }
     }
 
-    return await ctx.db.insert("telehealthAvailability", {
+    const slotId = await ctx.db.insert("telehealthAvailability", {
       doctorId: doctor._id,
       dayOfWeek: args.dayOfWeek,
       startTime: args.startTime,
@@ -251,6 +252,13 @@ export const addSlot = mutation({
       isActive: true,
       createdAt: Date.now(),
     });
+    await logDoctorAudit(ctx, doctor, {
+      action: "doctor.update",
+      entityType: "telehealthAvailability",
+      entityId: String(slotId),
+      details: JSON.stringify({ operation: "create" }),
+    });
+    return slotId;
   },
 });
 
@@ -301,6 +309,12 @@ export const updateSlot = mutation({
       endTime: args.endTime,
       slotDurationMinutes: args.slotDurationMinutes,
     });
+    await logDoctorAudit(ctx, doctor, {
+      action: "doctor.update",
+      entityType: "telehealthAvailability",
+      entityId: String(args.slotId),
+      details: JSON.stringify({ operation: "update" }),
+    });
   },
 });
 
@@ -316,6 +330,12 @@ export const removeSlot = mutation({
     }
 
     await ctx.db.delete(args.slotId);
+    await logDoctorAudit(ctx, doctor, {
+      action: "doctor.update",
+      entityType: "telehealthAvailability",
+      entityId: String(args.slotId),
+      details: JSON.stringify({ operation: "delete" }),
+    });
   },
 });
 
@@ -338,6 +358,12 @@ export const removeDayAvailability = mutation({
         await ctx.db.patch(slot._id, { isActive: false });
       }
     }
+    await logDoctorAudit(ctx, doctor, {
+      action: "doctor.update",
+      entityType: "telehealthAvailability",
+      entityId: String(doctor._id),
+      details: JSON.stringify({ operation: "clearDay", dayOfWeek: args.dayOfWeek }),
+    });
   },
 });
 
@@ -351,12 +377,19 @@ export const addException = mutation({
     const doctor = await getAuthenticatedDoctor(ctx);
     await verifyTelehealthAccess(ctx, doctor._id);
 
-    return await ctx.db.insert("telehealthExceptions", {
+    const exceptionId = await ctx.db.insert("telehealthExceptions", {
       doctorId: doctor._id,
       date: args.date,
       reason: args.reason,
       createdAt: Date.now(),
     });
+    await logDoctorAudit(ctx, doctor, {
+      action: "doctor.update",
+      entityType: "telehealthExceptions",
+      entityId: String(exceptionId),
+      details: JSON.stringify({ operation: "create" }),
+    });
+    return exceptionId;
   },
 });
 
@@ -372,5 +405,11 @@ export const removeException = mutation({
     }
 
     await ctx.db.delete(args.exceptionId);
+    await logDoctorAudit(ctx, doctor, {
+      action: "doctor.update",
+      entityType: "telehealthExceptions",
+      entityId: String(args.exceptionId),
+      details: JSON.stringify({ operation: "delete" }),
+    });
   },
 });
